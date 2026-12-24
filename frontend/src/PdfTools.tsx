@@ -58,6 +58,8 @@ export default function PdfTools({ t }: { t: Strings }) {
       const r = await api<{ id: string }>("/api/v1/pdf/jobs",
         { method: "POST", body: JSON.stringify({
           operation, title: `PDF ${operation}`,
+          regions: operation === "redact"
+            ? [{ x: 0, y: 0, width: 2000, height: 300 }] : [],
           sources: selected.map((document_id) => ({ document_id, pages })) }) });
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
@@ -92,7 +94,11 @@ export default function PdfTools({ t }: { t: Strings }) {
       {thumbs.length > 0 && <div>
         <h4>{t.pdfPages} ({thumbs.length})</h4>
         {thumbs.map((src, i) => <img key={i} src={src}
-          alt={`page ${i + 1}`} style={{ margin: 4, border: "1px solid #334155" }} />)}
+          alt={`page ${i + 1}`} title={`Select page ${i + 1}`}
+          onClick={() => setPageSpec(pageSpec
+            ? `${pageSpec},${i + 1}` : `${i + 1}`)}
+          style={{ margin: 4, border: "1px solid #334155", cursor: "pointer",
+            width: 180 }} />)}
       </div>}
       <label>Operation
         <select value={operation} onChange={(e) => setOperation(e.target.value)}>
@@ -102,6 +108,10 @@ export default function PdfTools({ t }: { t: Strings }) {
           <option value="rotate">{t.rotatePages}</option>
           <option value="remove">{t.removePages}</option>
           <option value="image_to_pdf">{t.imageToPdf}</option>
+          <option value="compress">Compress</option>
+          <option value="convert_image">Convert image</option>
+          <option value="redact">Redact top region</option>
+          <option value="searchable">Searchable (needs OCR result)</option>
         </select></label>
       <label>{t.pdfPages} (1,3)<input value={pageSpec}
         onChange={(e) => setPageSpec(e.target.value)} /></label>

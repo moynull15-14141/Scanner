@@ -52,16 +52,15 @@ def validate_upload(data: bytes, filename: str) -> dict:
     else:
         try:
             reader = PdfReader(io.BytesIO(data))
-            if reader.is_encrypted:
-                raise ApiError(422, "document.pdf_password_protected",
-                               "Password-protected PDFs are not accepted in this batch")
-            meta["page_count"] = len(reader.pages)
+            # Protected PDFs are stored encrypted; operations require an
+            # explicitly supplied authorized password (PH-08.02).
+            meta["page_count"] = len(reader.pages) if not reader.is_encrypted else None
         except ApiError:
             raise
         except Exception:
             raise ApiError(422, "document.invalid_pdf",
                            "PDF file is corrupt or unreadable") from None
-        if meta["page_count"] > MAX_PAGES:
+        if meta["page_count"] is not None and meta["page_count"] > MAX_PAGES:
             raise ApiError(413, "document.pdf_too_many_pages",
                            "PDF exceeds 200 page limit")
     return meta

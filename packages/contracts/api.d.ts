@@ -1075,6 +1075,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pdf/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock Pdf
+         * @description Authorized password used in-memory only; never persisted/logged.
+         */
+        post: operations["unlock_pdf_api_v1_pdf_unlock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pdf/protect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Protect Pdf */
+        post: operations["protect_pdf_api_v1_pdf_protect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pdf/text/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extract Text */
+        get: operations["extract_text_api_v1_pdf_text__document_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1374,6 +1428,18 @@ export interface components {
              */
             language: string;
         };
+        /** PasswordBody */
+        PasswordBody: {
+            /** Document Id */
+            document_id: string;
+            /** Password */
+            password: string;
+            /**
+             * Title
+             * @default PDF output
+             */
+            title: string;
+        };
         /** PdfJobBody */
         PdfJobBody: {
             /** Operation */
@@ -1405,6 +1471,26 @@ export interface components {
              * @default portrait
              */
             orientation: string;
+            /**
+             * Ocr Result Id
+             * @default
+             */
+            ocr_result_id: string;
+            /**
+             * Quality
+             * @default 70
+             */
+            quality: number;
+            /**
+             * Format
+             * @default png
+             */
+            format: string;
+            /**
+             * Regions
+             * @default []
+             */
+            regions: Record<string, never>[];
         };
         /** PresetBody */
         PresetBody: {
@@ -3601,6 +3687,103 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlock_pdf_api_v1_pdf_unlock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    protect_pdf_api_v1_pdf_protect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_text_api_v1_pdf_text__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

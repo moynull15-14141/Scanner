@@ -25,6 +25,10 @@ class PdfJobBody(BaseModel):
     rotation: int = 90
     margin_pt: float = 36
     orientation: str = "portrait"
+    ocr_result_id: str = ""
+    quality: int = 70
+    format: str = "png"
+    regions: list[dict] = []
 
 
 def inspect_pdf(data: bytes) -> dict:
@@ -42,10 +46,18 @@ def inspect_pdf(data: bytes) -> dict:
     if not protected:
         for page in reader.pages:
             box = page.mediabox
+            text = page.extract_text() or ""
+            images = len(page.images) if "/XObject" in (
+                page.get("/Resources") or {}) else 0
+            kind = ("native_text" if len(text.strip()) > 20 and not images
+                    else "mixed" if len(text.strip()) > 20
+                    else "scanned")
             pages.append({"width_pt": float(box.width),
                           "height_pt": float(box.height),
-                          "rotation": int(page.get("/Rotate", 0))})
-    return {"page_count": len(reader.pages), "protected": protected,
+                          "rotation": int(page.get("/Rotate", 0)),
+                          "content_kind": kind,
+                          "text_chars": len(text.strip())})
+    return {"page_count": len(pages) if not protected else None, "protected": protected,
             "signed": signed, "has_embedded_script": has_script,
             "pages": pages}
 
@@ -75,6 +87,7 @@ def run_pdf_job(db, job: Job) -> None:
     operation = payload["operation"]
     sources = payload["sources"]
     provenance = []
+    extra = {}
     if operation == "image_to_pdf":
         images = []
         for source in sources:
@@ -84,6 +97,8 @@ def run_pdf_job(db, job: Job) -> None:
                                "version_id": version.id})
         output = processing.images_to_a4_pdf(
             images, payload.get("margin_pt", 36))
+    elif operation in ("searchable", "compress", "convert_image", "redact"):
+        output, provenance, extra = _advanced_operation(db, job, payload)
     else:
         writer = PdfWriter()
         for source in sources:
@@ -120,15 +135,17 @@ def run_pdf_job(db, job: Job) -> None:
     db.commit()
     document = doc_service.create_document(
         db, workspace_id=job.workspace_id, user_id=job.created_by, data=output,
-        filename="pdf-output.pdf", title=payload.get("title", "PDF output"),
+        filename="pdf-output.pdf" if output[:4] == b"%PDF" else f"converted.{payload.get('format', 'png')}", title=payload.get("title", "PDF output"),
         document_type="pdf_output",
         storage_area=("temporary" if payload.get("storage_area") == "temporary" else "persistent"),
         retention_class="standard",
         metadata_json=json.dumps({"operation": operation,
                                   "sources": provenance}))
-    job.result_json = json.dumps({"document_id": document.id,
-                                  "operation": operation,
-                                  "page_count": inspect_pdf(output)["page_count"]})
+    result = {"document_id": document.id, "operation": operation}
+    if output[:4] == b"%PDF":
+        result["page_count"] = inspect_pdf(output)["page_count"]
+    result.update(extra)
+    job.result_json = json.dumps(result)
     job.progress = 100
     db.commit()
 
@@ -139,7 +156,9 @@ def create_pdf_job(body: PdfJobBody, request: Request,
                    session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
     if body.operation not in ("merge", "split", "extract", "reorder",
-                              "rotate", "remove", "image_to_pdf"):
+                              "rotate", "remove", "image_to_pdf",
+                              "searchable", "compress", "convert_image",
+                              "redact"):
         raise ApiError(422, "pdf.invalid_operation", "Unknown operation")
     if not body.sources:
         raise ApiError(422, "pdf.no_sources", "Select at least one source")
@@ -154,3 +173,199 @@ def create_pdf_job(body: PdfJobBody, request: Request,
           "job", job.id)
     db.commit()
     return {"id": job.id, "status": job.status}
+
+
+def _advanced_operation(db, job, payload):
+    operation = payload["operation"]
+    source = payload["sources"][0]
+    document, version, data = _source_bytes(db, job.workspace_id, source)
+    provenance = [{"document_id": document.id, "version_id": version.id}]
+    extra = {"before_bytes": len(data)}
+    if operation == "convert_image":
+        from PIL import Image
+        if version.mime_type == "application/pdf":
+            reader = PdfReader(io.BytesIO(data))
+            images = reader.pages[0].images
+            if not images:
+                raise ApiError(422, "pdf.no_embedded_image",
+                               "No embedded image to convert")
+            img = Image.open(io.BytesIO(images[0].data)).convert("RGB")
+        else:
+            img = Image.open(io.BytesIO(data)).convert("RGB")
+        buf = io.BytesIO()
+        fmt = "JPEG" if payload.get("format") == "jpeg" else "PNG"
+        img.save(buf, fmt, quality=payload.get("quality", 85))
+        extra["after_bytes"] = len(buf.getvalue())
+        return buf.getvalue(), provenance, extra
+    if operation == "redact":
+        # Irreversible: raster is rebuilt with regions destroyed; output is
+        # a fresh PDF containing only the redacted raster, no hidden text,
+        # metadata or embedded original content.
+        from PIL import Image, ImageDraw
+        if version.mime_type == "application/pdf":
+            reader = PdfReader(io.BytesIO(data))
+            images = reader.pages[0].images
+            if not images:
+                raise ApiError(422, "pdf.redact_unsupported",
+                               "Redaction requires raster content")
+            img = Image.open(io.BytesIO(images[0].data)).convert("RGB")
+        else:
+            img = Image.open(io.BytesIO(data)).convert("RGB")
+        draw = ImageDraw.Draw(img)
+        for region in payload.get("regions", []):
+            draw.rectangle([region["x"], region["y"],
+                            region["x"] + region["width"],
+                            region["y"] + region["height"]], fill=(0, 0, 0))
+        buf = io.BytesIO()
+        img.save(buf, "PNG")
+        output = processing.images_to_a4_pdf([buf.getvalue()], 0)
+        extra.update({"after_bytes": len(output),
+                      "redaction": "raster_rebuilt_no_hidden_text"})
+        return output, provenance, extra
+    info = inspect_pdf(data)
+    if info["protected"]:
+        raise ApiError(422, "pdf.protected",
+                       "Use authorized password endpoint first")
+    if info["signed"]:
+        raise ApiError(422, "pdf.signed", "Signed PDF modification blocked")
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    if operation == "compress":
+        for page in reader.pages:
+            writer.add_page(page)
+        for page in writer.pages:
+            page.compress_content_streams()
+        buf = io.BytesIO()
+        writer.write(buf)
+        output = buf.getvalue()
+        extra.update({"after_bytes": len(output),
+                      "mode": "lossless_content_stream"})
+        return output, provenance, extra
+    # searchable: invisible OCR text layer over original visual content
+    from scaner.db.models import OcrResult
+    from scaner.modules.ocr.router import _read_encrypted
+    ocr = db.get(OcrResult, payload.get("ocr_result_id", ""))
+    if ocr is None or ocr.workspace_id != job.workspace_id:
+        raise ApiError(422, "pdf.ocr_required",
+                       "Searchable PDF requires an existing OCR result")
+    raw = json.loads(_read_encrypted(ocr.raw_storage_key,
+                                     ocr.raw_encryption_json))
+    words = raw["words"]
+    page = reader.pages[0]
+    page_w, page_h = float(page.mediabox.width), float(page.mediabox.height)
+    img_w = max((w["x"] + w["width"] for w in words), default=page_w)
+    img_h = max((w["y"] + w["height"] for w in words), default=page_h)
+    from reportlab.lib.utils import ImageReader  # noqa: F401
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas as pdf_canvas
+    import glob as _glob
+    font_name = "Helvetica"
+    for candidate in _glob.glob("/usr/share/fonts/**/NotoSansBengali*.ttf",
+                                recursive=True):
+        try:
+            pdfmetrics.registerFont(TTFont("NotoBengali", candidate))
+            font_name = "NotoBengali"
+            break
+        except Exception:
+            pass
+    buf = io.BytesIO()
+    c = pdf_canvas.Canvas(buf, pagesize=(page_w, page_h))
+    text_obj = c.beginText()
+    text_obj.setTextRenderMode(3)  # invisible
+    for word in words:
+        x = word["x"] / img_w * page_w
+        y = page_h - (word["y"] + word["height"]) / img_h * page_h
+        size = max(4.0, word["height"] / img_h * page_h)
+        text_obj.setFont(font_name if any(ord(ch) > 127 for ch in word["text"]) else "Helvetica", size)
+        text_obj.setTextOrigin(x, y)
+        text_obj.textOut(word["text"])
+    c.drawText(text_obj)
+    c.showPage()
+    c.save()
+    overlay = PdfReader(io.BytesIO(buf.getvalue())).pages[0]
+    page.merge_page(overlay)
+    writer.add_page(page)
+    for extra_page in reader.pages[1:]:
+        writer.add_page(extra_page)
+    out = io.BytesIO()
+    writer.write(out)
+    output = out.getvalue()
+    extra.update({"after_bytes": len(output), "ocr_result_id": ocr.id})
+    return output, provenance, extra
+
+
+class PasswordBody(BaseModel):
+    document_id: str
+    password: str
+    title: str = "PDF output"
+
+
+@router.post("/unlock")
+def unlock_pdf(body: PasswordBody, request: Request,
+               db: DbSession = Depends(get_db),
+               session=Depends(require_permission("documents.write"))):
+    """Authorized password used in-memory only; never persisted/logged."""
+    check_csrf(request, session)
+    document, version, data = _source_bytes(
+        db, session.workspace_id, {"document_id": body.document_id})
+    reader = PdfReader(io.BytesIO(data))
+    if reader.is_encrypted and not reader.decrypt(body.password):
+        raise ApiError(403, "pdf.wrong_password", "Incorrect password")
+    writer = PdfWriter()
+    for page in reader.pages:
+        writer.add_page(page)
+    buf = io.BytesIO()
+    writer.write(buf)
+    created = doc_service.create_document(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        data=buf.getvalue(), filename="unlocked.pdf", title=body.title,
+        document_type="pdf_output", storage_area="persistent",
+        retention_class="standard",
+        metadata_json=json.dumps({"operation": "unlock_authorized",
+                                  "source_document_id": document.id,
+                                  "source_version_id": version.id}))
+    audit(db, "pdf.unlocked_authorized", session.workspace_id,
+          session.user_id, "document", created.id)
+    db.commit()
+    return {"document_id": created.id}
+
+
+@router.post("/protect")
+def protect_pdf(body: PasswordBody, request: Request,
+                db: DbSession = Depends(get_db),
+                session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    document, version, data = _source_bytes(
+        db, session.workspace_id, {"document_id": body.document_id})
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    for page in reader.pages:
+        writer.add_page(page)
+    writer.encrypt(body.password)
+    buf = io.BytesIO()
+    writer.write(buf)
+    created = doc_service.create_document(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        data=buf.getvalue(), filename="protected.pdf", title=body.title,
+        document_type="pdf_output", storage_area="persistent",
+        retention_class="standard",
+        metadata_json=json.dumps({"operation": "password_protected",
+                                  "source_document_id": document.id,
+                                  "source_version_id": version.id}))
+    audit(db, "pdf.password_protected", session.workspace_id,
+          session.user_id, "document", created.id)
+    db.commit()
+    return {"document_id": created.id}
+
+
+@router.get("/text/{document_id}")
+def extract_text(document_id: str, db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    document, version, data = _source_bytes(
+        db, session.workspace_id, {"document_id": document_id})
+    reader = PdfReader(io.BytesIO(data))
+    if reader.is_encrypted:
+        raise ApiError(422, "pdf.protected", "Password required")
+    return {"document_id": document.id,
+            "pages": [page.extract_text() or "" for page in reader.pages]}

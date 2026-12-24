@@ -2721,6 +2721,125 @@
         }
       }
     },
+    "/api/v1/pdf/unlock": {
+      "post": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Unlock Pdf",
+        "description": "Authorized password used in-memory only; never persisted/logged.",
+        "operationId": "unlock_pdf_api_v1_pdf_unlock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf/protect": {
+      "post": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Protect Pdf",
+        "operationId": "protect_pdf_api_v1_pdf_protect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf/text/{document_id}": {
+      "get": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Extract Text",
+        "operationId": "extract_text_api_v1_pdf_text__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3183,6 +3302,29 @@
         ],
         "title": "OcrJobBody"
       },
+      "PasswordBody": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "PDF output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "password"
+        ],
+        "title": "PasswordBody"
+      },
       "PdfJobBody": {
         "properties": {
           "operation": {
@@ -3220,6 +3362,29 @@
             "type": "string",
             "title": "Orientation",
             "default": "portrait"
+          },
+          "ocr_result_id": {
+            "type": "string",
+            "title": "Ocr Result Id",
+            "default": ""
+          },
+          "quality": {
+            "type": "integer",
+            "title": "Quality",
+            "default": 70
+          },
+          "format": {
+            "type": "string",
+            "title": "Format",
+            "default": "png"
+          },
+          "regions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Regions",
+            "default": []
           }
         },
         "type": "object",
