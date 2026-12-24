@@ -53,8 +53,8 @@ def client():
 def test_upload_list_preview_download_integrity_encrypted(client):
     png = make_png()
     r = client.post("/api/v1/documents",
-                    files={"file": ("synthetic-card.png", png, "image/png")},
-                    data={"title": "Synthetic Card", "document_type": "generic"})
+                    content=png, params={"filename": "synthetic-card.png",
+                    "title": "Synthetic Card"})
     assert r.status_code == 201, r.text
     doc = r.json()
     assert doc["current_version"]["sha256"] == hashlib.sha256(png).hexdigest()
@@ -73,8 +73,8 @@ def test_upload_list_preview_download_integrity_encrypted(client):
     # derivative version keeps original immutable
     pdf = make_pdf()
     r = client.post(f"/api/v1/documents/{doc['id']}/versions",
-                    files={"file": ("derivative.pdf", pdf, "application/pdf")},
-                    data={"operation": "converted_pdf"})
+                    content=pdf, params={"filename": "derivative.pdf",
+                    "operation": "converted_pdf"})
     assert r.status_code == 201 and r.json()["version_no"] == 2
     integrity = client.get(f"/api/v1/documents/{doc['id']}/integrity").json()
     assert integrity["all_match"] is True and len(integrity["versions"]) == 2
@@ -83,16 +83,16 @@ def test_upload_list_preview_download_integrity_encrypted(client):
 
 def test_invalid_files_fail_safely(client):
     r = client.post("/api/v1/documents",
-                    files={"file": ("evil.exe", b"MZ" + b"\x00" * 100,
-                                    "application/octet-stream")})
+                    content=b"MZ" + b"\x00" * 100,
+                    params={"filename": "evil.exe"})
     assert r.status_code == 415
     r = client.post("/api/v1/documents",
-                    files={"file": ("fake.png", b"\x89PNG\r\n\x1a\nnot-a-png",
-                                    "image/png")})
+                    content=b"\x89PNG\r\n\x1a\nnot-a-png",
+                    params={"filename": "fake.png"})
     assert r.status_code == 422
     r = client.post("/api/v1/documents",
-                    files={"file": ("fake.pdf", b"%PDF-1.4 garbage",
-                                    "application/pdf")})
+                    content=b"%PDF-1.4 garbage",
+                    params={"filename": "fake.pdf"})
     assert r.status_code == 422
 
 
@@ -121,8 +121,8 @@ def test_unauthorized_and_cross_workspace(client):
 
 def test_temporary_area_and_delete_permissions(client):
     r = client.post("/api/v1/documents",
-                    files={"file": ("temp.png", make_png(), "image/png")},
-                    data={"title": "Temp Doc", "storage_area": "temporary"})
+                    content=make_png(), params={"filename": "temp.png",
+                    "title": "Temp Doc", "storage_area": "temporary"})
     assert r.status_code == 201
     temp = r.json()
     assert temp["storage_area"] == "temporary" and temp["expires_at"]

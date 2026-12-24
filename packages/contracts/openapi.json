@@ -205,16 +205,58 @@
         ],
         "summary": "Upload",
         "operationId": "upload_api_v1_documents_post",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_upload_api_v1_documents_post"
-              }
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "upload",
+              "title": "Filename"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Title"
+            }
+          },
+          {
+            "name": "document_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "generic",
+              "title": "Document Type"
+            }
+          },
+          {
+            "name": "storage_area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "persistent",
+              "title": "Storage Area"
+            }
+          },
+          {
+            "name": "retention_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "standard",
+              "title": "Retention Class"
             }
           }
-        },
+        ],
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -428,18 +470,28 @@
               "type": "string",
               "title": "Document Id"
             }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_add_derivative_api_v1_documents__document_id__versions_post"
-              }
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "derivative",
+              "title": "Filename"
+            }
+          },
+          {
+            "name": "operation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "derivative",
+              "title": "Operation"
             }
           }
-        },
+        ],
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -562,6 +614,175 @@
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/detect": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Detect",
+        "operationId": "detect_api_v1_scan_detect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/jobs": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Create Scan Job",
+        "operationId": "create_scan_job_api_v1_scan_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/jobs/{job_id}/preview": {
+      "get": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Job Preview",
+        "operationId": "job_preview_api_v1_scan_jobs__job_id__preview_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/jobs/{job_id}/save": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Save Result",
+        "description": "Save only after explicit user confirmation (this call).",
+        "operationId": "save_result_api_v1_scan_jobs__job_id__save_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -742,59 +963,6 @@
   },
   "components": {
     "schemas": {
-      "Body_add_derivative_api_v1_documents__document_id__versions_post": {
-        "properties": {
-          "file": {
-            "type": "string",
-            "format": "binary",
-            "title": "File"
-          },
-          "operation": {
-            "type": "string",
-            "title": "Operation",
-            "default": "derivative"
-          }
-        },
-        "type": "object",
-        "required": [
-          "file"
-        ],
-        "title": "Body_add_derivative_api_v1_documents__document_id__versions_post"
-      },
-      "Body_upload_api_v1_documents_post": {
-        "properties": {
-          "file": {
-            "type": "string",
-            "format": "binary",
-            "title": "File"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title",
-            "default": ""
-          },
-          "document_type": {
-            "type": "string",
-            "title": "Document Type",
-            "default": "generic"
-          },
-          "storage_area": {
-            "type": "string",
-            "title": "Storage Area",
-            "default": "persistent"
-          },
-          "retention_class": {
-            "type": "string",
-            "title": "Retention Class",
-            "default": "standard"
-          }
-        },
-        "type": "object",
-        "required": [
-          "file"
-        ],
-        "title": "Body_upload_api_v1_documents_post"
-      },
       "CreateJobBody": {
         "properties": {
           "type": {
@@ -805,6 +973,19 @@
         },
         "type": "object",
         "title": "CreateJobBody"
+      },
+      "DetectBody": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "DetectBody"
       },
       "HTTPValidationError": {
         "properties": {
@@ -836,6 +1017,82 @@
           "password"
         ],
         "title": "LoginBody"
+      },
+      "ProcessBody": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "corners": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corners"
+          },
+          "rotation": {
+            "type": "integer",
+            "title": "Rotation",
+            "default": 0
+          },
+          "brightness": {
+            "type": "integer",
+            "title": "Brightness",
+            "default": 0
+          },
+          "contrast": {
+            "type": "integer",
+            "title": "Contrast",
+            "default": 0
+          },
+          "grayscale": {
+            "type": "boolean",
+            "title": "Grayscale",
+            "default": false
+          },
+          "enhance": {
+            "type": "boolean",
+            "title": "Enhance",
+            "default": false
+          },
+          "deskew": {
+            "type": "boolean",
+            "title": "Deskew",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "ProcessBody"
+      },
+      "SaveBody": {
+        "properties": {
+          "storage_area": {
+            "type": "string",
+            "title": "Storage Area",
+            "default": "persistent"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "SaveBody"
       },
       "SetupBody": {
         "properties": {

@@ -157,6 +157,14 @@ def get_scoped(db: DbSession, document_id: str, workspace_id: str) -> Document:
     if document is None or document.workspace_id != workspace_id \
             or document.status == "deleted":
         raise ApiError(404, "document.not_found", "Document not found")
+    if document.storage_area == "temporary" and document.expires_at is not None:
+        expires = document.expires_at
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=UTC)
+        if expires <= datetime.now(UTC):
+            _shred(db, document, actor=None, action="temporary_expired")
+            db.commit()
+            raise ApiError(404, "document.not_found", "Document not found")
     return document
 
 

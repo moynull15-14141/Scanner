@@ -29,7 +29,12 @@ def run_demo_job(db, job: Job) -> None:
         db.commit()
 
 
-HANDLERS = {"demo_progress": run_demo_job}
+def _scan_handler(db, job):
+    from scaner.modules.scan.router import run_scan_job
+    run_scan_job(db, job)
+
+
+HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler}
 
 
 def recover_stale(db) -> int:
@@ -75,6 +80,7 @@ def worker_loop() -> None:
 
 
 def start_worker() -> threading.Thread:
+    _stop.clear()
     thread = threading.Thread(target=worker_loop, daemon=True, name="scaner-worker")
     thread.start()
     return thread

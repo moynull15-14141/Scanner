@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, setCsrf } from "./api";
 import Documents from "./Documents";
+import ScanStudio from "./ScanStudio";
 import { STRINGS, type Lang } from "./i18n";
 
 interface Me { user: { username: string; display_name: string };
@@ -19,7 +20,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -119,7 +120,9 @@ export default function App() {
       <aside>
         <h1>{t.appName}</h1><p className="tagline">{t.tagline}</p>
         <h3>{t.quickTools}</h3>
-        {navPlanned.slice(0, 3).map((n) => (
+        <button className={view === "scan" ? "active" : ""}
+          onClick={() => setView("scan")}>{t.scanAdd}</button>
+        {navPlanned.slice(1, 3).map((n) => (
           <button key={n.label} disabled title={t.notImplemented}>
             {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
         <h3>{t.workspace}</h3>
@@ -154,6 +157,7 @@ export default function App() {
           ? <p className="warning">{t.syntheticWarning}</p>
           : <p className="ok">{t.encryptedMode}</p>}
         {view === "documents" && <Documents t={t} role={me.role} />}
+        {view === "scan" && <ScanStudio t={t} />}
         {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>

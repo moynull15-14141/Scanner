@@ -28,14 +28,12 @@ export default function Documents({ t, role }: { t: Strings; role: string }) {
     const formEl = e.currentTarget;
     const fileInput = formEl.elements.namedItem("file") as HTMLInputElement;
     if (!fileInput.files?.length) return;
-    const body = new FormData();
-    body.append("file", fileInput.files[0]);
-    body.append("title", title);
-    body.append("storage_area", area);
+    const file = fileInput.files[0];
+    const params = new URLSearchParams({ filename: file.name, title,
+      storage_area: area });
     try {
-      const csrf = document.cookie; // csrf sent via api helper header below
-      void csrf;
-      const res = await fetch("/api/v1/documents", { method: "POST", body,
+      const res = await fetch(`/api/v1/documents?${params}`,
+        { method: "POST", body: file,
         credentials: "same-origin",
         headers: { "x-csrf-token": sessionStorage.getItem("csrf") || "" } });
       const data = await res.json().catch(() => ({}));

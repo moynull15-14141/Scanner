@@ -228,6 +228,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scan/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Detect */
+        post: operations["detect_api_v1_scan_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scan/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Scan Job */
+        post: operations["create_scan_job_api_v1_scan_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scan/jobs/{job_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Preview */
+        get: operations["job_preview_api_v1_scan_jobs__job_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scan/jobs/{job_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Result
+         * @description Save only after explicit user confirmation (this call).
+         */
+        post: operations["save_result_api_v1_scan_jobs__job_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -317,47 +388,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Body_add_derivative_api_v1_documents__document_id__versions_post */
-        Body_add_derivative_api_v1_documents__document_id__versions_post: {
-            /**
-             * File
-             * Format: binary
-             */
-            file: string;
-            /**
-             * Operation
-             * @default derivative
-             */
-            operation: string;
-        };
-        /** Body_upload_api_v1_documents_post */
-        Body_upload_api_v1_documents_post: {
-            /**
-             * File
-             * Format: binary
-             */
-            file: string;
-            /**
-             * Title
-             * @default
-             */
-            title: string;
-            /**
-             * Document Type
-             * @default generic
-             */
-            document_type: string;
-            /**
-             * Storage Area
-             * @default persistent
-             */
-            storage_area: string;
-            /**
-             * Retention Class
-             * @default standard
-             */
-            retention_class: string;
-        };
         /** CreateJobBody */
         CreateJobBody: {
             /**
@@ -365,6 +395,11 @@ export interface components {
              * @default demo_progress
              */
             type: string;
+        };
+        /** DetectBody */
+        DetectBody: {
+            /** Document Id */
+            document_id: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -377,6 +412,56 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+        };
+        /** ProcessBody */
+        ProcessBody: {
+            /** Document Id */
+            document_id: string;
+            /** Corners */
+            corners?: number[][] | null;
+            /**
+             * Rotation
+             * @default 0
+             */
+            rotation: number;
+            /**
+             * Brightness
+             * @default 0
+             */
+            brightness: number;
+            /**
+             * Contrast
+             * @default 0
+             */
+            contrast: number;
+            /**
+             * Grayscale
+             * @default false
+             */
+            grayscale: boolean;
+            /**
+             * Enhance
+             * @default false
+             */
+            enhance: boolean;
+            /**
+             * Deskew
+             * @default false
+             */
+            deskew: boolean;
+        };
+        /** SaveBody */
+        SaveBody: {
+            /**
+             * Storage Area
+             * @default persistent
+             */
+            storage_area: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
         };
         /** SetupBody */
         SetupBody: {
@@ -629,16 +714,18 @@ export interface operations {
     };
     upload_api_v1_documents_post: {
         parameters: {
-            query?: never;
+            query?: {
+                filename?: string;
+                title?: string;
+                document_type?: string;
+                storage_area?: string;
+                retention_class?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_api_v1_documents_post"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             201: {
@@ -755,18 +842,17 @@ export interface operations {
     };
     add_derivative_api_v1_documents__document_id__versions_post: {
         parameters: {
-            query?: never;
+            query?: {
+                filename?: string;
+                operation?: string;
+            };
             header?: never;
             path: {
                 document_id: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_add_derivative_api_v1_documents__document_id__versions_post"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             201: {
@@ -863,6 +949,138 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_api_v1_scan_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetectBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_scan_job_api_v1_scan_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcessBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_preview_api_v1_scan_jobs__job_id__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_result_api_v1_scan_jobs__job_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -15,9 +15,10 @@ dependencies = [
   "pydantic==2.10.4",
   "cryptography==44.0.0",
   "sqlcipher3==0.7.0",
-  "python-multipart==0.0.20",
   "pillow==10.4.0",
   "pypdf==5.1.0",
+  "opencv-python-headless==4.10.0.84",
+  "numpy==1.26.4",
 ]
 
 [project.optional-dependencies]

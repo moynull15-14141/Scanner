@@ -1,6 +1,6 @@
 import hashlib
 
-from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
@@ -13,18 +13,33 @@ from scaner.modules.identity_access.service import audit
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
+async def read_body_capped(request: Request) -> bytes:
+    """Stream the request body into memory only.
+
+    Multipart/UploadFile handling can spool plaintext to a temporary file
+    on disk; raw-body upload with an in-memory cap avoids that entirely.
+    """
+    chunks, total = [], 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > service.MAX_BYTES:
+            from scaner.core.errors import ApiError
+            raise ApiError(413, "document.too_large", "File exceeds 25 MB limit")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 @router.post("", status_code=201)
-async def upload(request: Request, file: UploadFile = File(...),
-                 title: str = Form(""), document_type: str = Form("generic"),
-                 storage_area: str = Form("persistent"),
-                 retention_class: str = Form("standard"),
+async def upload(request: Request, filename: str = "upload", title: str = "",
+                 document_type: str = "generic", storage_area: str = "persistent",
+                 retention_class: str = "standard",
                  db: DbSession = Depends(get_db),
                  session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    data = await file.read(service.MAX_BYTES + 1)
+    data = await read_body_capped(request)
     document = service.create_document(
         db, workspace_id=session.workspace_id, user_id=session.user_id,
-        data=data, filename=file.filename or "upload", title=title or None,
+        data=data, filename=filename, title=title or None,
         document_type=document_type, storage_area=storage_area,
         retention_class=retention_class)
     return service.serialize(db, document)
@@ -65,16 +80,16 @@ def list_versions(document_id: str, db: DbSession = Depends(get_db),
 
 @router.post("/{document_id}/versions", status_code=201)
 async def add_derivative(document_id: str, request: Request,
-                         file: UploadFile = File(...),
-                         operation: str = Form("derivative"),
+                         filename: str = "derivative",
+                         operation: str = "derivative",
                          db: DbSession = Depends(get_db),
                          session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
     document = service.get_scoped(db, document_id, session.workspace_id)
-    data = await file.read(service.MAX_BYTES + 1)
+    data = await read_body_capped(request)
     version = service.add_derivative_version(
         db, document, user_id=session.user_id, data=data,
-        filename=file.filename or "derivative", operation=operation)
+        filename=filename, operation=operation)
     return {"id": version.id, "version_no": version.version_no,
             "operation": version.operation, "sha256": version.sha256_plaintext}
 
