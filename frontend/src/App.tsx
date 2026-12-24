@@ -5,6 +5,7 @@ import ScanStudio from "./ScanStudio";
 import OcrStudio from "./OcrStudio";
 import Profiles from "./Profiles";
 import Cases from "./Cases";
+import MobileCapture from "./MobileCapture";
 import PdfTools from "./PdfTools";
 import FillForm from "./FillForm";
 import { STRINGS, type Lang } from "./i18n";
@@ -25,7 +26,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases" | "mobile">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -140,6 +141,8 @@ export default function App() {
           onClick={() => setView("profiles")}>{t.profilesCases}</button>
         <button className={view === "cases" ? "active" : ""}
           onClick={() => setView("cases")}>Cases / কেস</button>
+        <button className={view === "mobile" ? "active" : ""}
+          onClick={() => setView("mobile")}>Mobile capture</button>
         <button className={view === "forms" ? "active" : ""}
           onClick={() => setView("forms")}>{t.fillForm}</button>
         <button disabled>{t.jobs} <span className="badge">{t.foundation}</span></button>
@@ -172,6 +175,7 @@ export default function App() {
         {view === "pdf" && <PdfTools t={t} />}
         {view === "forms" && <FillForm t={t} />}
         {view === "cases" && <Cases />}
+        {view === "mobile" && <MobileCapture />}
         {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>

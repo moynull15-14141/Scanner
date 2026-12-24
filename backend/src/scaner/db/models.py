@@ -446,3 +446,14 @@ class CollectionRequest(Base):
     status: Mapped[str] = mapped_column(String(30), default="open")
     received_document_id: Mapped[str] = mapped_column(String(36), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class MobilePairing(Base):
+    __tablename__ = "mobile_pairings"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    status: Mapped[str] = mapped_column(String(30), default="pending")
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    received_document_ids_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
