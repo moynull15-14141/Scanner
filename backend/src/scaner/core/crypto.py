@@ -66,3 +66,41 @@ def decrypt_bytes(master_key: bytes, payload: dict) -> bytes:
         b64d(payload["wrap_nonce"]), b64d(payload["wrapped_key"]), None)
     return AESGCM(data_key).decrypt(
         b64d(payload["nonce"]), b64d(payload["ciphertext"]), None)
+
+
+def get_master_key(settings) -> bytes:
+    """Resolve the document master key.
+
+    Production requires SCANER_MASTER_KEY_B64 (or a future OS key-store
+    provider). Synthetic development may use a generated key file inside
+    the data directory; that mode is unavailable in production.
+    """
+    import base64 as _b64
+    import os as _os
+    from pathlib import Path as _Path
+
+    raw = _os.environ.get("SCANER_MASTER_KEY_B64", "")
+    if raw:
+        key = _b64.b64decode(raw)
+        if len(key) != 32:
+            raise RuntimeError("Master key must be 32 bytes")
+        return key
+    if settings.env == "production":
+        raise RuntimeError(
+            "SCANER_MASTER_KEY_B64 (or OS key-store provider) is required "
+            "in production; no plaintext/key-file fallback.")
+    if not settings.allow_plaintext_synthetic:
+        raise RuntimeError(
+            "No master key configured. For synthetic development only, set "
+            "SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1 or SCANER_MASTER_KEY_B64.")
+    key_path = _Path(settings.data_dir) / ".synthetic-dev-master-key"
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    if key_path.exists():
+        return _b64.b64decode(key_path.read_text().strip())
+    key = _os.urandom(32)
+    key_path.write_text(_b64.b64encode(key).decode())
+    try:
+        key_path.chmod(0o600)
+    except OSError:
+        pass
+    return key

@@ -16,7 +16,8 @@ _hasher = PasswordHasher()  # Argon2id defaults
 PERMISSIONS = {
     "admin": {"*"},
     "operator": {"documents.read", "documents.write", "profiles.read",
-                 "profiles.verify", "jobs.create", "jobs.read", "autofill.preview"},
+                 "profiles.verify", "jobs.create", "jobs.read", "autofill.preview",
+                 "documents.download"},
     "viewer": {"documents.read", "profiles.read", "jobs.read"},
 }
 

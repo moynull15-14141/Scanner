@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from scaner.core.config import settings
 from scaner.core.errors import ApiError, problem
 from scaner.core.logging_setup import setup_logging
+from scaner.modules.documents.router import router as documents_router
 from scaner.modules.identity_access.router import router as auth_router
 from scaner.modules.jobs.router import router as jobs_router
 from scaner.modules.jobs.worker import start_worker, stop_worker
@@ -30,6 +31,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="SCANER API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(documents_router)
 app.include_router(jobs_router)
 app.include_router(system_router)
 

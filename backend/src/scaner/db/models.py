@@ -146,3 +146,54 @@ class Verification(Base):
     verified_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     method: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class Document(Base):
+    __tablename__ = "documents"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    title: Mapped[str] = mapped_column(String(300))
+    document_type: Mapped[str] = mapped_column(String(60), default="generic")
+    storage_area: Mapped[str] = mapped_column(String(20), default="persistent")
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    retention_class: Mapped[str] = mapped_column(String(40), default="standard")
+    retain_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    legal_hold: Mapped[bool] = mapped_column(Boolean, default=False)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    current_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
+
+
+class DocumentVersion(Base):
+    """Immutable version; originals are never overwritten, derivatives are
+    new versions with provenance (operation + derived_from)."""
+    __tablename__ = "document_versions"
+    __table_args__ = (UniqueConstraint("document_id", "version_no"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    version_no: Mapped[int] = mapped_column(Integer)
+    operation: Mapped[str] = mapped_column(String(40), default="original")
+    derived_from_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    storage_key: Mapped[str] = mapped_column(String(300))
+    sha256_plaintext: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    mime_type: Mapped[str] = mapped_column(String(80))
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    width: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    height: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    original_filename: Mapped[str] = mapped_column(String(300), default="")
+    encryption_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class RetentionEvent(Base):
+    __tablename__ = "retention_events"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    action: Mapped[str] = mapped_column(String(40))
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

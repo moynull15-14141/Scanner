@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, setCsrf } from "./api";
+import Documents from "./Documents";
 import { STRINGS, type Lang } from "./i18n";
 
 interface Me { user: { username: string; display_name: string };
@@ -18,6 +19,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [view, setView] = useState<"dashboard" | "documents">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -121,7 +123,10 @@ export default function App() {
           <button key={n.label} disabled title={t.notImplemented}>
             {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
         <h3>{t.workspace}</h3>
-        <button className="active">{t.dashboard}</button>
+        <button className={view === "dashboard" ? "active" : ""}
+          onClick={() => setView("dashboard")}>{t.dashboard}</button>
+        <button className={view === "documents" ? "active" : ""}
+          onClick={() => setView("documents")}>{t.documents}</button>
         {navPlanned.slice(3).map((n) => (
           <button key={n.label} disabled title={t.notImplemented}>
             {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
@@ -148,7 +153,8 @@ export default function App() {
         {info?.encryption.plaintext_synthetic_only
           ? <p className="warning">{t.syntheticWarning}</p>
           : <p className="ok">{t.encryptedMode}</p>}
-        <section className="card">
+        {view === "documents" && <Documents t={t} role={me.role} />}
+        {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>
           {job && <div><p>{t.jobProgress}: {job.status} — {job.progress}%</p>
@@ -157,7 +163,7 @@ export default function App() {
         <section className="card">
           <h2>{t.systemInfo}</h2>
           <p>Version: {info?.version} · {t.encryption}: {info?.encryption.database_mode}</p>
-        </section>
+        </section></>}
       </main>
     </div>
   );

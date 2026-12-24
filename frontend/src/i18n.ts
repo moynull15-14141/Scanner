@@ -17,7 +17,12 @@ export const STRINGS = {
     syntheticWarning: "Synthetic development mode: database is not encrypted. Production requires SQLCipher key; plaintext fallback is unavailable.",
     encryptedMode: "Database encrypted with SQLCipher.",
     role: "Role", welcome: "Welcome", notImplemented: "Not implemented in PH-04.01",
-    language: "বাংলা",
+    language: "বাংলা", documents: "Documents", upload: "Upload document",
+    search: "Search", title: "Title", storageArea: "Storage area",
+    persistent: "Professional Workspace (persistent)",
+    temporary: "Quick Tools (temporary, 24h)", preview: "Preview",
+    download: "Download", deleteDoc: "Delete", integrity: "Integrity verified",
+    noDocuments: "No documents yet", chooseFile: "Choose JPEG, PNG or PDF file",
   },
   bn: {
     appName: "SCANER", tagline: "একবার স্ক্যান। একবার যাচাই। নিয়ন্ত্রিত পুনঃব্যবহার।",
@@ -35,8 +40,13 @@ export const STRINGS = {
     syntheticWarning: "সিনথেটিক ডেভেলপমেন্ট মোড: ডেটাবেস এনক্রিপ্ট করা নয়। প্রোডাকশনে SQLCipher কী আবশ্যক; প্লেইনটেক্সট ফলব্যাক নেই।",
     encryptedMode: "SQLCipher দিয়ে ডেটাবেস এনক্রিপ্ট করা।",
     role: "ভূমিকা", welcome: "স্বাগতম", notImplemented: "PH-04.01-এ বাস্তবায়িত নয়",
-    language: "English",
+    language: "English", documents: "নথিসমূহ", upload: "নথি আপলোড করুন",
+    search: "খুঁজুন", title: "শিরোনাম", storageArea: "সংরক্ষণের জায়গা",
+    persistent: "পেশাদার ওয়ার্কস্পেস (স্থায়ী)",
+    temporary: "দ্রুত টুলস (অস্থায়ী, ২৪ ঘণ্টা)", preview: "প্রিভিউ",
+    download: "ডাউনলোড", deleteDoc: "মুছুন", integrity: "অখণ্ডতা যাচাইকৃত",
+    noDocuments: "এখনো কোনো নথি নেই", chooseFile: "JPEG, PNG বা PDF ফাইল বেছে নিন",
   },
 } as const;
 
-export type Strings = (typeof STRINGS)["en"];
+export type Strings = Record<keyof (typeof STRINGS)["en"], string>;
