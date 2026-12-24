@@ -1,0 +1,60 @@
+// Injected only on user invocation via activeTab + scripting.
+const BLOCKED = /password|otp|captcha|signature|pin|consent/i;
+const ALIASES = {
+  full_name: ["full name", "name", "পুরো নাম", "নাম"],
+  date_of_birth: ["date of birth", "dob", "জন্ম তারিখ"],
+  document_number: ["passport number", "document number", "পাসপোর্ট নম্বর"],
+  email: ["email", "ইমেইল"],
+  phone: ["phone", "mobile", "ফোন"],
+};
+function labelFor(el) {
+  const byId = el.id && document.querySelector(`label[for="${el.id}"]`);
+  return (byId?.textContent || el.getAttribute("aria-label") ||
+    el.placeholder || el.name || el.id || "").trim().toLowerCase();
+}
+function detect() {
+  const fields = [];
+  document.querySelectorAll("input, select, textarea").forEach((el) => {
+    if (el.type === "hidden" || el.offsetParent === null) return;
+    const label = labelFor(el);
+    let source = null, confidence = 0;
+    for (const [key, aliases] of Object.entries(ALIASES)) {
+      if (aliases.some((a) => label.includes(a))) {
+        if (source) { confidence = 0.4; } // ambiguous
+        else { source = key; confidence = 0.95; }
+      }
+    }
+    fields.push({ target: el.name || el.id, label, type: el.type || el.tagName,
+      source_key: source, confidence,
+      blocked: BLOCKED.test(label) || el.type === "password",
+      has_value: Boolean(el.value) });
+  });
+  const fingerprint = fields.map((f) => f.target + ":" + f.type).join("|");
+  return { fields, fingerprint, origin: location.origin };
+}
+function fill(approved) {
+  const report = { filled: [], skipped: [], failed: [] };
+  for (const [target, value] of Object.entries(approved)) {
+    const el = document.querySelector(
+      `[name="${target}"], #${CSS.escape(target)}`);
+    if (!el || BLOCKED.test(labelFor(el)) || el.type === "password") {
+      report.failed.push(target); continue;
+    }
+    if (el.value && el.type !== "checkbox") {
+      report.skipped.push(target); continue; // never overwrite silently
+    }
+    const setter = Object.getOwnPropertyDescriptor(
+      el.tagName === "SELECT" ? HTMLSelectElement.prototype
+        : HTMLInputElement.prototype, "value")?.set;
+    if (el.type === "checkbox") el.checked = value === "/Yes" || value === "yes";
+    else if (setter) setter.call(el, value); else el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    report.filled.push(target);
+  }
+  return report;
+}
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.type === "detect") sendResponse(detect());
+  if (msg.type === "fill") sendResponse(fill(msg.approved));
+});

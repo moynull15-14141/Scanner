@@ -1,0 +1,23 @@
+<!doctype html><html><body>
+<h1>Synthetic application form</h1>
+<form id="app">
+  <label for="full_name">Full name / পুরো নাম</label>
+  <input id="full_name" name="full_name">
+  <label for="dob">Date of birth</label>
+  <input id="dob" name="date_of_birth" type="date">
+  <label for="service">Service</label>
+  <select id="service" name="service">
+    <option>Document Processing</option><option>Travel Support</option>
+  </select>
+  <label for="pw">Password</label>
+  <input id="pw" name="password" type="password">
+  <div id="dynamic"></div>
+  <button type="submit">Submit</button>
+</form>
+<script>
+setTimeout(() => {
+  document.getElementById("dynamic").innerHTML =
+    '<label for="email">Email</label><input id="email" name="email">';
+}, 500);
+</script>
+</body></html>

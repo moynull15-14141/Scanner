@@ -1,4 +1,6 @@
 import hashlib
+import secrets as _secrets
+import time as _time
 import io
 import json
 import re
@@ -207,3 +209,84 @@ def confirm(body: ConfirmBody, request: Request,
     db.commit()
     return {"document_id": created.id, "verified": verified,
             "blocked": blocked, "missing": missing}
+
+
+# --- Browser extension autofill (PH-09.02) ---
+
+_pending_extension: dict = {}
+
+
+class ExtensionPreviewBody(BaseModel):
+    profile_id: str
+    mappings: list[dict]
+    origin: str
+    tab_id: int
+    fingerprint: str
+    mapping_version: int = 1
+
+
+@router.post("/extension/preview")
+def extension_preview(body: ExtensionPreviewBody, request: Request,
+                      db: DbSession = Depends(get_db),
+                      session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    profile = _get_profile(db, body.profile_id, session.workspace_id)
+    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
+    fields = db.scalars(select(ProfileField).where(
+        ProfileField.profile_id == profile.id)).all()
+    proposed, blocked, missing = {}, [], []
+    for mapping in body.mappings:
+        target = mapping["target"]
+        if BLOCKED.search(target):
+            blocked.append({"target": target, "reason": "blocked_field_type"})
+            continue
+        candidates = [f for f in fields
+                      if f.field_key == mapping["source_key"]]
+        eligible = [f for f in candidates
+                    if readiness.get(f.id, {}).get("eligible")]
+        if not candidates:
+            missing.append(target)
+        elif not eligible:
+            blocked.append({"target": target,
+                            "reason": readiness[candidates[0].id]["reasons"]})
+        else:
+            proposed[target] = transform(
+                _dec(eligible[0].value_encrypted),
+                mapping.get("transform", "text"),
+                mapping.get("option_map", {}))
+    nonce = _secrets.token_urlsafe(24)
+    _pending_extension[nonce] = {
+        "user": session.user_id, "origin": body.origin,
+        "tab_id": body.tab_id, "fingerprint": body.fingerprint,
+        "profile_id": body.profile_id,
+        "mapping_version": body.mapping_version,
+        "proposed": proposed, "expires": _time.time() + 120}
+    return {"proposed": proposed, "blocked": blocked, "missing": missing,
+            "nonce": nonce, "origin": body.origin}
+
+
+class ExtensionConfirmBody(BaseModel):
+    nonce: str
+    origin: str
+    tab_id: int
+    fingerprint: str
+
+
+@router.post("/extension/confirm")
+def extension_confirm(body: ExtensionConfirmBody, request: Request,
+                      db: DbSession = Depends(get_db),
+                      session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    pending = _pending_extension.pop(body.nonce, None)  # single-use
+    if pending is None or pending["expires"] < _time.time():
+        raise ApiError(409, "forms.stale_preview", "Preview expired or used")
+    if (pending["user"] != session.user_id
+            or pending["origin"] != body.origin
+            or pending["tab_id"] != body.tab_id
+            or pending["fingerprint"] != body.fingerprint):
+        raise ApiError(409, "forms.binding_mismatch",
+                       "Origin/tab/form changed since preview")
+    audit(db, "forms.extension_fill_confirmed", session.workspace_id,
+          session.user_id, "profile", pending["profile_id"])
+    db.commit()
+    return {"approved_fields": pending["proposed"]}

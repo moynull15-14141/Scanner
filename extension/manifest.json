@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "SCANER Autofill",
+  "version": "0.1.0",
+  "description": "Preview-first verified autofill from local SCANER",
+  "permissions": ["activeTab", "scripting", "storage", "nativeMessaging"],
+  "optional_host_permissions": ["http://127.0.0.1/*"],
+  "action": { "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" }
+}

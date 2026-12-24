@@ -3094,6 +3094,84 @@
         }
       }
     },
+    "/api/v1/forms/extension/preview": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Extension Preview",
+        "operationId": "extension_preview_api_v1_forms_extension_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtensionPreviewBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/extension/confirm": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Extension Confirm",
+        "operationId": "extension_confirm_api_v1_forms_extension_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtensionConfirmBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3342,6 +3420,75 @@
         },
         "type": "object",
         "title": "ExportPdfBody"
+      },
+      "ExtensionConfirmBody": {
+        "properties": {
+          "nonce": {
+            "type": "string",
+            "title": "Nonce"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "tab_id": {
+            "type": "integer",
+            "title": "Tab Id"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nonce",
+          "origin",
+          "tab_id",
+          "fingerprint"
+        ],
+        "title": "ExtensionConfirmBody"
+      },
+      "ExtensionPreviewBody": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "mappings": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Mappings"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "tab_id": {
+            "type": "integer",
+            "title": "Tab Id"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "mapping_version": {
+            "type": "integer",
+            "title": "Mapping Version",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "mappings",
+          "origin",
+          "tab_id",
+          "fingerprint"
+        ],
+        "title": "ExtensionPreviewBody"
       },
       "ExtractionJobBody": {
         "properties": {
