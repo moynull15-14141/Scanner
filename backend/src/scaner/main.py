@@ -15,6 +15,7 @@ from scaner.modules.identity_access.router import router as auth_router
 from scaner.modules.scan.router import router as scan_router
 from scaner.modules.jobs.router import router as jobs_router
 from scaner.modules.extraction.router import router as extraction_router
+from scaner.modules.identity.router import router as identity_router
 from scaner.modules.ocr.router import router as ocr_router
 from scaner.modules.jobs.worker import start_worker, stop_worker
 from scaner.modules.system.router import router as system_router
@@ -39,6 +40,7 @@ app.include_router(scan_router)
 app.include_router(jobs_router)
 app.include_router(ocr_router)
 app.include_router(extraction_router)
+app.include_router(identity_router)
 app.include_router(system_router)
 
 

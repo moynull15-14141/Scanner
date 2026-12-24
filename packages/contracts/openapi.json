@@ -1938,6 +1938,155 @@
         }
       }
     },
+    "/api/v1/identity/jobs": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Create Identity Job",
+        "operationId": "create_identity_job_api_v1_identity_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityJobBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/results": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "List Results",
+        "operationId": "list_results_api_v1_identity_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/results/{result_id}": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get Result",
+        "operationId": "get_result_api_v1_identity_results__result_id__get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/results/{result_id}/verify": {
+      "put": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Verify Fields",
+        "description": "Explicit human verification, separate from machine resolution.\nUncertain values require an explicit chosen value from the reviewer.",
+        "operationId": "verify_fields_api_v1_identity_results__result_id__verify_put",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -2178,6 +2327,29 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "IdentityJobBody": {
+        "properties": {
+          "ocr_result_id": {
+            "type": "string",
+            "title": "Ocr Result Id"
+          },
+          "back_ocr_result_id": {
+            "type": "string",
+            "title": "Back Ocr Result Id",
+            "default": ""
+          },
+          "document_type": {
+            "type": "string",
+            "title": "Document Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ocr_result_id",
+          "document_type"
+        ],
+        "title": "IdentityJobBody"
       },
       "LoginBody": {
         "properties": {
@@ -2468,6 +2640,22 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerifyBody": {
+        "properties": {
+          "verifications": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Verifications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verifications"
+        ],
+        "title": "VerifyBody"
       }
     }
   }

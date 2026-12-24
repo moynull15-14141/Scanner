@@ -84,6 +84,23 @@ def normalize_digits(text: str) -> str:
     return normalize_text(text).translate(BN_DIGITS)
 
 
+# Bengali month names incl. Unicode spelling variants (য়/য, ় forms)
+BN_MONTHS = {
+    "জানুয়ারি": "January", "জানুয়ারি": "January", "জানুয়ারী": "January",
+    "ফেব্রুয়ারি": "February", "ফেব্রুয়ারি": "February", "ফেব্রুয়ারী": "February",
+    "মার্চ": "March", "এপ্রিল": "April", "মে": "May", "জুন": "June",
+    "জুলাই": "July", "আগস্ট": "August", "সেপ্টেম্বর": "September",
+    "অক্টোবর": "October", "নভেম্বর": "November", "ডিসেম্বর": "December",
+}
+
+
+def normalize_bengali_months(text: str) -> str:
+    result = unicodedata.normalize("NFC", text)
+    for bn, en in BN_MONTHS.items():
+        result = result.replace(unicodedata.normalize("NFC", bn), en)
+    return result
+
+
 def classify(raw_text: str) -> dict:
     lowered = normalize_text(raw_text).lower()
     scores = {}
@@ -142,7 +159,7 @@ DATE_FORMATS = ["%d %B %Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y",
 
 
 def normalize_value(raw: str, ftype: str) -> dict:
-    value = normalize_digits(raw)
+    value = normalize_bengali_months(normalize_digits(raw))
     if ftype == "identifier":
         cleaned = re.sub(r"[\s]", "", value)
         return {"normalized": cleaned, "status": "valid" if cleaned else "missing",
@@ -168,6 +185,26 @@ def normalize_value(raw: str, ftype: str) -> dict:
         return {"normalized": None, "status": "invalid", "alternatives": []}
     return {"normalized": value, "status": "valid" if value else "missing",
             "alternatives": []}
+
+
+_UNSAFE_FRAGMENTS = ("(?", "(.*)+", "(.+)+", "(.*)*", "(.+)*", "\1",
+                     "(?P=")
+
+
+def safe_fullmatch(pattern: str, value: str) -> bool:
+    """Bounded custom validators: length caps + catastrophic-pattern refusal.
+    Never run uncontrolled regex over unbounded input."""
+    if len(pattern) > 200 or len(value) > 500:
+        return False
+    if any(fragment in pattern for fragment in _UNSAFE_FRAGMENTS):
+        return False
+    # nested quantifiers such as (a+)+ or ([0-9]*)*
+    if re.search(r"\([^()]*[+*][^()]*\)[+*]", pattern):
+        return False
+    try:
+        return re.fullmatch(pattern, value) is not None
+    except re.error:
+        return False
 
 
 def _label_key(text: str) -> str:
@@ -212,7 +249,8 @@ def extract_candidates(words: list[dict], schema: dict) -> dict:
         validation = norm["status"]
         for validator in matched.get("validators", []):
             pattern = validator.get("pattern")
-            if pattern and not re.fullmatch(pattern, norm["normalized"] or ""):
+            if pattern and not safe_fullmatch(pattern,
+                                              norm["normalized"] or ""):
                 validation = "invalid"
         candidates.append({
             "field_id": matched["id"], "label_en": matched["label_en"],

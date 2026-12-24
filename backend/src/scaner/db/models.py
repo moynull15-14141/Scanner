@@ -271,3 +271,23 @@ class ExtractionResult(Base):
     created_by: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class IdentityResult(Base):
+    """Encrypted identity candidates/resolution; metadata only in row."""
+    __tablename__ = "identity_results"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    version_id: Mapped[str] = mapped_column(String(36))
+    job_id: Mapped[str] = mapped_column(String(36), default="")
+    document_type: Mapped[str] = mapped_column(String(40))
+    checksum_valid: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    storage_key: Mapped[str] = mapped_column(String(300), default="")
+    encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    verification_storage_key: Mapped[str] = mapped_column(String(300), default="")
+    verification_encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

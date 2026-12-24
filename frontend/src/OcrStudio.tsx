@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import ExtractionPanel from "./ExtractionPanel";
+import IdentityPanel from "./IdentityPanel";
 import type { Strings } from "./i18n";
 
 interface Doc { id: string; title: string; storage_area: string;
@@ -205,6 +206,7 @@ export default function OcrStudio({ t }: { t: Strings }) {
           </div>
         </div>)}
       {result && <ExtractionPanel t={t} ocrResultId={result.id} />}
+      {result && <IdentityPanel t={t} ocrResultId={result.id} />}
     </section>
   );
 }

@@ -70,7 +70,12 @@ export const STRINGS = {
     saveDecisions: "Save decisions", missingRequired: "Missing required fields",
     layoutWarnings: "Layout warnings", customSchema: "Custom schema",
     schemaName: "Schema name", schemaFields: "Fields (id|English label|Bangla label|aliases|type per line)",
-    createSchema: "Create schema", candidateNote: "Candidates are evidence only — not verified values.",     
+    createSchema: "Create schema", candidateNote: "Candidates are evidence only — not verified values.", identityReview: "Identity review", runIdentity: "Extract identity fields",
+    mrzChecksum: "MRZ check digits", checksumValid: "valid (format consistency only)",
+    checksumInvalid: "FAILED — no value auto-accepted",
+    authenticityNote: "Check digits prove format consistency only, not document authenticity.",
+    resolved: "Resolved", reviewRequired: "Review required",
+    verify: "Verify", verified: "Human verified", alternatives: "Alternatives",      
   },
   bn: {
     appName: "SCANER", tagline: "একবার স্ক্যান। একবার যাচাই। নিয়ন্ত্রিত পুনঃব্যবহার।",
@@ -141,7 +146,12 @@ export const STRINGS = {
     saveDecisions: "সিদ্ধান্ত সংরক্ষণ করুন", missingRequired: "অনুপস্থিত আবশ্যিক ক্ষেত্র",
     layoutWarnings: "লেআউট সতর্কতা", customSchema: "কাস্টম স্কিমা",
     schemaName: "স্কিমার নাম", schemaFields: "ক্ষেত্রসমূহ (প্রতি লাইনে id|ইংরেজি লেবেল|বাংলা লেবেল|উপনাম|ধরন)",
-    createSchema: "স্কিমা তৈরি করুন", candidateNote: "প্রার্থী শুধু প্রমাণ — যাচাইকৃত মান নয়।",     
+    createSchema: "স্কিমা তৈরি করুন", candidateNote: "প্রার্থী শুধু প্রমাণ — যাচাইকৃত মান নয়।", identityReview: "পরিচয় পর্যালোচনা", runIdentity: "পরিচয়ের ক্ষেত্র বের করুন",
+    mrzChecksum: "MRZ চেক ডিজিট", checksumValid: "বৈধ (শুধু ফরম্যাট সামঞ্জস্য)",
+    checksumInvalid: "ব্যর্থ — কোনো মান স্বয়ংক্রিয়ভাবে গৃহীত নয়",
+    authenticityNote: "চেক ডিজিট শুধু ফরম্যাট সামঞ্জস্য প্রমাণ করে, নথির সত্যতা নয়।",
+    resolved: "নিষ্পত্তি হয়েছে", reviewRequired: "পর্যালোচনা দরকার",
+    verify: "যাচাই করুন", verified: "মানুষ যাচাই করেছেন", alternatives: "বিকল্পসমূহ",      
   },
 } as const;
 

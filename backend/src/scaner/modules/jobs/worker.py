@@ -54,9 +54,14 @@ def _extraction_handler(db, job):
     run_extraction_job(db, job)
 
 
+def _identity_handler(db, job):
+    from scaner.modules.identity.router import run_identity_job
+    run_identity_job(db, job)
+
+
 HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
             "scan_regions": _regions_handler, "scan_a4": _a4_handler,
-            "ocr_extract": _ocr_handler, "extraction_run": _extraction_handler}
+            "ocr_extract": _ocr_handler, "extraction_run": _extraction_handler, "identity_extract": _identity_handler}
 
 
 def recover_stale(db) -> int:
