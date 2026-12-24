@@ -304,6 +304,8 @@ class ProfileDocumentLink(Base):
     document_type: Mapped[str] = mapped_column(String(40), default="generic")
     role: Mapped[str] = mapped_column(String(40), default="")
     identity_result_id: Mapped[str] = mapped_column(String(36), default="")
+    status: Mapped[str] = mapped_column(String(20), default="active")
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False)
     created_by: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

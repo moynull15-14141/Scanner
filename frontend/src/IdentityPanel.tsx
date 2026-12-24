@@ -119,6 +119,21 @@ export default function IdentityPanel({ t, ocrResultId }:
               </div>
             </div>))}
         </div>
+        <button className="primary inline" onClick={async () => {
+          try {
+            const justifications: Record<string, string> = {};
+            for (const f of Object.values(identity.fields)) {
+              if (f.status !== "resolved") {
+                justifications[f.field_id] =
+                  "Reviewer selected value in identity review";
+              }
+            }
+            await api("/api/v1/profiles/from-identity", { method: "POST",
+              body: JSON.stringify({ identity_result_id: identity.id,
+                justifications }) });
+            setStatus(t.saved);
+          } catch (err) { setError(String((err as Error).message)); }
+        }}>{t.createProfileFromIdentity}</button>
       </>}
     </div>
   );

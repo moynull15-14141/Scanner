@@ -81,7 +81,10 @@ export const STRINGS = {
     customField: "Custom field", fieldKey: "Field key", fieldValue: "Value",
     addField: "Add field", personField: "Person", documentField: "Document",
     history: "History", backSideOcr: "Back-side OCR result (optional)",
-    noBackSide: "No back side", justification: "Justification",       
+    noBackSide: "No back side", justification: "Justification", searchProfiles: "Search profiles", createProfileFromIdentity: "Create profile from verified fields",
+    readiness: "Reuse readiness", selectCurrent: "Select as current",
+    current: "Current", lifecycle: "Lifecycle", copy: "Copy",
+    exportSelected: "Export selected", reusable: "reusable",        
   },
   bn: {
     appName: "SCANER", tagline: "একবার স্ক্যান। একবার যাচাই। নিয়ন্ত্রিত পুনঃব্যবহার।",
@@ -163,7 +166,10 @@ export const STRINGS = {
     customField: "কাস্টম ক্ষেত্র", fieldKey: "ক্ষেত্রের কী", fieldValue: "মান",
     addField: "ক্ষেত্র যোগ করুন", personField: "ব্যক্তি", documentField: "নথি",
     history: "ইতিহাস", backSideOcr: "পেছনের দিকের OCR ফলাফল (ঐচ্ছিক)",
-    noBackSide: "পেছনের দিক নেই", justification: "যুক্তি",       
+    noBackSide: "পেছনের দিক নেই", justification: "যুক্তি", searchProfiles: "প্রোফাইল খুঁজুন", createProfileFromIdentity: "যাচাইকৃত ক্ষেত্র থেকে প্রোফাইল তৈরি করুন",
+    readiness: "পুনঃব্যবহার প্রস্তুতি", selectCurrent: "বর্তমান হিসেবে নির্বাচন করুন",
+    current: "বর্তমান", lifecycle: "জীবনচক্র", copy: "কপি করুন",
+    exportSelected: "নির্বাচিত রপ্তানি করুন", reusable: "পুনঃব্যবহারযোগ্য",        
   },
 } as const;
 

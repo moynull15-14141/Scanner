@@ -139,7 +139,8 @@ def _detail(db, profile: Profile) -> dict:
             "documents": [{"id": link.id, "document_id": link.document_id,
                            "version_id": link.version_id,
                            "document_type": link.document_type,
-                           "role": link.role,
+                           "role": link.role, "status": link.status,
+                           "is_current": link.is_current,
                            "identity_result_id": link.identity_result_id}
                           for link in links],
             "history": [{"field_key": h.field_key, "action": h.action,
@@ -253,6 +254,58 @@ def create_from_identity(body: FromIdentityBody, request: Request,
     return _detail(db, profile)
 
 
+@router.get("/search")
+def search_profiles(q: str = "", db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.read"))):
+    query = q.strip().lower()
+    profiles = db.scalars(select(Profile).where(
+        Profile.workspace_id == session.workspace_id).limit(500)).all()
+    results = []
+    for profile in profiles:
+        matched = []
+        if query and query in profile.display_name.lower():
+            matched.append("display_name")
+        for field in db.scalars(select(ProfileField).where(
+                ProfileField.profile_id == profile.id)).all():
+            if field.field_key in SEARCHABLE and query and \
+                    query in _dec(field.value_encrypted).lower():
+                matched.append(field.field_key)
+        if not query or matched:
+            results.append({"id": profile.id,
+                            "display_name": profile.display_name,
+                            "status": profile.status,
+                            "matched_fields": matched})
+    return {"profiles": results}
+
+
+@router.get("/duplicates")
+def duplicate_suggestions(db: DbSession = Depends(get_db),
+                          session=Depends(require_permission("documents.read"))):
+    """Review suggestions only; never merges automatically."""
+    profiles = db.scalars(select(Profile).where(
+        Profile.workspace_id == session.workspace_id).limit(500)).all()
+    signatures = {}
+    for profile in profiles:
+        values = {f.field_key: _dec(f.value_encrypted).lower()
+                  for f in db.scalars(select(ProfileField).where(
+                      ProfileField.profile_id == profile.id)).all()}
+        signatures[profile.id] = values
+    suggestions = []
+    ids = [p.id for p in profiles]
+    for i, first in enumerate(ids):
+        for second in ids[i + 1:]:
+            reasons = [key for key in ("document_number", "date_of_birth",
+                                       "full_name", "surname")
+                       if signatures[first].get(key)
+                       and signatures[first].get(key)
+                       == signatures[second].get(key)]
+            if len(reasons) >= 2 or "document_number" in reasons:
+                suggestions.append({"profile_ids": [first, second],
+                                    "reasons": reasons,
+                                    "action": "review_only_no_auto_merge"})
+    return {"suggestions": suggestions}
+
+
 @router.get("/{profile_id}")
 def get_profile(profile_id: str, db: DbSession = Depends(get_db),
                 session=Depends(require_permission("documents.read"))):
@@ -333,3 +386,172 @@ def set_field(profile_id: str, body: FieldBody, request: Request,
           "profile", profile.id)
     db.commit()
     return _detail(db, profile)
+
+
+class LifecycleBody(BaseModel):
+    status: str  # active | expired | superseded | archived
+    justification: str = ""
+
+
+class FieldVerifyBody(BaseModel):
+    value: str = ""
+    justification: str
+
+
+class ExportBody(BaseModel):
+    field_ids: list[str]
+
+
+SEARCHABLE = {"surname", "given_names", "full_name", "name_en", "name_bn",
+              "document_number", "phone", "email", "date_of_birth"}
+
+
+def _readiness(db, profile: Profile) -> dict:
+    """Reusable-field eligibility: verified alone never authorizes reuse.
+    Document must be active, explicitly current for document fields,
+    not expired, and profile active."""
+    from datetime import date
+    links = {link.id: link for link in db.scalars(select(ProfileDocumentLink)
+             .where(ProfileDocumentLink.profile_id == profile.id)).all()}
+    fields = db.scalars(select(ProfileField).where(
+        ProfileField.profile_id == profile.id)).all()
+    expiry_by_link = {}
+    for field in fields:
+        if field.field_key == "expiry_date" and field.link_id:
+            expiry_by_link[field.link_id] = _dec(field.value_encrypted)
+    items, reusable = [], 0
+    for field in fields:
+        reasons = []
+        if profile.status != "active":
+            reasons.append("profile_not_active")
+        if not field.human_verified:
+            reasons.append("unverified")
+        if field.status in ("conflicting", "superseded"):
+            reasons.append(field.status)
+        if field.scope == "document":
+            link = links.get(field.link_id)
+            if link is None:
+                reasons.append("document_link_missing")
+            else:
+                if link.status != "active":
+                    reasons.append(f"document_{link.status}")
+                if not link.is_current:
+                    reasons.append("document_not_selected_current")
+                expiry = expiry_by_link.get(link.id, "")
+                if expiry and expiry < date.today().isoformat():
+                    reasons.append("document_expired")
+        eligible = not reasons
+        reusable += 1 if eligible else 0
+        items.append({"field_id": field.id, "field_key": field.field_key,
+                      "scope": field.scope, "link_id": field.link_id,
+                      "eligible": eligible, "reasons": reasons})
+    return {"profile_id": profile.id, "reusable_count": reusable,
+            "total_fields": len(fields), "fields": items,
+            "note": "Eligibility is necessary, not sufficient: explicit "
+                    "user selection and preview are still required."}
+
+
+@router.get("/{profile_id}/readiness")
+def profile_readiness(profile_id: str, db: DbSession = Depends(get_db),
+                      session=Depends(require_permission("documents.read"))):
+    return _readiness(db, _get_profile(db, profile_id, session.workspace_id))
+
+
+@router.post("/{profile_id}/documents/{link_id}/lifecycle")
+def set_lifecycle(profile_id: str, link_id: str, body: LifecycleBody,
+                  request: Request, db: DbSession = Depends(get_db),
+                  session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    profile = _get_profile(db, profile_id, session.workspace_id)
+    if body.status not in ("active", "expired", "superseded", "archived"):
+        raise ApiError(422, "profile.invalid_lifecycle", "Invalid status")
+    link = db.get(ProfileDocumentLink, link_id)
+    if link is None or link.profile_id != profile.id:
+        raise ApiError(404, "profile.link_not_found", "Document link not found")
+    link.status = body.status
+    if body.status != "active":
+        link.is_current = False
+        # Invalidate reuse eligibility of its fields.
+        for field in db.scalars(select(ProfileField).where(
+                ProfileField.link_id == link.id)).all():
+            field.autofill_eligible = False
+            if body.status == "superseded":
+                field.status = "superseded"
+    audit(db, "profile.document_lifecycle", session.workspace_id,
+          session.user_id, "profile", profile.id)
+    db.commit()
+    return _detail(db, profile)
+
+
+@router.post("/{profile_id}/documents/{link_id}/select-current")
+def select_current(profile_id: str, link_id: str, request: Request,
+                   db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.write"))):
+    """Explicit document-instance selection for passport/NID field reuse."""
+    check_csrf(request, session)
+    profile = _get_profile(db, profile_id, session.workspace_id)
+    link = db.get(ProfileDocumentLink, link_id)
+    if link is None or link.profile_id != profile.id:
+        raise ApiError(404, "profile.link_not_found", "Document link not found")
+    if link.status != "active":
+        raise ApiError(409, "profile.document_not_active",
+                       "Only an active document can be selected current")
+    for other in db.scalars(select(ProfileDocumentLink).where(
+            ProfileDocumentLink.profile_id == profile.id,
+            ProfileDocumentLink.document_type == link.document_type)).all():
+        other.is_current = other.id == link.id
+    audit(db, "profile.document_selected_current", session.workspace_id,
+          session.user_id, "profile", profile.id)
+    db.commit()
+    return _detail(db, profile)
+
+
+@router.post("/{profile_id}/fields/{field_id}/verify")
+def verify_field(profile_id: str, field_id: str, body: FieldVerifyBody,
+                 request: Request, db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    profile = _get_profile(db, profile_id, session.workspace_id)
+    if not body.justification.strip():
+        raise ApiError(422, "profile.justification_required",
+                       "Field verification requires recorded justification")
+    field = db.get(ProfileField, field_id)
+    if field is None or field.profile_id != profile.id:
+        raise ApiError(404, "profile.field_not_found", "Field not found")
+    if body.value and body.value != _dec(field.value_encrypted):
+        _history(db, profile.id, field, "corrected",
+                 {"old": _dec(field.value_encrypted), "new": body.value,
+                  "justification": body.justification}, session.user_id)
+        field.value_encrypted = _enc(body.value)
+    field.human_verified = True
+    field.status = "verified"
+    field.autofill_eligible = True
+    _history(db, profile.id, field, "verified",
+             {"justification": body.justification}, session.user_id)
+    audit(db, "profile.field_verified", session.workspace_id, session.user_id,
+          "profile", profile.id)
+    db.commit()
+    return _detail(db, profile)
+
+
+@router.post("/{profile_id}/export")
+def export_selected(profile_id: str, body: ExportBody, request: Request,
+                    db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.download"))):
+    """Controlled selected-data export; audited, explicit fields only."""
+    check_csrf(request, session)
+    profile = _get_profile(db, profile_id, session.workspace_id)
+    selected = []
+    for field_id in body.field_ids:
+        field = db.get(ProfileField, field_id)
+        if field is None or field.profile_id != profile.id:
+            raise ApiError(404, "profile.field_not_found", "Field not found")
+        selected.append({"field_key": field.field_key, "scope": field.scope,
+                         "value": _dec(field.value_encrypted),
+                         "status": field.status,
+                         "human_verified": field.human_verified})
+    audit(db, "profile.selected_export", session.workspace_id, session.user_id,
+          "profile", profile.id)
+    db.commit()
+    return {"profile_id": profile.id, "display_name": profile.display_name,
+            "fields": selected}
