@@ -1,0 +1,209 @@
+import hashlib
+import io
+import json
+import re
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel
+from pypdf import PdfReader, PdfWriter
+from sqlalchemy import select
+from sqlalchemy.orm import Session as DbSession
+
+from scaner.core.errors import ApiError
+from scaner.db.models import FormTemplate, ProfileField
+from scaner.db.session import get_db
+from scaner.modules.documents import service as doc_service
+from scaner.modules.identity_access.router import check_csrf, require_permission
+from scaner.modules.identity_access.service import audit
+from scaner.modules.pdf.router import inspect_pdf
+from scaner.modules.profiles.router import _dec, _get_profile, _readiness
+
+router = APIRouter(prefix="/api/v1/forms", tags=["forms"])
+BLOCKED = re.compile(r"password|otp|captcha|signature|pin", re.I)
+
+
+class TemplateBody(BaseModel):
+    name: str
+    mappings: list[dict]  # {target, source_key, scope, transform, option_map}
+
+
+class PreviewBody(BaseModel):
+    profile_id: str
+    template_id: str
+    document_id: str
+
+
+def transform(value: str, kind: str, option_map: dict) -> str:
+    if kind == "uppercase":
+        return value.upper()
+    if kind == "date_dmy" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        y, m, d = value.split("-")
+        return f"{d}/{m}/{y}"
+    if kind == "date_mdy" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        y, m, d = value.split("-")
+        return f"{m}/{d}/{y}"
+    if kind == "option":
+        return option_map.get(value, value)
+    if kind == "checkbox":
+        return "/Yes" if value.lower() in ("yes", "true", "1") else "/Off"
+    return value
+
+
+@router.post("/templates", status_code=201)
+def create_template(body: TemplateBody, request: Request,
+                    db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    for mapping in body.mappings:
+        if BLOCKED.search(mapping.get("target", "")):
+            raise ApiError(422, "forms.blocked_field",
+                           "Password/OTP/CAPTCHA/signature fields "
+                           "cannot be mapped")
+    existing = db.scalars(select(FormTemplate).where(
+        FormTemplate.workspace_id == session.workspace_id,
+        FormTemplate.name == body.name)).all()
+    template = FormTemplate(
+        workspace_id=session.workspace_id, name=body.name,
+        version=(max((t.version for t in existing), default=0) + 1),
+        mappings_json=json.dumps(body.mappings),
+        created_by=session.user_id)
+    db.add(template)
+    db.commit()
+    return {"id": template.id, "name": template.name,
+            "version": template.version}
+
+
+@router.get("/templates")
+def list_templates(db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.read"))):
+    rows = db.scalars(select(FormTemplate).where(
+        FormTemplate.workspace_id == session.workspace_id)).all()
+    return {"templates": [{"id": t.id, "name": t.name, "version": t.version,
+                           "mappings": json.loads(t.mappings_json)}
+                          for t in rows]}
+
+
+@router.get("/discover/{document_id}")
+def discover(document_id: str, db: DbSession = Depends(get_db),
+             session=Depends(require_permission("documents.read"))):
+    document = doc_service.get_scoped(db, document_id, session.workspace_id)
+    version = doc_service.current_version(db, document)
+    data = doc_service.read_version_bytes(document, version)
+    info = inspect_pdf(data)
+    reader = PdfReader(io.BytesIO(data))
+    xfa = False
+    try:
+        xfa = "/XFA" in reader.trailer["/Root"].get("/AcroForm", {})
+    except Exception:
+        pass
+    fields = []
+    for name, field in (reader.get_fields() or {}).items():
+        fields.append({"name": name, "type": str(field.get("/FT", "")),
+                       "options": field.get("/Opt", []),
+                       "blocked": bool(BLOCKED.search(name)),
+                       "suggested_source": name})
+    return {"document_id": document.id, "version_id": version.id,
+            "protected": info["protected"], "signed": info["signed"],
+            "xfa_unsupported": xfa, "fields": fields}
+
+
+def _propose(db, session, body: PreviewBody):
+    profile = _get_profile(db, body.profile_id, session.workspace_id)
+    template = db.get(FormTemplate, body.template_id)
+    if template is None or template.workspace_id != session.workspace_id:
+        raise ApiError(404, "forms.template_not_found", "Template not found")
+    document = doc_service.get_scoped(db, body.document_id,
+                                      session.workspace_id)
+    version = doc_service.current_version(db, document)
+    data = doc_service.read_version_bytes(document, version)
+    info = inspect_pdf(data)
+    if info["protected"] or info["signed"]:
+        raise ApiError(422, "forms.target_blocked",
+                       "Protected/signed target documents are not modified")
+    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
+    fields = db.scalars(select(ProfileField).where(
+        ProfileField.profile_id == profile.id)).all()
+    proposed, blocked, missing = {}, [], []
+    for mapping in json.loads(template.mappings_json):
+        target = mapping["target"]
+        if BLOCKED.search(target):
+            blocked.append({"target": target, "reason": "blocked_field_type"})
+            continue
+        candidates = [f for f in fields
+                      if f.field_key == mapping["source_key"]]
+        eligible = [f for f in candidates
+                    if readiness.get(f.id, {}).get("eligible")]
+        if not candidates:
+            missing.append(target)
+        elif not eligible:
+            blocked.append({"target": target,
+                            "reason": readiness[candidates[0].id]["reasons"]})
+        elif len({ _dec(f.value_encrypted) for f in eligible}) > 1:
+            blocked.append({"target": target, "reason": "conflicting_values"})
+        else:
+            proposed[target] = transform(
+                _dec(eligible[0].value_encrypted),
+                mapping.get("transform", "text"),
+                mapping.get("option_map", {}))
+    binding = hashlib.sha256(json.dumps({
+        "profile": profile.id, "template": template.id,
+        "template_version": template.version, "document": document.id,
+        "version": version.id, "user": session.user_id,
+        "proposed": proposed}, sort_keys=True).encode()).hexdigest()
+    return profile, template, document, version, data, proposed, blocked, \
+        missing, binding
+
+
+@router.post("/preview")
+def preview(body: PreviewBody, request: Request,
+            db: DbSession = Depends(get_db),
+            session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    *_, proposed, blocked, missing, binding = _propose(db, session, body)
+    return {"proposed": proposed, "blocked": blocked, "missing": missing,
+            "binding": binding}
+
+
+class ConfirmBody(PreviewBody):
+    binding: str
+
+
+@router.post("/confirm")
+def confirm(body: ConfirmBody, request: Request,
+            db: DbSession = Depends(get_db),
+            session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    profile, template, document, version, data, proposed, blocked, \
+        missing, binding = _propose(db, session, body)
+    if binding != body.binding:
+        raise ApiError(409, "forms.stale_preview",
+                       "Preview is stale; eligibility or values changed")
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    writer.append(reader)
+    writer.update_page_form_field_values(
+        writer.pages[0], proposed, auto_regenerate=True)
+    buf = io.BytesIO()
+    writer.write(buf)
+    output = buf.getvalue()
+    readback = PdfReader(io.BytesIO(output)).get_fields() or {}
+    verified = {name: str(readback.get(name, {}).get("/V", "")) == value
+                for name, value in proposed.items()}
+    if not all(verified.values()):
+        raise ApiError(422, "forms.readback_failed",
+                       "Filled field read-back verification failed")
+    created = doc_service.create_document(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        data=output, filename="filled-form.pdf",
+        title=f"{document.title} (filled)", document_type="filled_form",
+        storage_area="persistent", retention_class="standard",
+        metadata_json=json.dumps({
+            "template_id": template.id, "template_version": template.version,
+            "profile_id": profile.id, "source_document_id": document.id,
+            "source_version_id": version.id,
+            "filled_fields": sorted(proposed)}))
+    audit(db, "forms.filled", session.workspace_id, session.user_id,
+          "document", created.id)
+    db.commit()
+    return {"document_id": created.id, "verified": verified,
+            "blocked": blocked, "missing": missing}

@@ -2920,6 +2920,180 @@
         }
       }
     },
+    "/api/v1/forms/templates": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "List Templates",
+        "operationId": "list_templates_api_v1_forms_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Create Template",
+        "operationId": "create_template_api_v1_forms_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/discover/{document_id}": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Discover",
+        "operationId": "discover_api_v1_forms_discover__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/preview": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_forms_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forms/confirm": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Confirm",
+        "operationId": "confirm_api_v1_forms_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3029,6 +3203,34 @@
           "items"
         ],
         "title": "BatchBody"
+      },
+      "ConfirmBody": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "binding": {
+            "type": "string",
+            "title": "Binding"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "template_id",
+          "document_id",
+          "binding"
+        ],
+        "title": "ConfirmBody"
       },
       "CreateJobBody": {
         "properties": {
@@ -3497,6 +3699,29 @@
         ],
         "title": "PresetBody"
       },
+      "PreviewBody": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id",
+          "template_id",
+          "document_id"
+        ],
+        "title": "PreviewBody"
+      },
       "ProcessBody": {
         "properties": {
           "document_id": {
@@ -3689,6 +3914,27 @@
           "password"
         ],
         "title": "SetupBody"
+      },
+      "TemplateBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mappings": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Mappings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "mappings"
+        ],
+        "title": "TemplateBody"
       },
       "TranscriptionBody": {
         "properties": {

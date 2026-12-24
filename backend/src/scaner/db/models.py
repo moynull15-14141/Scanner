@@ -341,3 +341,18 @@ class ProfileFieldHistory(Base):
     actor_id: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class FormTemplate(Base):
+    """Versioned form template + field mappings (semantic keys only,
+    never identity values)."""
+    __tablename__ = "form_templates"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    target_kind: Mapped[str] = mapped_column(String(30), default="pdf_acroform")
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    mappings_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
