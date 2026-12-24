@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from scaner.core.errors import ApiError
 from scaner.db.models import DocumentVersion
 from scaner.db.session import get_db
 from scaner.modules.documents import service
@@ -95,10 +96,17 @@ async def add_derivative(document_id: str, request: Request,
 
 
 @router.get("/{document_id}/preview")
-def preview(document_id: str, db: DbSession = Depends(get_db),
+def preview(document_id: str, version_id: str = "",
+            db: DbSession = Depends(get_db),
             session=Depends(require_permission("documents.read"))):
     document = service.get_scoped(db, document_id, session.workspace_id)
-    version = service.current_version(db, document)
+    if version_id:
+        version = db.get(DocumentVersion, version_id)
+        if version is None or version.document_id != document.id:
+            raise ApiError(404, "document.version_not_found",
+                           "Selected version not found for this document")
+    else:
+        version = service.current_version(db, document)
     data = service.read_version_bytes(document, version)
     audit(db, "document.previewed", session.workspace_id, session.user_id,
           "document", document.id)

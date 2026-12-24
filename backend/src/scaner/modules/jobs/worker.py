@@ -44,8 +44,14 @@ def _a4_handler(db, job):
     run_a4_job(db, job)
 
 
+def _ocr_handler(db, job):
+    from scaner.modules.ocr.router import run_ocr_job
+    run_ocr_job(db, job)
+
+
 HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
-            "scan_regions": _regions_handler, "scan_a4": _a4_handler}
+            "scan_regions": _regions_handler, "scan_a4": _a4_handler,
+            "ocr_extract": _ocr_handler}
 
 
 def recover_stale(db) -> int:
@@ -79,6 +85,11 @@ def worker_loop() -> None:
                 if handler is None:
                     raise ValueError(f"unknown job type {job.type}")
                 handler(db, job)
+                db.refresh(job)
+                if job.status == "cancelled":
+                    _event(db, job, "cancelled")
+                    db.commit()
+                    continue
                 job.status = "succeeded"
                 job.progress = 100
                 _event(db, job, "succeeded")

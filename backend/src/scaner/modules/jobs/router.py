@@ -77,3 +77,36 @@ async def job_events(job_id: str,
                     return
             await asyncio.sleep(0.5)
     return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+@router.post("/{job_id}/cancel")
+def cancel_job(job_id: str, request: Request, db: DbSession = Depends(get_db),
+               session=Depends(require_permission("jobs.create"))):
+    check_csrf(request, session)
+    job = db.get(Job, job_id)
+    if job is None or job.workspace_id != session.workspace_id:
+        raise ApiError(404, "job.not_found", "Job not found")
+    if job.status in ("queued", "running"):
+        job.status = "cancelled"
+        audit(db, "job.cancelled", session.workspace_id, session.user_id,
+              "job", job.id)
+        db.commit()
+    return serialize(job)
+
+
+@router.post("/{job_id}/retry", status_code=202)
+def retry_job(job_id: str, request: Request, db: DbSession = Depends(get_db),
+              session=Depends(require_permission("jobs.create"))):
+    check_csrf(request, session)
+    job = db.get(Job, job_id)
+    if job is None or job.workspace_id != session.workspace_id:
+        raise ApiError(404, "job.not_found", "Job not found")
+    if job.status not in ("failed", "cancelled"):
+        raise ApiError(409, "job.not_retryable", f"Job is {job.status}")
+    retry = Job(workspace_id=job.workspace_id, type=job.type,
+                payload_json=job.payload_json, created_by=session.user_id)
+    db.add(retry)
+    db.flush()
+    audit(db, "job.retried", session.workspace_id, session.user_id, "job", retry.id)
+    db.commit()
+    return serialize(retry)

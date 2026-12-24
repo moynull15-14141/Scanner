@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, setCsrf } from "./api";
 import Documents from "./Documents";
 import ScanStudio from "./ScanStudio";
+import OcrStudio from "./OcrStudio";
 import { STRINGS, type Lang } from "./i18n";
 
 interface Me { user: { username: string; display_name: string };
@@ -20,7 +21,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents" | "scan">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -122,7 +123,9 @@ export default function App() {
         <h3>{t.quickTools}</h3>
         <button className={view === "scan" ? "active" : ""}
           onClick={() => setView("scan")}>{t.scanAdd}</button>
-        {navPlanned.slice(1, 3).map((n) => (
+        <button className={view === "ocr" ? "active" : ""}
+          onClick={() => setView("ocr")}>{t.extractCopy}</button>
+        {navPlanned.slice(2, 3).map((n) => (
           <button key={n.label} disabled title={t.notImplemented}>
             {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
         <h3>{t.workspace}</h3>
@@ -158,6 +161,7 @@ export default function App() {
           : <p className="ok">{t.encryptedMode}</p>}
         {view === "documents" && <Documents t={t} role={me.role} />}
         {view === "scan" && <ScanStudio t={t} />}
+        {view === "ocr" && <OcrStudio t={t} />}
         {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>

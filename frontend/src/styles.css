@@ -61,3 +61,13 @@ label input[type="checkbox"] { width: auto; margin: 0; }
 .thumb img { width: 100%; max-height: 220px; object-fit: contain; background: white;
   border-radius: 6px; }
 .region-editor { max-width: 640px; }
+.ocr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .ocr-grid { grid-template-columns: 1fr; } }
+.word-box { position: absolute; border: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.25); pointer-events: none; }
+.word-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 160px;
+  overflow: auto; }
+.word-list button { padding: 2px 7px; font-size: 13px; }
+.word-list .low-conf { border-color: #f59e0b; color: #fbbf24; }
+textarea { width: 100%; box-sizing: border-box; }
+.button-link { align-self: center; }

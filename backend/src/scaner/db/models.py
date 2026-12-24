@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -209,3 +209,28 @@ class ScanPreset(Base):
     settings_json: Mapped[str] = mapped_column(Text, default="{}")
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class OcrResult(Base):
+    """Encrypted OCR evidence. Raw text/words live only in ciphertext files;
+    this row carries provenance and non-sensitive metadata only."""
+    __tablename__ = "ocr_results"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    version_id: Mapped[str] = mapped_column(String(36))
+    job_id: Mapped[str] = mapped_column(String(36), default="")
+    language: Mapped[str] = mapped_column(String(20), default="ben+eng")
+    engine: Mapped[str] = mapped_column(String(40), default="tesseract")
+    engine_version: Mapped[str] = mapped_column(String(80), default="")
+    mean_confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    word_count: Mapped[int] = mapped_column(Integer, default=0)
+    raw_storage_key: Mapped[str] = mapped_column(String(300), default="")
+    raw_encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    corrected_storage_key: Mapped[str] = mapped_column(String(300), default="")
+    corrected_encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
