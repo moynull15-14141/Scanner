@@ -46,7 +46,8 @@ function fill(approved) {
     const setter = Object.getOwnPropertyDescriptor(
       el.tagName === "SELECT" ? HTMLSelectElement.prototype
         : HTMLInputElement.prototype, "value")?.set;
-    if (el.type === "checkbox") el.checked = value === "/Yes" || value === "yes";
+    if (el.type === "checkbox" || el.type === "radio")
+      el.checked = value === "/Yes" || value === "yes" || el.value === value;
     else if (setter) setter.call(el, value); else el.value = value;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
@@ -58,3 +59,40 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg.type === "detect") sendResponse(detect());
   if (msg.type === "fill") sendResponse(fill(msg.approved));
 });
+
+// PH-11.01: contextual inline suggestions on focus (explicit activation only;
+// content script is injected after user invokes the extension).
+let inlinePanel = null;
+function showInline(el) {
+  const label = labelFor(el);
+  if (BLOCKED.test(label) || el.type === "password") return;
+  hideInline();
+  inlinePanel = document.createElement("div");
+  inlinePanel.id = "scaner-inline";
+  inlinePanel.style.cssText = "position:absolute;z-index:2147483647;" +
+    "background:#0f2a43;color:#fff;padding:8px;border-radius:8px;" +
+    "font:13px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)";
+  const rect = el.getBoundingClientRect();
+  inlinePanel.style.left = (rect.left + window.scrollX) + "px";
+  inlinePanel.style.top = (rect.bottom + window.scrollY + 4) + "px";
+  inlinePanel.innerHTML =
+    `<div>SCANER · ${label || el.name}</div>` +
+    `<button data-act="one">Fill This Field</button>` +
+    `<button data-act="all">Fill All Matched Fields</button>`;
+  inlinePanel.querySelectorAll("button").forEach((b) => {
+    b.onclick = () => chrome.runtime.sendMessage(
+      { type: "inline-fill", mode: b.dataset.act, target: el.name || el.id });
+  });
+  document.body.appendChild(inlinePanel);
+}
+function hideInline() { inlinePanel?.remove(); inlinePanel = null; }
+document.addEventListener("focusin", (e) => {
+  if (e.target.matches?.("input, select, textarea")) showInline(e.target);
+});
+document.addEventListener("focusout", () =>
+  setTimeout(hideInline, 300));
+// Dynamic / multi-step forms: re-detect when DOM changes.
+new MutationObserver(() => {
+  chrome.runtime.sendMessage({ type: "form-changed", ...detect() })
+    .catch(() => {});
+}).observe(document.body, { childList: true, subtree: true });
