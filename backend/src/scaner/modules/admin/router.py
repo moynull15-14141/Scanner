@@ -1,0 +1,280 @@
+import hashlib
+import json
+import secrets
+from datetime import UTC, datetime, timedelta
+
+from argon2 import PasswordHasher
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session as DbSession
+
+from scaner.core.errors import ApiError
+from scaner.db.models import (CollectionRequest, Session, ShareGrant, User,
+                              WorkspaceMember, WorkspaceSettings)
+from scaner.db.session import get_db
+from scaner.modules.documents import service as doc_service
+from scaner.modules.identity_access.router import check_csrf, require_permission
+from scaner.modules.identity_access.service import audit
+
+router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
+_hasher = PasswordHasher()
+
+
+def _admin(db, session):
+    member = db.scalar(select(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == session.workspace_id,
+        WorkspaceMember.user_id == session.user_id))
+    if member is None or member.role != "admin":
+        raise ApiError(403, "admin.required", "Administrator role required")
+
+
+class UserBody(BaseModel):
+    username: str
+    display_name: str
+    password: str
+    role: str = "operator"
+
+
+@router.post("/users", status_code=201)
+def create_user(body: UserBody, request: Request,
+                db: DbSession = Depends(get_db),
+                session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    _admin(db, session)
+    if body.role not in ("admin", "operator", "viewer"):
+        raise ApiError(422, "admin.invalid_role", "Invalid role")
+    if db.scalar(select(User).where(User.username == body.username)):
+        raise ApiError(409, "admin.username_exists", "Username exists")
+    user = User(username=body.username, display_name=body.display_name,
+                password_hash=_hasher.hash(body.password))
+    db.add(user)
+    db.flush()
+    db.add(WorkspaceMember(workspace_id=session.workspace_id,
+                           user_id=user.id, role=body.role))
+    audit(db, "admin.user_created", session.workspace_id, session.user_id,
+          "user", user.id)
+    db.commit()
+    return {"id": user.id, "username": user.username, "role": body.role,
+            "status": user.status}
+
+
+@router.get("/users")
+def list_users(db: DbSession = Depends(get_db),
+               session=Depends(require_permission("documents.read"))):
+    _admin(db, session)
+    members = db.scalars(select(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == session.workspace_id)).all()
+    users = []
+    for member in members:
+        user = db.get(User, member.user_id)
+        sessions = db.scalars(select(Session).where(
+            Session.user_id == user.id,
+            Session.workspace_id == session.workspace_id)).all()
+        users.append({"id": user.id, "username": user.username,
+                      "display_name": user.display_name, "role": member.role,
+                      "status": user.status,
+                      "active_sessions": len(sessions)})
+    return {"users": users}
+
+
+class UserUpdateBody(BaseModel):
+    role: str = ""
+    status: str = ""
+
+
+@router.patch("/users/{user_id}")
+def update_user(user_id: str, body: UserUpdateBody, request: Request,
+                db: DbSession = Depends(get_db),
+                session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    _admin(db, session)
+    member = db.scalar(select(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == session.workspace_id,
+        WorkspaceMember.user_id == user_id))
+    user = db.get(User, user_id)
+    if member is None or user is None:
+        raise ApiError(404, "admin.user_not_found", "User not found")
+    if body.role:
+        member.role = body.role
+    if body.status in ("active", "deactivated"):
+        user.status = body.status
+        if body.status == "deactivated":
+            for row in db.scalars(select(Session).where(
+                    Session.user_id == user.id)).all():
+                db.delete(row)
+    audit(db, "admin.user_updated", session.workspace_id, session.user_id,
+          "user", user.id)
+    db.commit()
+    return {"id": user.id, "role": member.role, "status": user.status}
+
+
+@router.post("/users/{user_id}/revoke-sessions")
+def revoke_sessions(user_id: str, request: Request,
+                    db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    _admin(db, session)
+    rows = db.scalars(select(Session).where(
+        Session.user_id == user_id,
+        Session.workspace_id == session.workspace_id)).all()
+    for row in rows:
+        db.delete(row)
+    audit(db, "admin.sessions_revoked", session.workspace_id,
+          session.user_id, "user", user_id)
+    db.commit()
+    return {"revoked": len(rows)}
+
+
+@router.get("/settings")
+def get_settings(db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    row = db.scalar(select(WorkspaceSettings).where(
+        WorkspaceSettings.workspace_id == session.workspace_id))
+    return {"settings": json.loads(row.settings_json) if row else {
+        "language": "en", "retention_days": 365,
+        "ocr_language": "ben+eng", "session_minutes": 480}}
+
+
+@router.put("/settings")
+def put_settings(body: dict, request: Request,
+                 db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    check_csrf(request, session)
+    _admin(db, session)
+    row = db.scalar(select(WorkspaceSettings).where(
+        WorkspaceSettings.workspace_id == session.workspace_id))
+    if row is None:
+        row = WorkspaceSettings(workspace_id=session.workspace_id)
+        db.add(row)
+    row.settings_json = json.dumps(body)
+    audit(db, "admin.settings_updated", session.workspace_id,
+          session.user_id, "workspace", session.workspace_id)
+    db.commit()
+    return {"settings": body}
+
+
+class ShareBody(BaseModel):
+    document_id: str
+    version_id: str = ""
+    scope: str = "view"
+    expires_hours: int = 24
+    confirmed: bool = False
+
+
+@router.post("/shares")
+def create_share(body: ShareBody, request: Request,
+                 db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.download"))):
+    check_csrf(request, session)
+    document = doc_service.get_scoped(db, body.document_id,
+                                      session.workspace_id)
+    version_id = body.version_id or document.current_version_id
+    if not body.confirmed:
+        return {"preview": True, "document_id": document.id,
+                "version_id": version_id, "scope": body.scope,
+                "expires_hours": body.expires_hours}
+    token = secrets.token_urlsafe(32)
+    grant = ShareGrant(
+        workspace_id=session.workspace_id, document_id=document.id,
+        version_id=version_id, scope=body.scope,
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        expires_at=datetime.now(UTC) + timedelta(hours=body.expires_hours),
+        created_by=session.user_id)
+    db.add(grant)
+    db.flush()
+    audit(db, "share.created", session.workspace_id, session.user_id,
+          "document", document.id)
+    db.commit()
+    return {"preview": False, "share_id": grant.id, "token": token,
+            "scope": body.scope}
+
+
+@router.post("/shares/{share_id}/revoke")
+def revoke_share(share_id: str, request: Request,
+                 db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.download"))):
+    check_csrf(request, session)
+    grant = db.get(ShareGrant, share_id)
+    if grant is None or grant.workspace_id != session.workspace_id:
+        raise ApiError(404, "share.not_found", "Share not found")
+    grant.revoked = True
+    audit(db, "share.revoked", session.workspace_id, session.user_id,
+          "document", grant.document_id)
+    db.commit()
+    return {"revoked": True}
+
+
+@router.get("/shares/access/{token}")
+def access_share(token: str, db: DbSession = Depends(get_db)):
+    grant = db.scalar(select(ShareGrant).where(
+        ShareGrant.token_hash == hashlib.sha256(token.encode()).hexdigest()))
+    if grant is None or grant.revoked or \
+            grant.expires_at.replace(tzinfo=UTC) < datetime.now(UTC):
+        raise ApiError(403, "share.invalid", "Share link invalid or expired")
+    document = doc_service.get_scoped(db, grant.document_id,
+                                      grant.workspace_id)
+    return {"document_id": document.id, "version_id": grant.version_id,
+            "scope": grant.scope, "title": document.title}
+
+
+class CollectionBody(BaseModel):
+    title: str
+    expires_hours: int = 72
+
+
+@router.post("/collections", status_code=201)
+def create_collection(body: CollectionBody, request: Request,
+                      db: DbSession = Depends(get_db),
+                      session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    token = secrets.token_urlsafe(32)
+    row = CollectionRequest(
+        workspace_id=session.workspace_id, title=body.title,
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        expires_at=datetime.now(UTC) + timedelta(hours=body.expires_hours))
+    db.add(row)
+    db.flush()
+    audit(db, "collection.created", session.workspace_id, session.user_id,
+          "collection", row.id)
+    db.commit()
+    return {"id": row.id, "token": token, "status": row.status}
+
+
+@router.post("/collections/upload/{token}")
+async def collection_upload(token: str, request: Request,
+                            filename: str = "upload.png",
+                            db: DbSession = Depends(get_db)):
+    row = db.scalar(select(CollectionRequest).where(
+        CollectionRequest.token_hash ==
+        hashlib.sha256(token.encode()).hexdigest()))
+    if row is None or row.status != "open" or \
+            row.expires_at.replace(tzinfo=UTC) < datetime.now(UTC):
+        raise ApiError(403, "collection.invalid",
+                       "Collection request invalid or expired")
+    data = await request.body()
+    document = doc_service.create_document(
+        db, workspace_id=row.workspace_id, user_id=None, data=data,
+        filename=filename, title=f"Incoming: {row.title}",
+        document_type="incoming_unreviewed", storage_area="persistent",
+        retention_class="standard",
+        metadata_json=json.dumps({"collection_id": row.id,
+                                  "review_status": "pending"}))
+    row.received_document_id = document.id
+    row.status = "received_pending_review"
+    audit(db, "collection.received", row.workspace_id, None,
+          "document", document.id)
+    db.commit()
+    return {"document_id": document.id, "status": row.status,
+            "verified": False}
+
+
+@router.get("/collections")
+def list_collections(db: DbSession = Depends(get_db),
+                     session=Depends(require_permission("documents.read"))):
+    rows = db.scalars(select(CollectionRequest).where(
+        CollectionRequest.workspace_id == session.workspace_id)).all()
+    return {"collections": [{"id": r.id, "title": r.title,
+                             "status": r.status,
+                             "received_document_id": r.received_document_id}
+                            for r in rows]}

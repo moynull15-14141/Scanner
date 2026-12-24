@@ -108,6 +108,12 @@ def update_case(case_id: str, body: CaseBody, request: Request,
                 session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
     case = _get_case(db, case_id, session.workspace_id)
+    for item in body.checklist:
+        if item.get("state") == "reviewed" and not (
+                item.get("evidence_document_id")
+                or item.get("evidence_field")):
+            raise ApiError(422, "case.evidence_required",
+                           "Reviewed items require actual evidence")
     _apply(case, body, "updated")
     audit(db, "case.updated", session.workspace_id, session.user_id,
           "case", case.id)

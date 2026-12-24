@@ -19,6 +19,7 @@ from scaner.modules.identity.router import router as identity_router
 from scaner.modules.ocr.router import router as ocr_router
 from scaner.modules.cases.router import router as cases_router
 from scaner.modules.forms.router import router as forms_router
+from scaner.modules.admin.router import router as admin_router
 from scaner.modules.templates.router import router as templates_router
 from scaner.modules.pdf.router import router as pdf_router
 from scaner.modules.profiles.router import router as profiles_router
@@ -51,6 +52,7 @@ app.include_router(pdf_router)
 app.include_router(forms_router)
 app.include_router(cases_router)
 app.include_router(templates_router)
+app.include_router(admin_router)
 app.include_router(system_router)
 
 

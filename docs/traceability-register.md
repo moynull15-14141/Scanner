@@ -52,3 +52,15 @@ C25 extension implemented, desktop runtime unverified (blocker retained).
 C26/C27 runtime-verified on synthetic AcroForm. C29 basic cases/checklist
 implemented; advanced workflow deferred to PH-10. See
 docs/mvp-capability-matrix.md.
+
+## Owner-approved roadmap update (PH-10.03, 2026-12-24)
+- PH-11: browser inline field suggestions, Fill This Field, Fill All
+  Matched Fields; Windows Desktop Autofill Companion (Windows UI
+  Automation field detection, global shortcut, Quick Insert Panel,
+  controlled clipboard fallback, reusable application-specific mappings).
+  Reuse universal mapping/verified-profile/eligibility services across
+  browser, PDF and desktop. Explicit activation, profile selection,
+  preview and confirmation required; never silently overwrite, submit,
+  or fill passwords/OTP/CAPTCHA/signatures/consent.
+- PH-12: security, compatibility and runtime validation.
+- PH-13: authorized office pilot.

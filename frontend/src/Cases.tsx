@@ -44,7 +44,9 @@ export default function Cases() {
       title: c.title, profile_id: profileId, document_ids: c.document_ids,
       subjects: c.subjects, priority: c.priority, assignee: c.assignee,
       due_date: c.due_date, status: "in_progress", notes: c.notes,
-      checklist: c.checklist.map((i) => ({ ...i, state: "reviewed", done: true })),
+      checklist: c.checklist.map((i: any) => (
+        i.evidence_document_id || i.evidence_field
+          ? { ...i, state: "reviewed", done: true } : i)),
     }) });
     await load();
   };
@@ -89,6 +91,7 @@ export default function Cases() {
         </select></label>
       <button onClick={create}>Create case</button>
       <Templates profileId={profileId} setStatus={setStatus} />
+      <Admin setStatus={setStatus} />
       {cases.map((c) => (
         <section key={c.id}>
           <h3>{c.title} — {c.status} · {c.priority} · {c.progress_percent}%</h3>
@@ -128,5 +131,69 @@ function Templates({ profileId, setStatus }:
   };
   return (<section><h3>Templates &amp; batch / টেমপ্লেট ও ব্যাচ</h3>
     <button onClick={generate}>Generate document from template</button>
-    <button onClick={batch}>Create OCR recipe</button></section>);
+    <button onClick={batch}>Create OCR recipe</button>
+    <BatchSelect setStatus={setStatus} /></section>);
+}
+
+function BatchSelect({ setStatus }: { setStatus: (s: string) => void }) {
+  const [docs, setDocs] = useState<{ id: string; title: string }[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  useEffect(() => { api("/api/v1/documents").then((r: any) =>
+    setDocs(r.documents || [])); }, []);
+  const run = async () => {
+    const recipe: any = await api("/api/v1/templates/recipes", {
+      method: "POST", body: JSON.stringify(
+        { name: "Compress batch", steps: [{ operation: "pdf_compress" }] }) });
+    const batch: any = await api("/api/v1/templates/batch", {
+      method: "POST", body: JSON.stringify(
+        { recipe_id: recipe.id, document_ids: selected }) });
+    setStatus(`Batch started: ${batch.job_ids.length} job(s)`);
+  };
+  return (<div><h4>Batch multi-select / ব্যাচ নির্বাচন</h4>
+    {docs.map((d) => <label key={d.id}>
+      <input type="checkbox" checked={selected.includes(d.id)}
+        onChange={(e) => setSelected(e.target.checked
+          ? [...selected, d.id] : selected.filter((x) => x !== d.id))} />
+      {d.title}</label>)}
+    <button onClick={run} disabled={!selected.length}>Run batch</button></div>);
+}
+
+function Admin({ setStatus }: { setStatus: (s: string) => void }) {
+  const [users, setUsers] = useState<any[]>([]);
+  const [settings, setSettings] = useState<any>(null);
+  useEffect(() => {
+    api("/api/v1/admin/users").then((r: any) => setUsers(r.users));
+    api("/api/v1/admin/settings").then((r: any) => setSettings(r.settings));
+  }, []);
+  const createUser = async () => {
+    const user: any = await api("/api/v1/admin/users", { method: "POST",
+      body: JSON.stringify({ username: "operator1",
+        display_name: "Synthetic Operator",
+        password: "synthetic-operator-password", role: "operator" }) });
+    setStatus(`User created: ${user.username} (${user.role})`);
+  };
+  const share = async () => {
+    const docs: any = await api("/api/v1/documents");
+    if (!docs.documents?.length) return;
+    const preview: any = await api("/api/v1/admin/shares", { method: "POST",
+      body: JSON.stringify({ document_id: docs.documents[0].id }) });
+    const done: any = await api("/api/v1/admin/shares", { method: "POST",
+      body: JSON.stringify({ document_id: docs.documents[0].id,
+        confirmed: true }) });
+    setStatus(`Share preview ${preview.scope}; token issued ${done.share_id}`);
+  };
+  const collect = async () => {
+    const row: any = await api("/api/v1/admin/collections", { method: "POST",
+      body: JSON.stringify({ title: "Synthetic document request" }) });
+    setStatus(`Collection request created: ${row.id} (upload-only)`);
+  };
+  return (<section><h3>Administration &amp; sharing / প্রশাসন ও শেয়ারিং</h3>
+    {users.map((u) => <p key={u.id}>{u.username} — {u.role} — {u.status}
+      · sessions {u.active_sessions}</p>)}
+    {settings && <p>Language: {settings.language} · Retention:
+      {settings.retention_days} days · OCR: {settings.ocr_language}</p>}
+    <button onClick={createUser}>Create operator account</button>
+    <button onClick={share}>Preview &amp; create share link</button>
+    <button onClick={collect}>Create collection request</button>
+  </section>);
 }
