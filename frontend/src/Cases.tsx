@@ -49,6 +49,15 @@ export default function Cases() {
     await load();
   };
 
+  const packPdf = async (c: CaseItem) => {
+    const items = c.document_ids.map((id) => (
+      { document_id: id, profile_id: profileId }));
+    const done: any = await api(`/api/v1/cases/${c.id}/package`,
+      { method: "POST", body: JSON.stringify(
+        { items, format: "pdf", confirmed: true }) });
+    setStatus(`PDF package saved encrypted: ${done.document_id}`);
+  };
+
   const pack = async (c: CaseItem) => {
     const items = c.document_ids.map((id) => (
       { document_id: id, profile_id: profileId }));
@@ -79,6 +88,7 @@ export default function Cases() {
           {docs.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
         </select></label>
       <button onClick={create}>Create case</button>
+      <Templates profileId={profileId} setStatus={setStatus} />
       {cases.map((c) => (
         <section key={c.id}>
           <h3>{c.title} — {c.status} · {c.priority} · {c.progress_percent}%</h3>
@@ -87,9 +97,36 @@ export default function Cases() {
           {c.notes.map((n, i) => <p key={i}>Note: {n.text}</p>)}
           <p>Activity: {c.activity.map((a) => a.event).join(", ")}</p>
           <button onClick={() => resolve(c)}>Resolve missing items</button>
-          <button onClick={() => pack(c)}>Preview &amp; export package</button>
+          <button onClick={() => pack(c)}>Preview &amp; export ZIP package</button>
+          <button onClick={() => packPdf(c)}>Export PDF package</button>
         </section>
       ))}
     </main>
   );
+}
+
+function Templates({ profileId, setStatus }:
+  { profileId: string; setStatus: (s: string) => void }) {
+  const generate = async () => {
+    const template: any = await api("/api/v1/templates", {
+      method: "POST", body: JSON.stringify({
+        name: "Service letter",
+        body_en: "Dear {{full_name}}, your document {{document_number}} is ready.",
+        body_bn: "প্রিয় {{full_name}}, আপনার নথি প্রস্তুত।" }) });
+    const preview: any = await api(`/api/v1/templates/${template.id}/render`,
+      { method: "POST", body: JSON.stringify({ profile_id: profileId }) });
+    const done: any = await api(`/api/v1/templates/${template.id}/render`,
+      { method: "POST", body: JSON.stringify(
+        { profile_id: profileId, confirmed: true }) });
+    setStatus(`Template preview: ${preview.text} | generated ${done.document_id}`);
+  };
+  const batch = async () => {
+    const recipe: any = await api("/api/v1/templates/recipes", {
+      method: "POST", body: JSON.stringify(
+        { name: "OCR batch", steps: [{ operation: "ocr" }] }) });
+    setStatus(`Recipe ${recipe.name} v${recipe.version} ready for batch selection`);
+  };
+  return (<section><h3>Templates &amp; batch / টেমপ্লেট ও ব্যাচ</h3>
+    <button onClick={generate}>Generate document from template</button>
+    <button onClick={batch}>Create OCR recipe</button></section>);
 }

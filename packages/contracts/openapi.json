@@ -834,7 +834,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BatchBody"
+                "$ref": "#/components/schemas/scaner__modules__scan__router__BatchBody"
               }
             }
           },
@@ -3422,6 +3422,231 @@
         }
       }
     },
+    "/api/v1/cases/{case_id}/checklist-evidence": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Checklist Evidence",
+        "description": "Derive checklist states from actual evidence, never auto-complete.",
+        "operationId": "checklist_evidence_api_v1_cases__case_id__checklist_evidence_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "List Templates",
+        "operationId": "list_templates_api_v1_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "Create Template",
+        "operationId": "create_template_api_v1_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/scaner__modules__templates__router__TemplateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/{template_id}/render": {
+      "post": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "Render Template",
+        "operationId": "render_template_api_v1_templates__template_id__render_post",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/recipes": {
+      "post": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "Create Recipe",
+        "operationId": "create_recipe_api_v1_templates_recipes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/batch": {
+      "post": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "Run Batch",
+        "operationId": "run_batch_api_v1_templates_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/scaner__modules__templates__router__BatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3515,22 +3740,6 @@
           "front_document_id"
         ],
         "title": "A4Body"
-      },
-      "BatchBody": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ProcessBody"
-            },
-            "type": "array",
-            "title": "Items"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "title": "BatchBody"
       },
       "CaseBody": {
         "properties": {
@@ -4301,6 +4510,27 @@
         ],
         "title": "ProfileBody"
       },
+      "RecipeBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "steps": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "RecipeBody"
+      },
       "RegionsBody": {
         "properties": {
           "document_id": {
@@ -4347,6 +4577,34 @@
           "regions"
         ],
         "title": "RegionsBody"
+      },
+      "RenderBody": {
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "en"
+          },
+          "overrides": {
+            "type": "object",
+            "title": "Overrides",
+            "default": {}
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_id"
+        ],
+        "title": "RenderBody"
       },
       "SaveBody": {
         "properties": {
@@ -4532,6 +4790,71 @@
         "required": [
           "name",
           "mappings"
+        ],
+        "title": "TemplateBody"
+      },
+      "scaner__modules__scan__router__BatchBody": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessBody"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "BatchBody"
+      },
+      "scaner__modules__templates__router__BatchBody": {
+        "properties": {
+          "recipe_id": {
+            "type": "string",
+            "title": "Recipe Id"
+          },
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Document Ids"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "recipe_id",
+          "document_ids"
+        ],
+        "title": "BatchBody"
+      },
+      "scaner__modules__templates__router__TemplateBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "body_en": {
+            "type": "string",
+            "title": "Body En",
+            "default": ""
+          },
+          "body_bn": {
+            "type": "string",
+            "title": "Body Bn",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
         ],
         "title": "TemplateBody"
       }

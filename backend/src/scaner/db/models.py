@@ -388,3 +388,25 @@ class ChecklistTemplate(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     items_json: Mapped[str] = mapped_column(Text, default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class DocTemplate(Base):
+    __tablename__ = "doc_templates"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    body_en: Mapped[str] = mapped_column(Text, default="")
+    body_bn: Mapped[str] = mapped_column(Text, default="")
+    placeholders_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class Recipe(Base):
+    __tablename__ = "recipes"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    steps_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

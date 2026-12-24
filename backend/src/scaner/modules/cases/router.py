@@ -218,3 +218,45 @@ def build_package(case_id: str, body: PackageBody, request: Request,
     db.commit()
     return {"preview": False, "document_id": document.id,
             "manifest": manifest}
+
+
+@router.get("/{case_id}/checklist-evidence")
+def checklist_evidence(case_id: str, db: DbSession = Depends(get_db),
+                       session=Depends(require_permission("documents.read"))):
+    """Derive checklist states from actual evidence, never auto-complete."""
+    from datetime import date
+
+    from scaner.db.models import ProfileField
+    from scaner.modules.profiles.router import _dec
+    case = _get_case(db, case_id, session.workspace_id)
+    derived = []
+    for item in json.loads(case.checklist_json):
+        state = item.get("state", "missing")
+        doc_id = item.get("evidence_document_id")
+        field_key = item.get("evidence_field")
+        if doc_id:
+            try:
+                doc_service.get_scoped(db, doc_id, session.workspace_id)
+                state = "reviewed" if item.get("reviewed") else "outstanding"
+            except Exception:
+                state = "missing"
+        if field_key and case.profile_id:
+            fields = db.scalars(select(ProfileField).where(
+                ProfileField.profile_id == case.profile_id,
+                ProfileField.field_key == field_key)).all()
+            values = {_dec(f.value_encrypted) for f in fields
+                      if f.human_verified}
+            if len(values) > 1:
+                state = "conflicting"
+            elif not values:
+                state = "missing"
+            elif field_key == "expiry_date":
+                value = next(iter(values))
+                if value < date.today().isoformat():
+                    state = "expired"
+                else:
+                    state = "reviewed"
+            else:
+                state = "reviewed"
+        derived.append({**item, "derived_state": state})
+    return {"checklist": derived}
