@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api";
 import type { Strings } from "./i18n";
 
@@ -14,6 +14,14 @@ interface Identity { id: string; document_type: string;
 export default function IdentityPanel({ t, ocrResultId }:
   { t: Strings; ocrResultId: string }) {
   const [docType, setDocType] = useState("passport_like");
+  const [backOcrId, setBackOcrId] = useState("");
+  const [ocrResults, setOcrResults] = useState<{ id: string;
+    document_id: string }[]>([]);
+  useEffect(() => {
+    api<{ results: { id: string; document_id: string }[] }>(
+      "/api/v1/ocr/results").then((r) => setOcrResults(r.results))
+      .catch(() => undefined);
+  }, [ocrResultId]);
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
@@ -24,7 +32,8 @@ export default function IdentityPanel({ t, ocrResultId }:
     try {
       const r = await api<{ id: string }>("/api/v1/identity/jobs",
         { method: "POST", body: JSON.stringify(
-          { ocr_result_id: ocrResultId, document_type: docType }) });
+          { ocr_result_id: ocrResultId, back_ocr_result_id: backOcrId,
+            document_type: docType }) });
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
         if (job.status === "succeeded") break;
@@ -53,6 +62,13 @@ export default function IdentityPanel({ t, ocrResultId }:
         <select value={docType} onChange={(e) => setDocType(e.target.value)}>
           <option value="passport_like">{t.passportLike}</option>
           <option value="nid_like">{t.nidLike}</option>
+        </select></label>
+      <label>{t.backSideOcr}
+        <select value={backOcrId} onChange={(e) => setBackOcrId(e.target.value)}>
+          <option value="">{t.noBackSide}</option>
+          {ocrResults.filter((r) => r.id !== ocrResultId).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.id.slice(0, 8)} · {r.document_id.slice(0, 8)}</option>))}
         </select></label>
       <button className="primary inline" onClick={run}>{t.runIdentity}</button>
 

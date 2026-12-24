@@ -291,3 +291,51 @@ class IdentityResult(Base):
     created_by: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class ProfileDocumentLink(Base):
+    """Exact document/version linked to a profile; multiple passports allowed."""
+    __tablename__ = "profile_document_links"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    profile_id: Mapped[str] = mapped_column(ForeignKey("profiles.id"))
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    version_id: Mapped[str] = mapped_column(String(36))
+    document_type: Mapped[str] = mapped_column(String(40), default="generic")
+    role: Mapped[str] = mapped_column(String(40), default="")
+    identity_result_id: Mapped[str] = mapped_column(String(36), default="")
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class ProfileField(Base):
+    """Person-level or document-instance field; value encrypted at rest."""
+    __tablename__ = "profile_fields"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    profile_id: Mapped[str] = mapped_column(ForeignKey("profiles.id"))
+    link_id: Mapped[str | None] = mapped_column(
+        ForeignKey("profile_document_links.id"), nullable=True)
+    scope: Mapped[str] = mapped_column(String(20), default="person")
+    field_key: Mapped[str] = mapped_column(String(120))
+    value_encrypted: Mapped[str] = mapped_column(Text, default="{}")
+    status: Mapped[str] = mapped_column(String(30), default="unverified")
+    human_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    autofill_eligible: Mapped[bool] = mapped_column(Boolean, default=False)
+    provenance_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now,
+                                                 onupdate=now)
+
+
+class ProfileFieldHistory(Base):
+    __tablename__ = "profile_field_history"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    profile_id: Mapped[str] = mapped_column(ForeignKey("profiles.id"))
+    field_id: Mapped[str] = mapped_column(String(36), default="")
+    field_key: Mapped[str] = mapped_column(String(120))
+    action: Mapped[str] = mapped_column(String(40))
+    detail_encrypted: Mapped[str] = mapped_column(Text, default="{}")
+    actor_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
