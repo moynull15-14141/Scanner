@@ -8,3 +8,9 @@
   plain-text EN/BN templates only.
 - Windows packaging, SQLCipher packaging, OS keystore: PH-11/12.
 - Office scanner/hardware verification: PH-12/13 gate.
+- Windows UI Automation runtime (PH-11.02 source-only).
+- Physical scanner WIA/TWAIN compatibility (PH-11.03 synthetic only).
+- Mobile device pairing runtime on real phones (PH-11.04 local only).
+- Windows installer, SQLCipher Windows, OS keystore (PH-11.05 source).
+- Settings enforcement, full sharing recipient workflow, Bangla
+  searchable PDF shaping, production security gates: PH-12.

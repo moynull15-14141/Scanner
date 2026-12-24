@@ -4075,6 +4075,232 @@
         }
       }
     },
+    "/api/v1/scanner/devices": {
+      "get": {
+        "tags": [
+          "scanner"
+        ],
+        "summary": "Devices",
+        "operationId": "devices_api_v1_scanner_devices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scanner/scan": {
+      "post": {
+        "tags": [
+          "scanner"
+        ],
+        "summary": "Scan",
+        "operationId": "scan_api_v1_scanner_scan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/pairings": {
+      "post": {
+        "tags": [
+          "mobile"
+        ],
+        "summary": "Create Pairing",
+        "operationId": "create_pairing_api_v1_mobile_pairings_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/pairings/{pairing_id}/confirm": {
+      "post": {
+        "tags": [
+          "mobile"
+        ],
+        "summary": "Confirm Pairing",
+        "operationId": "confirm_pairing_api_v1_mobile_pairings__pairing_id__confirm_post",
+        "parameters": [
+          {
+            "name": "pairing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/pairings/{pairing_id}/revoke": {
+      "post": {
+        "tags": [
+          "mobile"
+        ],
+        "summary": "Revoke Pairing",
+        "operationId": "revoke_pairing_api_v1_mobile_pairings__pairing_id__revoke_post",
+        "parameters": [
+          {
+            "name": "pairing_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairing Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/upload/{token}": {
+      "post": {
+        "tags": [
+          "mobile"
+        ],
+        "summary": "Mobile Upload",
+        "operationId": "mobile_upload_api_v1_mobile_upload__token__post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "mobile-capture.jpg",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mobile/incoming": {
+      "get": {
+        "tags": [
+          "mobile"
+        ],
+        "summary": "Incoming",
+        "operationId": "incoming_api_v1_mobile_incoming_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -5067,6 +5293,42 @@
         },
         "type": "object",
         "title": "SaveBody"
+      },
+      "ScanBody": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id",
+            "default": "synthetic"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages",
+            "default": 1
+          },
+          "dpi": {
+            "type": "integer",
+            "title": "Dpi",
+            "default": 300
+          },
+          "color_mode": {
+            "type": "string",
+            "title": "Color Mode",
+            "default": "color"
+          },
+          "paper_size": {
+            "type": "string",
+            "title": "Paper Size",
+            "default": "A4"
+          },
+          "duplex": {
+            "type": "boolean",
+            "title": "Duplex",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ScanBody"
       },
       "SchemaBody": {
         "properties": {
