@@ -4,6 +4,7 @@ import Documents from "./Documents";
 import ScanStudio from "./ScanStudio";
 import OcrStudio from "./OcrStudio";
 import Profiles from "./Profiles";
+import PdfTools from "./PdfTools";
 import { STRINGS, type Lang } from "./i18n";
 
 interface Me { user: { username: string; display_name: string };
@@ -22,7 +23,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -126,9 +127,8 @@ export default function App() {
           onClick={() => setView("scan")}>{t.scanAdd}</button>
         <button className={view === "ocr" ? "active" : ""}
           onClick={() => setView("ocr")}>{t.extractCopy}</button>
-        {navPlanned.slice(2, 3).map((n) => (
-          <button key={n.label} disabled title={t.notImplemented}>
-            {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
+        <button className={view === "pdf" ? "active" : ""}
+          onClick={() => setView("pdf")}>{t.pdfTools}</button>
         <h3>{t.workspace}</h3>
         <button className={view === "dashboard" ? "active" : ""}
           onClick={() => setView("dashboard")}>{t.dashboard}</button>
@@ -166,6 +166,7 @@ export default function App() {
         {view === "scan" && <ScanStudio t={t} />}
         {view === "ocr" && <OcrStudio t={t} />}
         {view === "profiles" && <Profiles t={t} />}
+        {view === "pdf" && <PdfTools t={t} />}
         {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>

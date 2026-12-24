@@ -1,5 +1,6 @@
 let csrfToken = "";
 
+export function getCsrf() { return csrfToken; }
 export function setCsrf(token: string) { csrfToken = token; sessionStorage.setItem("csrf", token); }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {

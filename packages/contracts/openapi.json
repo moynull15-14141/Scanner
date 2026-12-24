@@ -2642,6 +2642,85 @@
         }
       }
     },
+    "/api/v1/pdf/inspect/{document_id}": {
+      "get": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Inspect",
+        "operationId": "inspect_api_v1_pdf_inspect__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf/jobs": {
+      "post": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Create Pdf Job",
+        "operationId": "create_pdf_job_api_v1_pdf_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PdfJobBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3103,6 +3182,52 @@
           "document_id"
         ],
         "title": "OcrJobBody"
+      },
+      "PdfJobBody": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "sources": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "PDF output"
+          },
+          "storage_area": {
+            "type": "string",
+            "title": "Storage Area",
+            "default": "workspace"
+          },
+          "rotation": {
+            "type": "integer",
+            "title": "Rotation",
+            "default": 90
+          },
+          "margin_pt": {
+            "type": "number",
+            "title": "Margin Pt",
+            "default": 36
+          },
+          "orientation": {
+            "type": "string",
+            "title": "Orientation",
+            "default": "portrait"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation",
+          "sources"
+        ],
+        "title": "PdfJobBody"
       },
       "PresetBody": {
         "properties": {

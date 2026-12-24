@@ -32,6 +32,13 @@ export default function Profiles({ t }: { t: Strings }) {
   const [query, setQuery] = useState("");
   const [readiness, setReadiness] = useState<{ reusable_count: number;
     total_fields: number } | null>(null);
+  const [attachDocs, setAttachDocs] = useState<{ id: string;
+    title: string }[]>([]);
+  const [attachId, setAttachId] = useState("");
+  useEffect(() => {
+    api<{ documents: { id: string; title: string }[] }>("/api/v1/documents")
+      .then((r) => setAttachDocs(r.documents)).catch(() => undefined);
+  }, []);
 
   async function refresh() {
     const r = await api<{ profiles: typeof profiles }>("/api/v1/profiles");
@@ -91,7 +98,7 @@ export default function Profiles({ t }: { t: Strings }) {
           <li key={d.id}>{d.document_type} {d.role} · {d.status}
             {d.is_current ? ` · ${t.current} ✓` : ""}
             {" "}· {d.document_id.slice(0, 8)} · v:{d.version_id.slice(0, 8)}
-            <button onClick={async () => setDetail(await api<ProfileDetail>(
+            <button disabled={d.status !== "active"} onClick={async () => setDetail(await api<ProfileDetail>(
               `/api/v1/profiles/${detail.id}/documents/${d.id}/select-current`,
               { method: "POST" }))}>{t.selectCurrent}</button>
             <select value={d.status} onChange={async (e) =>
@@ -104,6 +111,21 @@ export default function Profiles({ t }: { t: Strings }) {
               <option value="superseded">superseded</option>
               <option value="archived">archived</option>
             </select></li>))}</ul>
+        <h4>{t.attachDocument}</h4>
+        <label>{t.selectDocument}
+          <select value={attachId} onChange={(e) => setAttachId(e.target.value)}>
+            <option value="">—</option>
+            {attachDocs.map((d) => <option key={d.id} value={d.id}>
+              {d.title}</option>)}
+          </select></label>
+        <button disabled={!attachId} onClick={async () => {
+          try {
+            setDetail(await api<ProfileDetail>(
+              `/api/v1/profiles/${detail.id}/documents`,
+              { method: "POST", body: JSON.stringify(
+                { document_id: attachId }) }));
+          } catch (err) { setError(String((err as Error).message)); }
+        }}>{t.attachDocument}</button>
         <h4>{t.customField}</h4>
         <label>{t.fieldKey}<input value={fieldKey}
           onChange={(e) => setFieldKey(e.target.value)} /></label>

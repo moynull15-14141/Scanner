@@ -84,7 +84,10 @@ export const STRINGS = {
     noBackSide: "No back side", justification: "Justification", searchProfiles: "Search profiles", createProfileFromIdentity: "Create profile from verified fields",
     readiness: "Reuse readiness", selectCurrent: "Select as current",
     current: "Current", lifecycle: "Lifecycle", copy: "Copy",
-    exportSelected: "Export selected", reusable: "reusable",        
+    exportSelected: "Export selected", reusable: "reusable", pdfWorkspace: "PDF workspace", merge: "Merge", splitExtract: "Extract pages",
+    rotatePages: "Rotate", removePages: "Remove pages", imageToPdf: "Image to PDF",
+    runOperation: "Run operation", selectDocument: "Select document",
+    attachDocument: "Attach document", pdfPages: "Pages",         
   },
   bn: {
     appName: "SCANER", tagline: "একবার স্ক্যান। একবার যাচাই। নিয়ন্ত্রিত পুনঃব্যবহার।",
@@ -169,7 +172,10 @@ export const STRINGS = {
     noBackSide: "পেছনের দিক নেই", justification: "যুক্তি", searchProfiles: "প্রোফাইল খুঁজুন", createProfileFromIdentity: "যাচাইকৃত ক্ষেত্র থেকে প্রোফাইল তৈরি করুন",
     readiness: "পুনঃব্যবহার প্রস্তুতি", selectCurrent: "বর্তমান হিসেবে নির্বাচন করুন",
     current: "বর্তমান", lifecycle: "জীবনচক্র", copy: "কপি করুন",
-    exportSelected: "নির্বাচিত রপ্তানি করুন", reusable: "পুনঃব্যবহারযোগ্য",        
+    exportSelected: "নির্বাচিত রপ্তানি করুন", reusable: "পুনঃব্যবহারযোগ্য", pdfWorkspace: "PDF ওয়ার্কস্পেস", merge: "একত্র করুন", splitExtract: "পৃষ্ঠা বের করুন",
+    rotatePages: "ঘোরান", removePages: "পৃষ্ঠা সরান", imageToPdf: "ছবি থেকে PDF",
+    runOperation: "কার্যক্রম চালান", selectDocument: "নথি নির্বাচন করুন",
+    attachDocument: "নথি সংযুক্ত করুন", pdfPages: "পৃষ্ঠাসমূহ",         
   },
 } as const;
 

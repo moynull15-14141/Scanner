@@ -440,6 +440,11 @@ def _readiness(db, profile: Profile) -> dict:
                 expiry = expiry_by_link.get(link.id, "")
                 if expiry and expiry < date.today().isoformat():
                     reasons.append("document_expired")
+                try:
+                    doc_service.get_scoped(db, link.document_id,
+                                           profile.workspace_id)
+                except Exception:
+                    reasons.append("source_evidence_inaccessible")
         eligible = not reasons
         reusable += 1 if eligible else 0
         items.append({"field_id": field.id, "field_key": field.field_key,
