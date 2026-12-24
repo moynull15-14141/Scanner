@@ -34,7 +34,18 @@ def _scan_handler(db, job):
     run_scan_job(db, job)
 
 
-HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler}
+def _regions_handler(db, job):
+    from scaner.modules.scan.router import run_regions_job
+    run_regions_job(db, job)
+
+
+def _a4_handler(db, job):
+    from scaner.modules.scan.router import run_a4_job
+    run_a4_job(db, job)
+
+
+HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
+            "scan_regions": _regions_handler, "scan_a4": _a4_handler}
 
 
 def recover_stale(db) -> int:

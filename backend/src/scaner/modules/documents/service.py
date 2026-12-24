@@ -98,7 +98,7 @@ def read_version_bytes(document: Document, version: DocumentVersion) -> bytes:
 def create_document(db: DbSession, *, workspace_id: str, user_id: str,
                     data: bytes, filename: str, title: str | None,
                     document_type: str, storage_area: str,
-                    retention_class: str) -> Document:
+                    retention_class: str, metadata_json: str = "{}") -> Document:
     if storage_area not in ("persistent", "temporary"):
         raise ApiError(422, "document.invalid_storage_area", "Invalid storage area")
     meta = validate_upload(data, filename)
@@ -110,7 +110,7 @@ def create_document(db: DbSession, *, workspace_id: str, user_id: str,
         retention_class=retention_class or "standard",
         expires_at=(datetime.now(UTC) + timedelta(hours=TEMP_TTL_HOURS)
                     if storage_area == "temporary" else None),
-        created_by=user_id)
+        created_by=user_id, metadata_json=metadata_json)
     db.add(document)
     db.flush()
     version = DocumentVersion(
@@ -240,6 +240,7 @@ def serialize(db: DbSession, document: Document) -> dict:
         "storage_area": document.storage_area, "status": document.status,
         "retention_class": document.retention_class,
         "legal_hold": document.legal_hold,
+        "metadata": json.loads(document.metadata_json or "{}"),
         "expires_at": document.expires_at.isoformat() if document.expires_at else None,
         "created_at": document.created_at.isoformat() if document.created_at else None,
         "current_version": None if version is None else {

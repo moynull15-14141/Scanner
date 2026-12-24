@@ -231,3 +231,56 @@ def process(data: bytes, *, corners=None, rotation=0, brightness=0,
     if not ok:
         raise ValueError("encode_failed")
     return buf.tobytes()
+
+
+def compose_a4(front: bytes, back: bytes | None, margin_mm: float = 12,
+               orientation: str = "portrait") -> bytes:
+    """Front/back pairing on A4 @200dpi, margins, preserved aspect ratio."""
+    dpi = 200
+    page_w, page_h = int(210 / 25.4 * dpi), int(297 / 25.4 * dpi)
+    if orientation == "landscape":
+        page_w, page_h = page_h, page_w
+    margin = int(margin_mm / 25.4 * dpi)
+    canvas = np.full((page_h, page_w, 3), 255, np.uint8)
+    images = [decode(front)] + ([decode(back)] if back else [])
+    if any(i is None for i in images):
+        raise ValueError("invalid_image")
+    slot_h = (page_h - margin * (len(images) + 1)) // len(images)
+    slot_w = page_w - 2 * margin
+    for idx, img in enumerate(images):
+        scale = min(slot_w / img.shape[1], slot_h / img.shape[0])
+        resized = cv2.resize(img, (max(1, int(img.shape[1] * scale)),
+                                   max(1, int(img.shape[0] * scale))))
+        y = margin + idx * (slot_h + margin) + (slot_h - resized.shape[0]) // 2
+        x = margin + (slot_w - resized.shape[1]) // 2
+        canvas[y:y + resized.shape[0], x:x + resized.shape[1]] = resized
+    ok, buf = cv2.imencode(".png", canvas)
+    if not ok:
+        raise ValueError("encode_failed")
+    return buf.tobytes()
+
+
+def images_to_a4_pdf(images: list[bytes], margin_pt: float = 36) -> bytes:
+    """Multi-page A4 PDF via ReportLab (PH-02.05 validated stack)."""
+    import io as _io
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas as pdf_canvas
+
+    buf = _io.BytesIO()
+    page_w, page_h = A4
+    c = pdf_canvas.Canvas(buf, pagesize=A4)
+    for data in images:
+        img = decode(data)
+        if img is None:
+            raise ValueError("invalid_image")
+        ih, iw = img.shape[:2]
+        scale = min((page_w - 2 * margin_pt) / iw, (page_h - 2 * margin_pt) / ih)
+        w, h = iw * scale, ih * scale
+        c.drawImage(ImageReader(_io.BytesIO(data)),
+                    (page_w - w) / 2, (page_h - h) / 2, width=w, height=h,
+                    preserveAspectRatio=True, mask="auto")
+        c.showPage()
+    c.save()
+    return buf.getvalue()

@@ -32,7 +32,7 @@ async def read_body_capped(request: Request) -> bytes:
 @router.post("", status_code=201)
 async def upload(request: Request, filename: str = "upload", title: str = "",
                  document_type: str = "generic", storage_area: str = "persistent",
-                 retention_class: str = "standard",
+                 retention_class: str = "standard", metadata_json: str = "{}",
                  db: DbSession = Depends(get_db),
                  session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
@@ -41,7 +41,7 @@ async def upload(request: Request, filename: str = "upload", title: str = "",
         db, workspace_id=session.workspace_id, user_id=session.user_id,
         data=data, filename=filename, title=title or None,
         document_type=document_type, storage_area=storage_area,
-        retention_class=retention_class)
+        retention_class=retention_class, metadata_json=metadata_json)
     return service.serialize(db, document)
 
 

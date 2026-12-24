@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import BatchPanel from "./BatchPanel";
 import type { Strings } from "./i18n";
 
 type Corner = [number, number];
@@ -122,7 +123,7 @@ export default function ScanStudio({ t }: { t: Strings }) {
     return () => window.removeEventListener("paste", onPaste);
   });
 
-  return (
+  return (<>
     <section className="card wide">
       <h2>{t.scanStudio}</h2>
       {error && <p className="error">{error}</p>}
@@ -213,5 +214,6 @@ export default function ScanStudio({ t }: { t: Strings }) {
         </div>
       </>}
     </section>
-  );
+    <BatchPanel t={t} />
+    </>);
 }

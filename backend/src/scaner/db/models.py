@@ -158,6 +158,7 @@ class Document(Base):
     storage_area: Mapped[str] = mapped_column(String(20), default="persistent")
     status: Mapped[str] = mapped_column(String(20), default="active")
     retention_class: Mapped[str] = mapped_column(String(40), default="standard")
+    metadata_json: Mapped[str] = mapped_column(Text, default="{}")
     retain_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     legal_hold: Mapped[bool] = mapped_column(Boolean, default=False)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -197,4 +198,14 @@ class RetentionEvent(Base):
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
     action: Mapped[str] = mapped_column(String(40))
     actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class ScanPreset(Base):
+    __tablename__ = "scan_presets"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(120))
+    settings_json: Mapped[str] = mapped_column(Text, default="{}")
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

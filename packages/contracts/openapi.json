@@ -255,6 +255,16 @@
               "default": "standard",
               "title": "Retention Class"
             }
+          },
+          {
+            "name": "metadata_json",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "{}",
+              "title": "Metadata Json"
+            }
           }
         ],
         "responses": {
@@ -803,6 +813,358 @@
         }
       }
     },
+    "/api/v1/scan/batch/jobs": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Create Batch",
+        "operationId": "create_batch_api_v1_scan_batch_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/regions/jobs": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Create Regions Job",
+        "operationId": "create_regions_job_api_v1_scan_regions_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegionsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/regions/jobs/{job_id}/preview/{index}": {
+      "get": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Region Preview",
+        "operationId": "region_preview_api_v1_scan_regions_jobs__job_id__preview__index__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/regions/jobs/{job_id}/save": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Save Regions",
+        "operationId": "save_regions_api_v1_scan_regions_jobs__job_id__save_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/a4/jobs": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Create A4 Job",
+        "operationId": "create_a4_job_api_v1_scan_a4_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/A4Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/a4/jobs/{job_id}/preview": {
+      "get": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "A4 Preview",
+        "operationId": "a4_preview_api_v1_scan_a4_jobs__job_id__preview_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/export-pdf": {
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Export Pdf",
+        "description": "Explicit confirmation creates an immutable encrypted PDF document.",
+        "operationId": "export_pdf_api_v1_scan_export_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportPdfBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scan/presets": {
+      "get": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "List Presets",
+        "operationId": "list_presets_api_v1_scan_presets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "scan"
+        ],
+        "summary": "Create Preset",
+        "operationId": "create_preset_api_v1_scan_presets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/jobs": {
       "post": {
         "tags": [
@@ -963,6 +1325,50 @@
   },
   "components": {
     "schemas": {
+      "A4Body": {
+        "properties": {
+          "front_document_id": {
+            "type": "string",
+            "title": "Front Document Id"
+          },
+          "back_document_id": {
+            "type": "string",
+            "title": "Back Document Id",
+            "default": ""
+          },
+          "margin_mm": {
+            "type": "number",
+            "title": "Margin Mm",
+            "default": 12
+          },
+          "orientation": {
+            "type": "string",
+            "title": "Orientation",
+            "default": "portrait"
+          }
+        },
+        "type": "object",
+        "required": [
+          "front_document_id"
+        ],
+        "title": "A4Body"
+      },
+      "BatchBody": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessBody"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "BatchBody"
+      },
       "CreateJobBody": {
         "properties": {
           "type": {
@@ -986,6 +1392,37 @@
           "document_id"
         ],
         "title": "DetectBody"
+      },
+      "ExportPdfBody": {
+        "properties": {
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Document Ids"
+          },
+          "storage_area": {
+            "type": "string",
+            "title": "Storage Area",
+            "default": "persistent"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "Scan export"
+          },
+          "margin_pt": {
+            "type": "number",
+            "title": "Margin Pt",
+            "default": 36
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_ids"
+        ],
+        "title": "ExportPdfBody"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1017,6 +1454,24 @@
           "password"
         ],
         "title": "LoginBody"
+      },
+      "PresetBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "settings": {
+            "type": "object",
+            "title": "Settings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "settings"
+        ],
+        "title": "PresetBody"
       },
       "ProcessBody": {
         "properties": {
@@ -1077,6 +1532,53 @@
           "document_id"
         ],
         "title": "ProcessBody"
+      },
+      "RegionsBody": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "regions": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "brightness": {
+            "type": "integer",
+            "title": "Brightness",
+            "default": 0
+          },
+          "contrast": {
+            "type": "integer",
+            "title": "Contrast",
+            "default": 0
+          },
+          "grayscale": {
+            "type": "boolean",
+            "title": "Grayscale",
+            "default": false
+          },
+          "enhance": {
+            "type": "boolean",
+            "title": "Enhance",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "regions"
+        ],
+        "title": "RegionsBody"
       },
       "SaveBody": {
         "properties": {
