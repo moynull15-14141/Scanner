@@ -439,6 +439,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scan/regions/jobs/{job_id}/save/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Single Region
+         * @description Save one independently selected region; others remain pending.
+         */
+        post: operations["save_single_region_api_v1_scan_regions_jobs__job_id__save__index__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scan/a4/jobs/{job_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save A4 */
+        post: operations["save_a4_api_v1_scan_a4_jobs__job_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scan/a4/jobs/{job_id}/export-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export A4 Pdf */
+        post: operations["export_a4_pdf_api_v1_scan_a4_jobs__job_id__export_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -538,10 +592,35 @@ export interface components {
              */
             back_document_id: string;
             /**
+             * Front Version Id
+             * @default
+             */
+            front_version_id: string;
+            /**
+             * Back Version Id
+             * @default
+             */
+            back_version_id: string;
+            /**
              * Margin Mm
              * @default 12
              */
             margin_mm: number;
+            /**
+             * Spacing Mm
+             * @default 8
+             */
+            spacing_mm: number;
+            /**
+             * Scale Percent
+             * @default 100
+             */
+            scale_percent: number;
+            /**
+             * Placement
+             * @default center
+             */
+            placement: string;
             /**
              * Orientation
              * @default portrait
@@ -566,10 +645,28 @@ export interface components {
             /** Document Id */
             document_id: string;
         };
+        /** ExportItem */
+        ExportItem: {
+            /** Document Id */
+            document_id: string;
+            /**
+             * Version Id
+             * @default
+             */
+            version_id: string;
+        };
         /** ExportPdfBody */
         ExportPdfBody: {
-            /** Document Ids */
+            /**
+             * Document Ids
+             * @default []
+             */
             document_ids: string[];
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["ExportItem"][];
             /**
              * Storage Area
              * @default persistent
@@ -1579,6 +1676,112 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PresetBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_single_region_api_v1_scan_regions_jobs__job_id__save__index__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_a4_api_v1_scan_a4_jobs__job_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_a4_pdf_api_v1_scan_a4_jobs__job_id__export_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveBody"];
             };
         };
         responses: {

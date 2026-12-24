@@ -234,7 +234,8 @@ def process(data: bytes, *, corners=None, rotation=0, brightness=0,
 
 
 def compose_a4(front: bytes, back: bytes | None, margin_mm: float = 12,
-               orientation: str = "portrait") -> bytes:
+               orientation: str = "portrait", spacing_mm: float = 8,
+               scale_percent: float = 100, placement: str = "center") -> bytes:
     """Front/back pairing on A4 @200dpi, margins, preserved aspect ratio."""
     dpi = 200
     page_w, page_h = int(210 / 25.4 * dpi), int(297 / 25.4 * dpi)
@@ -245,14 +246,27 @@ def compose_a4(front: bytes, back: bytes | None, margin_mm: float = 12,
     images = [decode(front)] + ([decode(back)] if back else [])
     if any(i is None for i in images):
         raise ValueError("invalid_image")
-    slot_h = (page_h - margin * (len(images) + 1)) // len(images)
+    spacing = int(spacing_mm / 25.4 * dpi)
+    slot_h = (page_h - 2 * margin - spacing * (len(images) - 1)) // len(images)
     slot_w = page_w - 2 * margin
     for idx, img in enumerate(images):
-        scale = min(slot_w / img.shape[1], slot_h / img.shape[0])
+        scale = min(slot_w / img.shape[1], slot_h / img.shape[0]) \
+            * max(0.2, min(1.0, scale_percent / 100.0))
         resized = cv2.resize(img, (max(1, int(img.shape[1] * scale)),
                                    max(1, int(img.shape[0] * scale))))
-        y = margin + idx * (slot_h + margin) + (slot_h - resized.shape[0]) // 2
-        x = margin + (slot_w - resized.shape[1]) // 2
+        slot_y = margin + idx * (slot_h + spacing)
+        if placement == "top":
+            y = slot_y
+        elif placement == "bottom":
+            y = slot_y + slot_h - resized.shape[0]
+        else:
+            y = slot_y + (slot_h - resized.shape[0]) // 2
+        if placement == "left":
+            x = margin
+        elif placement == "right":
+            x = margin + slot_w - resized.shape[1]
+        else:
+            x = margin + (slot_w - resized.shape[1]) // 2
         canvas[y:y + resized.shape[0], x:x + resized.shape[1]] = resized
     ok, buf = cv2.imencode(".png", canvas)
     if not ok:
