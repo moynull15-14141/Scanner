@@ -1,0 +1,84 @@
+import json
+import logging
+import threading
+import time
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+
+from scaner.db.models import Job, JobEvent
+from scaner.db.session import SessionLocal
+
+log = logging.getLogger("scaner.jobs")
+_stop = threading.Event()
+
+
+def _event(db, job, event, detail=None):
+    db.add(JobEvent(job_id=job.id, event=event,
+                    detail_json=json.dumps(detail or {})))
+
+
+def run_demo_job(db, job: Job) -> None:
+    """Demonstration job: proves queue, progress, events, completion."""
+    steps = 10
+    for i in range(1, steps + 1):
+        time.sleep(0.25)
+        job.progress = i * 100 // steps
+        job.heartbeat_at = datetime.now(UTC)
+        _event(db, job, "progress", {"progress": job.progress})
+        db.commit()
+
+
+HANDLERS = {"demo_progress": run_demo_job}
+
+
+def recover_stale(db) -> int:
+    stale = db.scalars(select(Job).where(Job.status == "running")).all()
+    for job in stale:
+        job.status = "queued"
+        job.progress = 0
+        _event(db, job, "requeued_after_restart")
+    if stale:
+        db.commit()
+    return len(stale)
+
+
+def worker_loop() -> None:
+    with SessionLocal() as db:
+        recover_stale(db)
+    while not _stop.is_set():
+        with SessionLocal() as db:
+            job = db.scalar(select(Job).where(Job.status == "queued")
+                            .order_by(Job.created_at).limit(1))
+            if job is None:
+                _stop.wait(0.5)
+                continue
+            job.status = "running"
+            job.attempts += 1
+            job.heartbeat_at = datetime.now(UTC)
+            _event(db, job, "started", {"attempt": job.attempts})
+            db.commit()
+            try:
+                handler = HANDLERS.get(job.type)
+                if handler is None:
+                    raise ValueError(f"unknown job type {job.type}")
+                handler(db, job)
+                job.status = "succeeded"
+                job.progress = 100
+                _event(db, job, "succeeded")
+            except Exception as exc:  # noqa: BLE001 - recorded as error_code
+                job.error_code = type(exc).__name__
+                job.status = "queued" if job.attempts < job.max_attempts else "failed"
+                _event(db, job, "failed", {"error_code": job.error_code})
+                log.warning("job failed", extra={"job_id": job.id})
+            db.commit()
+
+
+def start_worker() -> threading.Thread:
+    thread = threading.Thread(target=worker_loop, daemon=True, name="scaner-worker")
+    thread.start()
+    return thread
+
+
+def stop_worker() -> None:
+    _stop.set()

@@ -1,0 +1,164 @@
+import { useEffect, useState } from "react";
+import { api, setCsrf } from "./api";
+import { STRINGS, type Lang } from "./i18n";
+
+interface Me { user: { username: string; display_name: string };
+  workspace: { name: string }; role: string; locked: boolean; csrf_token: string }
+interface Job { id: string; status: string; progress: number }
+interface SystemInfo { version: string; encryption: { database_mode: string;
+  plaintext_synthetic_only: boolean } }
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>("en");
+  const t = STRINGS[lang];
+  const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ username: "", display_name: "",
+    password: "", workspace_name: "Professional Workspace" });
+  const [job, setJob] = useState<Job | null>(null);
+  const [info, setInfo] = useState<SystemInfo | null>(null);
+
+  async function refresh() {
+    const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
+    setNeedsSetup(s.needs_setup);
+    if (!s.needs_setup) {
+      try {
+        const m = await api<Me>("/api/v1/auth/me");
+        setCsrf(m.csrf_token); setMe(m);
+        if (!m.locked) setInfo(await api<SystemInfo>("/api/v1/system/info"));
+      } catch { setMe(null); }
+    }
+  }
+  useEffect(() => { refresh().catch((e) => setError(String(e.message || e))); }, []);
+
+  async function submitAuth(e: React.FormEvent) {
+    e.preventDefault(); setError("");
+    try {
+      if (needsSetup) {
+        await api("/api/v1/auth/setup", { method: "POST", body: JSON.stringify(form) });
+      }
+      const r = await api<{ csrf_token: string }>("/api/v1/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ username: form.username, password: form.password }) });
+      setCsrf(r.csrf_token);
+      await refresh();
+    } catch (err) { setError(String((err as Error).message)); }
+  }
+
+  async function runDemoJob() {
+    const j = await api<Job>("/api/v1/jobs", { method: "POST",
+      body: JSON.stringify({ type: "demo_progress" }) });
+    setJob(j);
+    const source = new EventSource(`/api/v1/jobs/${j.id}/events`);
+    source.addEventListener("progress", (ev) => {
+      const data = JSON.parse((ev as MessageEvent).data) as Job;
+      setJob(data);
+      if (["succeeded", "failed"].includes(data.status)) source.close();
+    });
+    source.onerror = () => source.close();
+  }
+
+  const navPlanned = [
+    { label: t.scanAdd, phase: "PH-05" }, { label: t.extractCopy, phase: "PH-06" },
+    { label: t.pdfTools, phase: "PH-08" }, { label: t.profilesCases, phase: "PH-07" },
+    { label: t.fillForm, phase: "PH-09" },
+  ];
+
+  if (needsSetup === null) return <main className="center">…</main>;
+
+  if (!me) {
+    return (
+      <main className="center">
+        <div className="card">
+          <button className="lang" onClick={() => setLang(lang === "en" ? "bn" : "en")}>
+            {t.language}</button>
+          <h1>{t.appName}</h1><p>{t.tagline}</p>
+          <h2>{needsSetup ? t.setupTitle : t.loginTitle}</h2>
+          {error && <p className="error">{error}</p>}
+          <form onSubmit={submitAuth}>
+            <label>{t.username}<input required value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })} /></label>
+            {needsSetup && <>
+              <label>{t.displayName}<input required value={form.display_name}
+                onChange={(e) => setForm({ ...form, display_name: e.target.value })} /></label>
+              <label>{t.workspaceName}<input required value={form.workspace_name}
+                onChange={(e) => setForm({ ...form, workspace_name: e.target.value })} /></label>
+            </>}
+            <label>{t.password}<input required type="password" value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+            <button className="primary" type="submit">
+              {needsSetup ? t.setupButton : t.login}</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  if (me.locked) {
+    return (
+      <main className="center"><div className="card">
+        <h1>{t.appName}</h1><h2>{t.lock}</h2>
+        {error && <p className="error">{error}</p>}
+        <form onSubmit={async (e) => { e.preventDefault();
+          try { await api("/api/v1/auth/unlock", { method: "POST",
+            body: JSON.stringify({ password: form.password }) }); await refresh(); }
+          catch (err) { setError(String((err as Error).message)); } }}>
+          <label>{t.password}<input required type="password" value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+          <button className="primary" type="submit">{t.unlock}</button>
+        </form>
+      </div></main>
+    );
+  }
+
+  return (
+    <div className="shell">
+      <aside>
+        <h1>{t.appName}</h1><p className="tagline">{t.tagline}</p>
+        <h3>{t.quickTools}</h3>
+        {navPlanned.slice(0, 3).map((n) => (
+          <button key={n.label} disabled title={t.notImplemented}>
+            {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
+        <h3>{t.workspace}</h3>
+        <button className="active">{t.dashboard}</button>
+        {navPlanned.slice(3).map((n) => (
+          <button key={n.label} disabled title={t.notImplemented}>
+            {n.label} <span className="badge">{t.planned} {n.phase}</span></button>))}
+        <button disabled>{t.jobs} <span className="badge">{t.foundation}</span></button>
+        {me.role === "admin" && <>
+          <button disabled>{t.audit} <span className="badge">{t.planned} PH-12</span></button>
+          <button disabled>{t.settings} <span className="badge">{t.planned} PH-10</span></button>
+        </>}
+      </aside>
+      <main>
+        <header>
+          <div>{t.welcome}, {me.user.display_name} · {me.workspace.name} ·
+            {t.role}: {me.role}</div>
+          <div>
+            <button onClick={() => setLang(lang === "en" ? "bn" : "en")}>{t.language}</button>
+            <button onClick={async () => {
+              await api("/api/v1/auth/lock", { method: "POST" }); await refresh(); }}>
+              {t.lock}</button>
+            <button onClick={async () => {
+              await api("/api/v1/auth/logout", { method: "POST" });
+              setMe(null); setInfo(null); }}>{t.logout}</button>
+          </div>
+        </header>
+        {info?.encryption.plaintext_synthetic_only
+          ? <p className="warning">{t.syntheticWarning}</p>
+          : <p className="ok">{t.encryptedMode}</p>}
+        <section className="card">
+          <h2>{t.foundation}</h2>
+          <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>
+          {job && <div><p>{t.jobProgress}: {job.status} — {job.progress}%</p>
+            <progress value={job.progress} max={100} /></div>}
+        </section>
+        <section className="card">
+          <h2>{t.systemInfo}</h2>
+          <p>Version: {info?.version} · {t.encryption}: {info?.encryption.database_mode}</p>
+        </section>
+      </main>
+    </div>
+  );
+}

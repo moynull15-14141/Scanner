@@ -1,0 +1,70 @@
+import logging
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from scaner.core.config import settings
+from scaner.core.errors import ApiError, problem
+from scaner.core.logging_setup import setup_logging
+from scaner.modules.identity_access.router import router as auth_router
+from scaner.modules.jobs.router import router as jobs_router
+from scaner.modules.jobs.worker import start_worker, stop_worker
+from scaner.modules.system.router import router as system_router
+
+setup_logging()
+log = logging.getLogger("scaner.http")
+ALLOWED_HOSTS = {"127.0.0.1", "localhost", "testserver"}
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    settings.validate()
+    start_worker()
+    yield
+    stop_worker()
+
+
+app = FastAPI(title="SCANER API", version="0.1.0", lifespan=lifespan)
+app.include_router(auth_router)
+app.include_router(jobs_router)
+app.include_router(system_router)
+
+
+@app.exception_handler(ApiError)
+async def api_error_handler(request: Request, exc: ApiError):
+    return problem(request, exc.status, exc.code, exc.title, exc.detail)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    request.state.request_id = str(uuid.uuid4())
+    host = (request.headers.get("host") or "").split(":")[0]
+    if host and host not in ALLOWED_HOSTS:
+        return problem(request, 400, "http.host_not_allowed", "Host not allowed")
+    origin = request.headers.get("origin")
+    if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
+        allowed = {f"http://127.0.0.1:{settings.port}", f"http://localhost:{settings.port}",
+                   "http://127.0.0.1:5173", "http://localhost:5173"}
+        if origin not in allowed:
+            return problem(request, 403, "http.origin_not_allowed", "Origin not allowed")
+    response = await call_next(request)
+    response.headers["x-request-id"] = request.state.request_id
+    log.info("request", extra={"request_id": request.state.request_id,
+                               "path": request.url.path,
+                               "status": response.status_code})
+    return response
+
+
+FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+if FRONTEND_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str):
+        if full_path.startswith("api/"):
+            return JSONResponse(status_code=404, content={"code": "not_found"})
+        return FileResponse(FRONTEND_DIST / "index.html")
