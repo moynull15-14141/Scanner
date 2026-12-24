@@ -368,6 +368,23 @@ class CaseGroup(Base):
     document_ids_json: Mapped[str] = mapped_column(Text, default="[]")
     checklist_json: Mapped[str] = mapped_column(Text, default="[]")
     status: Mapped[str] = mapped_column(String(30), default="open")
+    assignee: Mapped[str] = mapped_column(String(120), default="")
+    priority: Mapped[str] = mapped_column(String(20), default="normal")
+    due_date: Mapped[str] = mapped_column(String(20), default="")
+    subjects_json: Mapped[str] = mapped_column(Text, default="[]")
+    notes_json: Mapped[str] = mapped_column(Text, default="[]")
+    activity_json: Mapped[str] = mapped_column(Text, default="[]")
     created_by: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class ChecklistTemplate(Base):
+    __tablename__ = "checklist_templates"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    purpose: Mapped[str] = mapped_column(String(120), default="")
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    items_json: Mapped[str] = mapped_column(Text, default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

@@ -23,7 +23,8 @@ TEMP_TTL_HOURS = 24
 
 MAGIC = [(b"\xff\xd8\xff", "image/jpeg", ".jpg"),
          (b"\x89PNG\r\n\x1a\n", "image/png", ".png"),
-         (b"%PDF-", "application/pdf", ".pdf")]
+         (b"%PDF-", "application/pdf", ".pdf"),
+         (b"PK\x03\x04", "application/zip", ".zip")]
 
 
 def validate_upload(data: bytes, filename: str) -> dict:
@@ -34,7 +35,7 @@ def validate_upload(data: bytes, filename: str) -> dict:
     detected = next(((m, e) for magic, m, e in MAGIC if data.startswith(magic)), None)
     if detected is None:
         raise ApiError(415, "document.unsupported_type",
-                       "Only JPEG, PNG and PDF files are supported")
+                       "Only JPEG, PNG, PDF and ZIP package files are supported")
     mime, _ext = detected
     meta = {"mime_type": mime, "page_count": None, "width": None, "height": None}
     if mime.startswith("image/"):
@@ -49,6 +50,8 @@ def validate_upload(data: bytes, filename: str) -> dict:
         if meta["width"] * meta["height"] > MAX_PIXELS:
             raise ApiError(413, "document.image_too_large",
                            "Image exceeds 50 megapixel limit")
+    elif mime == "application/zip":
+        pass  # system-generated case packages only (PH-10.01)
     else:
         try:
             reader = PdfReader(io.BytesIO(data))

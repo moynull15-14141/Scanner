@@ -1335,6 +1335,41 @@ export interface paths {
         patch: operations["update_case_api_v1_cases__case_id__patch"];
         trace?: never;
     };
+    "/api/v1/cases/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_api_v1_cases_templates_get"];
+        put?: never;
+        /** Create Template */
+        post: operations["create_template_api_v1_cases_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Package */
+        post: operations["build_package_api_v1_cases__case_id__package_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1442,6 +1477,36 @@ export interface components {
              * @default []
              */
             checklist: Record<string, never>[];
+            /**
+             * Assignee
+             * @default
+             */
+            assignee: string;
+            /**
+             * Priority
+             * @default normal
+             */
+            priority: string;
+            /**
+             * Due Date
+             * @default
+             */
+            due_date: string;
+            /**
+             * Status
+             * @default open
+             */
+            status: string;
+            /**
+             * Subjects
+             * @default []
+             */
+            subjects: Record<string, never>[];
+            /**
+             * Notes
+             * @default []
+             */
+            notes: Record<string, never>[];
         };
         /** ConfirmBody */
         ConfirmBody: {
@@ -1699,6 +1764,21 @@ export interface components {
              */
             language: string;
         };
+        /** PackageBody */
+        PackageBody: {
+            /** Items */
+            items: Record<string, never>[];
+            /**
+             * Format
+             * @default zip
+             */
+            format: string;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+        };
         /** PasswordBody */
         PasswordBody: {
             /** Document Id */
@@ -1894,13 +1974,6 @@ export interface components {
              */
             workspace_name: string;
         };
-        /** TemplateBody */
-        TemplateBody: {
-            /** Name */
-            name: string;
-            /** Mappings */
-            mappings: Record<string, never>[];
-        };
         /** TranscriptionBody */
         TranscriptionBody: {
             /** Text */
@@ -1924,6 +1997,28 @@ export interface components {
         VerifyBody: {
             /** Verifications */
             verifications: Record<string, never>[];
+        };
+        /** TemplateBody */
+        scaner__modules__cases__router__TemplateBody: {
+            /** Name */
+            name: string;
+            /**
+             * Purpose
+             * @default
+             */
+            purpose: string;
+            /**
+             * Items
+             * @default []
+             */
+            items: Record<string, never>[];
+        };
+        /** TemplateBody */
+        scaner__modules__forms__router__TemplateBody: {
+            /** Name */
+            name: string;
+            /** Mappings */
+            mappings: Record<string, never>[];
         };
     };
     responses: never;
@@ -4185,7 +4280,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TemplateBody"];
+                "application/json": components["schemas"]["scaner__modules__forms__router__TemplateBody"];
             };
         };
         responses: {
@@ -4477,6 +4572,94 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CaseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_cases_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    create_template_api_v1_cases_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["scaner__modules__cases__router__TemplateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_package_api_v1_cases__case_id__package_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageBody"];
             };
         };
         responses: {

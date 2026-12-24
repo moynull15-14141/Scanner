@@ -2948,7 +2948,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TemplateBody"
+                "$ref": "#/components/schemas/scaner__modules__forms__router__TemplateBody"
               }
             }
           },
@@ -3316,6 +3316,112 @@
         }
       }
     },
+    "/api/v1/cases/templates": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List Templates",
+        "operationId": "list_templates_api_v1_cases_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create Template",
+        "operationId": "create_template_api_v1_cases_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/scaner__modules__cases__router__TemplateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cases/{case_id}/package": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Build Package",
+        "operationId": "build_package_api_v1_cases__case_id__package_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3451,6 +3557,42 @@
             },
             "type": "array",
             "title": "Checklist",
+            "default": []
+          },
+          "assignee": {
+            "type": "string",
+            "title": "Assignee",
+            "default": ""
+          },
+          "priority": {
+            "type": "string",
+            "title": "Priority",
+            "default": "normal"
+          },
+          "due_date": {
+            "type": "string",
+            "title": "Due Date",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "open"
+          },
+          "subjects": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Subjects",
+            "default": []
+          },
+          "notes": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Notes",
             "default": []
           }
         },
@@ -3914,6 +4056,32 @@
         ],
         "title": "OcrJobBody"
       },
+      "PackageBody": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format",
+            "default": "zip"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PackageBody"
+      },
       "PasswordBody": {
         "properties": {
           "document_id": {
@@ -4245,27 +4413,6 @@
         ],
         "title": "SetupBody"
       },
-      "TemplateBody": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "mappings": {
-            "items": {
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Mappings"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "mappings"
-        ],
-        "title": "TemplateBody"
-      },
       "TranscriptionBody": {
         "properties": {
           "text": {
@@ -4340,6 +4487,53 @@
           "verifications"
         ],
         "title": "VerifyBody"
+      },
+      "scaner__modules__cases__router__TemplateBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TemplateBody"
+      },
+      "scaner__modules__forms__router__TemplateBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mappings": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Mappings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "mappings"
+        ],
+        "title": "TemplateBody"
       }
     }
   }
