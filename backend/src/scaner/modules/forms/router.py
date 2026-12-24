@@ -223,6 +223,7 @@ class ExtensionPreviewBody(BaseModel):
     tab_id: int
     fingerprint: str
     mapping_version: int = 1
+    document_link_id: str = ""
 
 
 @router.post("/extension/preview")
@@ -260,6 +261,7 @@ def extension_preview(body: ExtensionPreviewBody, request: Request,
         "tab_id": body.tab_id, "fingerprint": body.fingerprint,
         "profile_id": body.profile_id,
         "mapping_version": body.mapping_version,
+        "document_link_id": body.document_link_id,
         "proposed": proposed, "expires": _time.time() + 120}
     return {"proposed": proposed, "blocked": blocked, "missing": missing,
             "nonce": nonce, "origin": body.origin}
@@ -290,3 +292,37 @@ def extension_confirm(body: ExtensionConfirmBody, request: Request,
           session.user_id, "profile", pending["profile_id"])
     db.commit()
     return {"approved_fields": pending["proposed"]}
+
+
+# Scoped, expiring, revocable extension credentials (PH-09.03).
+# Only a hash is stored server-side; scope is extension preview/confirm.
+_extension_tokens: dict = {}
+
+
+@router.post("/extension/token")
+def issue_extension_token(request: Request,
+                          db: DbSession = Depends(get_db),
+                          session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    token = _secrets.token_urlsafe(32)
+    _extension_tokens[hashlib.sha256(token.encode()).hexdigest()] = {
+        "user": session.user_id, "workspace": session.workspace_id,
+        "scope": "extension:preview,extension:confirm",
+        "expires": _time.time() + 3600}
+    audit(db, "forms.extension_token_issued", session.workspace_id,
+          session.user_id, "user", session.user_id)
+    db.commit()
+    return {"token": token, "scope": "extension:preview,extension:confirm",
+            "expires_in_seconds": 3600}
+
+
+@router.post("/extension/token/revoke")
+def revoke_extension_token(request: Request,
+                           db: DbSession = Depends(get_db),
+                           session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    removed = [k for k, v in _extension_tokens.items()
+               if v["user"] == session.user_id]
+    for key in removed:
+        del _extension_tokens[key]
+    return {"revoked": len(removed)}

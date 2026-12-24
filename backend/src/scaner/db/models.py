@@ -356,3 +356,18 @@ class FormTemplate(Base):
     created_by: Mapped[str | None] = mapped_column(
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class CaseGroup(Base):
+    """Minimal core-MVP case grouping with checklist (PH-09.03)."""
+    __tablename__ = "case_groups"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    title: Mapped[str] = mapped_column(String(200))
+    profile_id: Mapped[str] = mapped_column(String(36), default="")
+    document_ids_json: Mapped[str] = mapped_column(Text, default="[]")
+    checklist_json: Mapped[str] = mapped_column(Text, default="[]")
+    status: Mapped[str] = mapped_column(String(30), default="open")
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

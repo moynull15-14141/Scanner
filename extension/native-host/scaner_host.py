@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """SCANER native-messaging host: forwards extension requests to the
-authenticated local service. Session token is read from a local file
-written by the desktop app; never embedded in the extension."""
+authenticated local service. Scoped, expiring extension token is read from a local file
+written by the desktop app; never embedded in the extension.
+Unrestricted web session tokens are never persisted here."""
 import json
 import os
 import struct
@@ -37,15 +38,14 @@ def main():
         endpoint = {"extension_preview": "/api/v1/forms/extension/preview",
                     "extension_confirm": "/api/v1/forms/extension/confirm"
                     }.get(action)
-        if not endpoint or not session.get("cookie"):
+        if not endpoint or not session.get("extension_token"):
             send_message({"error": "not_authenticated"})
             continue
         request = urllib.request.Request(
             "http://127.0.0.1:8765" + endpoint,
             data=json.dumps(message).encode(),
             headers={"Content-Type": "application/json",
-                     "Cookie": session["cookie"],
-                     "x-csrf-token": session.get("csrf", "")})
+                     "Authorization": "Bearer " + session["extension_token"]})
         try:
             with urllib.request.urlopen(request) as response:
                 send_message(json.loads(response.read()))

@@ -46,3 +46,9 @@ Foundation only: shell, auth/RBAC, workspace boundaries, DB/migrations,
 encryption interfaces, job queue + demo job, health/system info, contracts,
 tests. No C01–40 feature module is claimed functional in PH-04.01; planned
 navigation is labelled with its master phase.
+
+## PH-09.03 status update
+C25 extension implemented, desktop runtime unverified (blocker retained).
+C26/C27 runtime-verified on synthetic AcroForm. C29 basic cases/checklist
+implemented; advanced workflow deferred to PH-10. See
+docs/mvp-capability-matrix.md.

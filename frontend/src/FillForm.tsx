@@ -13,6 +13,7 @@ export default function FillForm({ t }: { t: Strings }) {
   const [documentId, setDocumentId] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [fields, setFields] = useState<{ name: string; type: string }[]>([]);
+  const [sources, setSources] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<{
     proposed: Record<string, string>;
     blocked: { target: string }[]; missing: string[];
@@ -37,7 +38,8 @@ export default function FillForm({ t }: { t: Strings }) {
   }
 
   async function makeTemplate() {
-    const mappings = fields.map((f) => ({ target: f.name, source_key: f.name }));
+    const mappings = fields.map((f) => (
+      { target: f.name, source_key: sources[f.name] || f.name }));
     const r = await api<{ id: string }>("/api/v1/forms/templates", {
       method: "POST",
       body: JSON.stringify({ name: "UI form template", mappings }) });
@@ -86,7 +88,10 @@ export default function FillForm({ t }: { t: Strings }) {
       </select></label>
       {fields.length > 0 && <div>
         <h4>Discovered fields</h4>
-        {fields.map((f) => <p key={f.name}>{f.name} ({f.type})</p>)}
+        {fields.map((f) => <label key={f.name}>{f.name} ({f.type}) ← source
+          <input value={sources[f.name] ?? f.name}
+            onChange={(e) => setSources(
+              { ...sources, [f.name]: e.target.value })} /></label>)}
         <button onClick={makeTemplate}>Create mapping template</button>
       </div>}
       {select("Template", templateId, setTemplateId, templates,
