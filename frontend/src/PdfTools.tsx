@@ -12,6 +12,9 @@ export default function PdfTools({ t }: { t: Strings }) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [thumbs, setThumbs] = useState<string[]>([]);
+  const [regions, setRegions] = useState(
+    [{ x: 0, y: 0, width: 900, height: 250 }]);
+  const [pendingJob, setPendingJob] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function refresh() {
@@ -58,12 +61,12 @@ export default function PdfTools({ t }: { t: Strings }) {
       const r = await api<{ id: string }>("/api/v1/pdf/jobs",
         { method: "POST", body: JSON.stringify({
           operation, title: `PDF ${operation}`,
-          regions: operation === "redact"
-            ? [{ x: 0, y: 0, width: 2000, height: 300 }] : [],
+          regions: operation === "redact" ? regions : [],
           sources: selected.map((document_id) => ({ document_id, pages })) }) });
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
-        if (job.status === "succeeded") { setStatus(t.saved); break; }
+        if (job.status === "succeeded") {
+          setPendingJob(r.id); setStatus("Pending preview ready"); break; }
         if (job.status === "failed") throw new Error("PDF operation failed");
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
@@ -115,7 +118,38 @@ export default function PdfTools({ t }: { t: Strings }) {
         </select></label>
       <label>{t.pdfPages} (1,3)<input value={pageSpec}
         onChange={(e) => setPageSpec(e.target.value)} /></label>
+      {operation === "redact" && <div>
+        <p>Supported: images and rasterized PDF pages. Unsupported:
+          native-text/vector PDF redaction, signed PDFs.</p>
+        {regions.map((region, i) => <div key={i}>
+          {(["x", "y", "width", "height"] as const).map((key) => (
+            <label key={key}>{key}<input type="number" value={region[key]}
+              onChange={(e) => setRegions(regions.map((r, j) => j === i
+                ? { ...r, [key]: Number(e.target.value) } : r))} /></label>))}
+          <button onClick={() => setRegions(
+            regions.filter((_, j) => j !== i))}>Remove region</button>
+        </div>)}
+        <button onClick={() => setRegions([...regions,
+          { x: 0, y: 300, width: 500, height: 200 }])}>Add region</button>
+        <div style={{ position: "relative", width: 450, height: 300,
+          background: "#f8fafc", marginTop: 8 }}>
+          {regions.map((region, i) => <div key={i} style={{
+            position: "absolute", background: "#000",
+            left: region.x / 4, top: region.y / 4,
+            width: region.width / 4, height: region.height / 4 }} />)}
+        </div>
+      </div>}
       <button className="primary inline" onClick={run}>{t.runOperation}</button>
+      {pendingJob && <div>
+        <p>Encrypted pending output — preview before committing:</p>
+        <a href={`/api/v1/pdf/jobs/${pendingJob}/pending-preview`}
+          target="_blank" rel="noreferrer">Preview pending output</a>
+        <button className="primary inline" onClick={async () => {
+          await api(`/api/v1/pdf/jobs/${pendingJob}/confirm`,
+            { method: "POST", body: "{}" });
+          setPendingJob(""); setStatus(t.saved); await refresh();
+        }}>Confirm save</button>
+      </div>}
     </section>
   );
 }

@@ -29,6 +29,7 @@ class PdfJobBody(BaseModel):
     quality: int = 70
     format: str = "png"
     regions: list[dict] = []
+    page_index: int = 0
 
 
 def inspect_pdf(data: bytes) -> dict:
@@ -133,15 +134,18 @@ def run_pdf_job(db, job: Job) -> None:
         output = buf.getvalue()
     job.progress = 80
     db.commit()
-    document = doc_service.create_document(
-        db, workspace_id=job.workspace_id, user_id=job.created_by, data=output,
-        filename="pdf-output.pdf" if output[:4] == b"%PDF" else f"converted.{payload.get('format', 'png')}", title=payload.get("title", "PDF output"),
-        document_type="pdf_output",
-        storage_area=("temporary" if payload.get("storage_area") == "temporary" else "persistent"),
-        retention_class="standard",
-        metadata_json=json.dumps({"operation": operation,
-                                  "sources": provenance}))
-    result = {"document_id": document.id, "operation": operation}
+    # Encrypted pending output: derivative is committed only after preview
+    # and explicit user confirmation (PH-08.02A).
+    from scaner.modules.ocr.router import _store_encrypted
+    storage_key, encryption_json = _store_encrypted(
+        job.workspace_id, f"pdf-pending-{job.id}", output)
+    result = {"pending": True, "operation": operation,
+              "pending_storage_key": storage_key,
+              "pending_encryption_json": encryption_json,
+              "title": payload.get("title", "PDF output"),
+              "storage_area": payload.get("storage_area", "workspace"),
+              "format": payload.get("format", "png"),
+              "sources": provenance}
     if output[:4] == b"%PDF":
         result["page_count"] = inspect_pdf(output)["page_count"]
     result.update(extra)
@@ -218,7 +222,15 @@ def _advanced_operation(db, job, payload):
                             region["y"] + region["height"]], fill=(0, 0, 0))
         buf = io.BytesIO()
         img.save(buf, "PNG")
-        output = processing.images_to_a4_pdf([buf.getvalue()], 0)
+        raw_pdf = processing.images_to_a4_pdf([buf.getvalue()], 0)
+        # Strip producer metadata: rebuilt output carries no sensitive meta.
+        clean = PdfWriter()
+        for page in PdfReader(io.BytesIO(raw_pdf)).pages:
+            clean.add_page(page)
+        clean.add_metadata({})
+        out_buf = io.BytesIO()
+        clean.write(out_buf)
+        output = out_buf.getvalue()
         extra.update({"after_bytes": len(output),
                       "redaction": "raster_rebuilt_no_hidden_text"})
         return output, provenance, extra
@@ -248,10 +260,28 @@ def _advanced_operation(db, job, payload):
     if ocr is None or ocr.workspace_id != job.workspace_id:
         raise ApiError(422, "pdf.ocr_required",
                        "Searchable PDF requires an existing OCR result")
+    # Source-version/page mapping: OCR must belong to this document or to
+    # a recorded source of it; mismatched OCR is rejected.
+    meta = json.loads(document.metadata_json or "{}")
+    lineage = {document.id}
+    for entry in meta.get("sources", []):
+        lineage.add(entry.get("document_id"))
+    lineage.update(meta.get("source_document_ids", []))
+    if ocr.document_id not in lineage:
+        raise ApiError(422, "pdf.ocr_source_mismatch",
+                       "OCR result does not belong to this source document")
+    page_index = int(payload.get("page_index", 0))
+    if page_index < 0 or page_index >= len(reader.pages):
+        raise ApiError(422, "pdf.page_out_of_range", "Page out of range")
+    if info["pages"][page_index]["content_kind"] == "native_text":
+        extra.update({"after_bytes": len(data),
+                      "skipped_duplicate_layer": True,
+                      "page_index": page_index})
+        return data, provenance, extra
     raw = json.loads(_read_encrypted(ocr.raw_storage_key,
                                      ocr.raw_encryption_json))
     words = raw["words"]
-    page = reader.pages[0]
+    page = reader.pages[page_index]
     page_w, page_h = float(page.mediabox.width), float(page.mediabox.height)
     img_w = max((w["x"] + w["width"] for w in words), default=page_w)
     img_h = max((w["y"] + w["height"] for w in words), default=page_h)
@@ -285,13 +315,12 @@ def _advanced_operation(db, job, payload):
     c.save()
     overlay = PdfReader(io.BytesIO(buf.getvalue())).pages[0]
     page.merge_page(overlay)
-    writer.add_page(page)
-    for extra_page in reader.pages[1:]:
-        writer.add_page(extra_page)
+    for i, extra_page in enumerate(reader.pages):
+        writer.add_page(page if i == page_index else extra_page)
     out = io.BytesIO()
     writer.write(out)
     output = out.getvalue()
-    extra.update({"after_bytes": len(output), "ocr_result_id": ocr.id})
+    extra.update({"after_bytes": len(output), "ocr_result_id": ocr.id, "page_index": page_index})
     return output, provenance, extra
 
 
@@ -369,3 +398,53 @@ def extract_text(document_id: str, db: DbSession = Depends(get_db),
         raise ApiError(422, "pdf.protected", "Password required")
     return {"document_id": document.id,
             "pages": [page.extract_text() or "" for page in reader.pages]}
+
+
+@router.get("/jobs/{job_id}/pending-preview")
+def pending_preview(job_id: str, db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.read"))):
+    from fastapi.responses import Response
+
+    from scaner.modules.ocr.router import _read_encrypted
+    job = db.get(Job, job_id)
+    if job is None or job.workspace_id != session.workspace_id:
+        raise ApiError(404, "job.not_found", "Job not found")
+    result = json.loads(job.result_json or "{}")
+    if not result.get("pending"):
+        raise ApiError(409, "pdf.no_pending", "No pending output")
+    data = _read_encrypted(result["pending_storage_key"],
+                           result["pending_encryption_json"])
+    media = "application/pdf" if data[:4] == b"%PDF" else "image/png"
+    return Response(content=data, media_type=media)
+
+
+@router.post("/jobs/{job_id}/confirm")
+def confirm_pending(job_id: str, request: Request,
+                    db: DbSession = Depends(get_db),
+                    session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    from scaner.modules.ocr.router import _read_encrypted
+    job = db.get(Job, job_id)
+    if job is None or job.workspace_id != session.workspace_id:
+        raise ApiError(404, "job.not_found", "Job not found")
+    result = json.loads(job.result_json or "{}")
+    if not result.get("pending"):
+        raise ApiError(409, "pdf.no_pending", "No pending output to confirm")
+    data = _read_encrypted(result["pending_storage_key"],
+                           result["pending_encryption_json"])
+    document = doc_service.create_document(
+        db, workspace_id=job.workspace_id, user_id=session.user_id, data=data,
+        filename="pdf-output.pdf" if data[:4] == b"%PDF"
+        else f"converted.{result.get('format', 'png')}",
+        title=result.get("title", "PDF output"), document_type="pdf_output",
+        storage_area=("temporary" if result.get("storage_area") == "temporary"
+                      else "persistent"),
+        retention_class="standard",
+        metadata_json=json.dumps({"operation": result["operation"],
+                                  "sources": result.get("sources", [])}))
+    result.update({"pending": False, "document_id": document.id})
+    job.result_json = json.dumps(result)
+    audit(db, "pdf.pending_confirmed", session.workspace_id, session.user_id,
+          "document", document.id)
+    db.commit()
+    return {"document_id": document.id}

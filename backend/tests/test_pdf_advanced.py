@@ -46,8 +46,15 @@ def wait(client, job_id):
         time.sleep(0.3)
     with SessionLocal() as db:
         job = db.get(Job, job_id)
-        return job.status, json.loads(job.result_json or "{}"), \
-            job.error_code, job.payload_json
+        status, result, error, payload = job.status, json.loads(
+            job.result_json or "{}"), job.error_code, job.payload_json
+    if status == "succeeded" and result.get("pending"):
+        preview = client.get(f"/api/v1/pdf/jobs/{job_id}/pending-preview")
+        assert preview.status_code == 200 and preview.content
+        confirmed = client.post(f"/api/v1/pdf/jobs/{job_id}/confirm")
+        result["document_id"] = confirmed.json()["document_id"]
+        result["pending"] = False
+    return status, result, error, payload
 
 
 def run_pdf(client, body):

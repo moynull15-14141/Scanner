@@ -2840,6 +2840,86 @@
         }
       }
     },
+    "/api/v1/pdf/jobs/{job_id}/pending-preview": {
+      "get": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Pending Preview",
+        "operationId": "pending_preview_api_v1_pdf_jobs__job_id__pending_preview_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf/jobs/{job_id}/confirm": {
+      "post": {
+        "tags": [
+          "pdf"
+        ],
+        "summary": "Confirm Pending",
+        "operationId": "confirm_pending_api_v1_pdf_jobs__job_id__confirm_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3385,6 +3465,11 @@
             "type": "array",
             "title": "Regions",
             "default": []
+          },
+          "page_index": {
+            "type": "integer",
+            "title": "Page Index",
+            "default": 0
           }
         },
         "type": "object",
