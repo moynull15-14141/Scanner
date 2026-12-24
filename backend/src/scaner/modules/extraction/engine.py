@@ -1,0 +1,243 @@
+"""Document-agnostic classification + structured candidate extraction.
+
+Candidates are evidence only: never resolved/verified here, missing or
+conflicting values are never guessed (PH-02.04A rule).
+"""
+import re
+import unicodedata
+from datetime import datetime
+
+BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+def field(fid, en, bn, aliases, ftype="text", required=False, validators=None):
+    return {"id": fid, "label_en": en, "label_bn": bn, "aliases": aliases,
+            "type": ftype, "required": required,
+            "normalization": ["unicode_nfc", "bengali_digits"]
+            + (["preserve_leading_zeros"] if ftype == "identifier" else []),
+            "validators": validators or []}
+
+
+BUILTIN_SCHEMAS = {
+    "passport_like": {"id": "passport_like", "version": 1,
+                      "name_en": "Passport-like document",
+                      "name_bn": "পাসপোর্ট-জাতীয় নথি", "fields": [
+        field("surname", "Surname", "পদবি", ["surname", "family name"], required=True),
+        field("given_names", "Given names", "প্রদত্ত নাম",
+              ["given names", "given name", "first name"], required=True),
+        field("nationality", "Nationality", "জাতীয়তা", ["nationality"]),
+        field("date_of_birth", "Date of birth", "জন্ম তারিখ",
+              ["date of birth", "birth date", "dob", "জন্ম তারিখ"], "date", True),
+        field("document_number", "Document number", "নথি নম্বর",
+              ["passport no", "passport number", "document no", "document number"],
+              "identifier", True),
+        field("expiry_date", "Expiry date", "মেয়াদ শেষের তারিখ",
+              ["date of expiry", "expiry date", "expires", "মেয়াদ"], "date"),
+        field("sex", "Sex", "লিঙ্গ", ["sex", "gender", "লিঙ্গ"]),
+        field("place_of_birth", "Place of birth", "জন্মস্থান",
+              ["place of birth", "জন্মস্থান"]),
+    ]},
+    "nid_like": {"id": "nid_like", "version": 1,
+                 "name_en": "National ID-like document",
+                 "name_bn": "জাতীয় পরিচয়পত্র-জাতীয় নথি", "fields": [
+        field("full_name", "Full name", "পূর্ণ নাম",
+              ["name", "full name", "নাম", "পূর্ণ নাম"], required=True),
+        field("document_number", "ID number", "পরিচয় নম্বর",
+              ["nid no", "nid number", "id no", "id number", "national id",
+               "পরিচয় নম্বর", "এনআইডি"], "identifier", True),
+        field("date_of_birth", "Date of birth", "জন্ম তারিখ",
+              ["date of birth", "birth date", "dob", "জন্ম তারিখ"], "date"),
+        field("father_name", "Father's name", "পিতার নাম",
+              ["father", "father's name", "পিতা", "পিতার নাম"]),
+        field("mother_name", "Mother's name", "মাতার নাম",
+              ["mother", "mother's name", "মাতা", "মাতার নাম"]),
+        field("address", "Address", "ঠিকানা", ["address", "ঠিকানা"]),
+    ]},
+    "generic": {"id": "generic", "version": 1, "name_en": "Generic document",
+                "name_bn": "সাধারণ নথি", "fields": [
+        field("title", "Title", "শিরোনাম", ["title", "subject", "শিরোনাম"]),
+        field("full_name", "Name", "নাম", ["name", "full name", "নাম"]),
+        field("reference", "Reference", "রেফারেন্স",
+              ["reference", "ref", "ref no", "রেফারেন্স"], "identifier"),
+        field("date", "Date", "তারিখ", ["date", "তারিখ"], "date"),
+        field("amount", "Amount", "পরিমাণ", ["amount", "total", "পরিমাণ"], "number"),
+        field("address", "Address", "ঠিকানা", ["address", "ঠিকানা"]),
+        field("status", "Status", "অবস্থা", ["status", "অবস্থা"]),
+    ]},
+}
+
+CLASSIFICATION_SIGNALS = {
+    "passport_like": ["passport", "nationality", "surname", "given names",
+                      "date of expiry", "place of birth", "পাসপোর্ট"],
+    "nid_like": ["national id", "nid", "identity card", "জাতীয় পরিচয়",
+                 "পরিচয়পত্র", "father", "mother", "পিতা", "মাতা"],
+    "generic": ["application form", "reference:", "amount:", "status:",
+                "আবেদন ফরম", "রেফারেন্স:", "পরিমাণ:", "অবস্থা:", "invoice",
+                "receipt"],
+}
+
+
+def normalize_text(text: str) -> str:
+    return unicodedata.normalize("NFC", text or "").strip()
+
+
+def normalize_digits(text: str) -> str:
+    return normalize_text(text).translate(BN_DIGITS)
+
+
+def classify(raw_text: str) -> dict:
+    lowered = normalize_text(raw_text).lower()
+    scores = {}
+    for doc_type, signals in CLASSIFICATION_SIGNALS.items():
+        hits = [s for s in signals if s in lowered]
+        scores[doc_type] = {"score": len(hits), "signals": hits}
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1]["score"])
+    best, best_info = ranked[0]
+    second = ranked[1][1]["score"]
+    if best_info["score"] < 2:
+        return {"document_type": "unknown", "confidence": 0.0,
+                "scores": scores, "reason": "insufficient_signals"}
+    if best_info["score"] == second:
+        return {"document_type": "unknown",
+                "confidence": round(best_info["score"] / 10, 2),
+                "scores": scores, "reason": "ambiguous_signals"}
+    return {"document_type": best,
+            "confidence": round(min(0.95, 0.4 + 0.15 * best_info["score"]), 2),
+            "scores": scores, "reason": "rule_signals"}
+
+
+def reading_order(words: list[dict]) -> dict:
+    """Layout-aware order from block/line/word coordinates."""
+    lines: dict[tuple, list[dict]] = {}
+    for w in words:
+        lines.setdefault((w.get("block", 0), w.get("paragraph", 0),
+                          w.get("line", 0)), []).append(w)
+    ordered = []
+    for key in sorted(lines):
+        line_words = sorted(lines[key], key=lambda w: w["x"])
+        ordered.append({"key": key, "words": line_words,
+                        "text": " ".join(w["text"] for w in line_words),
+                        "x": min(w["x"] for w in line_words),
+                        "y": min(w["y"] for w in line_words)})
+    ordered.sort(key=lambda line: (round(line["y"] / 20), line["x"]))
+    warnings = []
+    # column ambiguity: lines at similar y starting in two x clusters
+    left = [line for line in ordered if line["x"] < 400]
+    right = [line for line in ordered if line["x"] >= 600]
+    if len(left) >= 2 and len(right) >= 2:
+        warnings.append("ambiguous_columns")
+    # table-like: many lines with >=4 wide gaps between words
+    table_lines = 0
+    for line in ordered:
+        gaps = sum(1 for a, b in zip(line["words"], line["words"][1:])
+                   if b["x"] - (a["x"] + a["width"]) > 80)
+        if gaps >= 3:
+            table_lines += 1
+    if table_lines >= 3:
+        warnings.append("unsupported_table_layout")
+    return {"lines": ordered, "warnings": warnings}
+
+
+DATE_FORMATS = ["%d %B %Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y",
+                "%d.%m.%Y", "%B %d, %Y"]
+
+
+def normalize_value(raw: str, ftype: str) -> dict:
+    value = normalize_digits(raw)
+    if ftype == "identifier":
+        cleaned = re.sub(r"[\s]", "", value)
+        return {"normalized": cleaned, "status": "valid" if cleaned else "missing",
+                "alternatives": []}
+    if ftype == "number":
+        cleaned = value.replace(",", "")
+        match = re.search(r"-?\d+(?:\.\d+)?", cleaned)
+        return {"normalized": match.group(0) if match else None,
+                "status": "valid" if match else "invalid", "alternatives": []}
+    if ftype == "date":
+        for fmt in DATE_FORMATS:
+            try:
+                parsed = datetime.strptime(value.strip(), fmt)
+                return {"normalized": parsed.date().isoformat(),
+                        "status": "valid", "alternatives": []}
+            except ValueError:
+                continue
+        ambiguous = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})", value.strip())
+        if ambiguous:
+            return {"normalized": None, "status": "ambiguous",
+                    "alternatives": [value.strip()],
+                    "reason": "two_digit_year_century_ambiguous"}
+        return {"normalized": None, "status": "invalid", "alternatives": []}
+    return {"normalized": value, "status": "valid" if value else "missing",
+            "alternatives": []}
+
+
+def _label_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9\u0980-\u09ff ]", "", normalize_text(text).lower()).strip()
+
+
+def extract_candidates(words: list[dict], schema: dict) -> dict:
+    layout = reading_order(words)
+    alias_map = {}
+    for f in schema["fields"]:
+        for alias in [f["label_en"], f["label_bn"], *f["aliases"]]:
+            alias_map[_label_key(alias)] = f
+    candidates = []
+    for line in layout["lines"]:
+        text = line["text"]
+        # label may be "Label: value", "Label / লেবেল: value"
+        if ":" not in text:
+            continue
+        label_part, value_part = text.split(":", 1)
+        value = value_part.strip()
+        if not value:
+            continue
+        matched = None
+        for piece in re.split(r"[/|]", label_part):
+            matched = alias_map.get(_label_key(piece))
+            if matched:
+                break
+        if matched is None:
+            continue
+        value_words = [w for w in line["words"]
+                       if w["text"] in value.split() or value.startswith(w["text"])]
+        region_words = value_words or line["words"]
+        region = {"x": min(w["x"] for w in region_words),
+                  "y": min(w["y"] for w in region_words),
+                  "width": max(w["x"] + w["width"] for w in region_words)
+                  - min(w["x"] for w in region_words),
+                  "height": max(w["y"] + w["height"] for w in region_words)
+                  - min(w["y"] for w in region_words)}
+        confidences = [w["confidence"] for w in region_words
+                       if w.get("confidence", -1) >= 0]
+        norm = normalize_value(value, matched["type"])
+        validation = norm["status"]
+        for validator in matched.get("validators", []):
+            pattern = validator.get("pattern")
+            if pattern and not re.fullmatch(pattern, norm["normalized"] or ""):
+                validation = "invalid"
+        candidates.append({
+            "field_id": matched["id"], "label_en": matched["label_en"],
+            "label_bn": matched["label_bn"], "type": matched["type"],
+            "required": matched["required"], "raw_value": value,
+            "normalized_value": norm["normalized"],
+            "alternatives": norm.get("alternatives", []),
+            "validation_status": validation,
+            "confidence": round(sum(confidences) / len(confidences), 1)
+            if confidences else 0.0,
+            "source_region": region,
+            "source_tokens": [w["text"] for w in region_words],
+            "status": "candidate"})
+    # conflicting duplicates: keep all, flag conflict, never pick one
+    by_field: dict[str, list[dict]] = {}
+    for c in candidates:
+        by_field.setdefault(c["field_id"], []).append(c)
+    for field_id, group in by_field.items():
+        values = {c["normalized_value"] for c in group}
+        if len(group) > 1 and len(values) > 1:
+            for c in group:
+                c["validation_status"] = "conflicting"
+                c["alternatives"] = sorted(v for v in values if v)
+    missing = [f["id"] for f in schema["fields"] if f["required"]
+               and f["id"] not in by_field]
+    return {"candidates": candidates, "missing_required": missing,
+            "layout_warnings": layout["warnings"],
+            "reading_order": [line["text"] for line in layout["lines"]]}

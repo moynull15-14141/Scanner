@@ -234,3 +234,40 @@ class OcrResult(Base):
         ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class DocumentSchema(Base):
+    """Workspace custom schema; built-in schemas are versioned in code."""
+    __tablename__ = "document_schemas"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    name: Mapped[str] = mapped_column(String(160))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    fields_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class ExtractionResult(Base):
+    """Encrypted candidates; row carries provenance/metadata only."""
+    __tablename__ = "extraction_results"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    ocr_result_id: Mapped[str] = mapped_column(String(36))
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    version_id: Mapped[str] = mapped_column(String(36))
+    job_id: Mapped[str] = mapped_column(String(36), default="")
+    schema_id: Mapped[str] = mapped_column(String(80))
+    schema_version: Mapped[int] = mapped_column(Integer, default=1)
+    document_type: Mapped[str] = mapped_column(String(40), default="unknown")
+    classification_confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    candidate_count: Mapped[int] = mapped_column(Integer, default=0)
+    storage_key: Mapped[str] = mapped_column(String(300), default="")
+    encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    decisions_storage_key: Mapped[str] = mapped_column(String(300), default="")
+    decisions_encryption_json: Mapped[str] = mapped_column(Text, default="{}")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_by: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

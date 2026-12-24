@@ -49,9 +49,14 @@ def _ocr_handler(db, job):
     run_ocr_job(db, job)
 
 
+def _extraction_handler(db, job):
+    from scaner.modules.extraction.router import run_extraction_job
+    run_extraction_job(db, job)
+
+
 HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
             "scan_regions": _regions_handler, "scan_a4": _a4_handler,
-            "ocr_extract": _ocr_handler}
+            "ocr_extract": _ocr_handler, "extraction_run": _extraction_handler}
 
 
 def recover_stale(db) -> int:

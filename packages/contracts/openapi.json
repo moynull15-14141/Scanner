@@ -1733,6 +1733,211 @@
         }
       }
     },
+    "/api/v1/extraction/schemas": {
+      "get": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "List Schemas",
+        "operationId": "list_schemas_api_v1_extraction_schemas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "Create Schema",
+        "operationId": "create_schema_api_v1_extraction_schemas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchemaBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/extraction/jobs": {
+      "post": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "Create Extraction Job",
+        "operationId": "create_extraction_job_api_v1_extraction_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractionJobBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/extraction/results": {
+      "get": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "List Results",
+        "operationId": "list_results_api_v1_extraction_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/extraction/results/{result_id}": {
+      "get": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "Get Result",
+        "operationId": "get_result_api_v1_extraction_results__result_id__get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/extraction/results/{result_id}/decisions": {
+      "put": {
+        "tags": [
+          "extraction"
+        ],
+        "summary": "Save Decisions",
+        "description": "Edited/rejected candidate decisions, separate from original evidence.",
+        "operationId": "save_decisions_api_v1_extraction_results__result_id__decisions_put",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -1854,6 +2059,22 @@
         "type": "object",
         "title": "CreateJobBody"
       },
+      "DecisionsBody": {
+        "properties": {
+          "decisions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Decisions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decisions"
+        ],
+        "title": "DecisionsBody"
+      },
       "DetectBody": {
         "properties": {
           "document_id": {
@@ -1921,6 +2142,29 @@
         },
         "type": "object",
         "title": "ExportPdfBody"
+      },
+      "ExtractionJobBody": {
+        "properties": {
+          "ocr_result_id": {
+            "type": "string",
+            "title": "Ocr Result Id"
+          },
+          "document_type": {
+            "type": "string",
+            "title": "Document Type",
+            "default": ""
+          },
+          "schema_id": {
+            "type": "string",
+            "title": "Schema Id",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "ocr_result_id"
+        ],
+        "title": "ExtractionJobBody"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2116,6 +2360,27 @@
         },
         "type": "object",
         "title": "SaveBody"
+      },
+      "SchemaBody": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fields": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "fields"
+        ],
+        "title": "SchemaBody"
       },
       "SetupBody": {
         "properties": {
