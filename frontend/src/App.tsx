@@ -18,6 +18,8 @@ interface SystemInfo { version: string; encryption: { database_mode: string;
 
 export default function App() {
   const [lang, setLang] = useState<Lang>("en");
+  const [theme, setTheme] = useState("dark");
+  const [collapsed, setCollapsed] = useState(false);
   const t = STRINGS[lang];
   const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
   const [me, setMe] = useState<Me | null>(null);
@@ -122,17 +124,17 @@ export default function App() {
   }
 
   return (
-    <div className="shell">
+    <div className={`shell ${collapsed ? "collapsed" : ""}`} data-theme={theme}>
       <aside>
         <h1>{t.appName}</h1><p className="tagline">{t.tagline}</p>
-        <h3>{t.quickTools}</h3>
+        <h3>Quick Tools</h3>
         <button className={view === "scan" ? "active" : ""}
           onClick={() => setView("scan")}>{t.scanAdd}</button>
         <button className={view === "ocr" ? "active" : ""}
           onClick={() => setView("ocr")}>{t.extractCopy}</button>
         <button className={view === "pdf" ? "active" : ""}
           onClick={() => setView("pdf")}>{t.pdfTools}</button>
-        <h3>{t.workspace}</h3>
+        <h3>Document Management</h3>
         <button className={view === "dashboard" ? "active" : ""}
           onClick={() => setView("dashboard")}>{t.dashboard}</button>
         <button className={view === "documents" ? "active" : ""}
@@ -159,6 +161,9 @@ export default function App() {
           <div>{t.welcome}, {me.user.display_name} · {me.workspace.name} ·
             {t.role}: {me.role}</div>
           <div>
+            <button aria-label="Toggle sidebar" onClick={() => setCollapsed(!collapsed)}>☰</button>
+            <button aria-label="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? "Light" : "Dark"}</button>
             <button onClick={() => setLang(lang === "en" ? "bn" : "en")}>{t.language}</button>
             <button onClick={async () => {
               await api("/api/v1/auth/lock", { method: "POST" }); await refresh(); }}>
@@ -182,16 +187,7 @@ export default function App() {
         {view === "jobs" && <SystemList kind="jobs" />}
         {view === "audit" && <SystemList kind="audit" />}
         {view === "settings" && <SettingsView />}
-        {view === "dashboard" && <><section className="card">
-          <h2>{t.foundation}</h2>
-          <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>
-          {job && <div><p>{t.jobProgress}: {job.status} — {job.progress}%</p>
-            <progress value={job.progress} max={100} /></div>}
-        </section>
-        <section className="card">
-          <h2>{t.systemInfo}</h2>
-          <p>Version: {info?.version} · {t.encryption}: {info?.encryption.database_mode}</p>
-        </section></>}
+        {view === "dashboard" && <Dashboard info={info} setView={setView} />}
       </main>
     </div>
   );
@@ -218,4 +214,42 @@ function SettingsView() {
     <p>Retention: {settings.retention_days} days</p>
     <p>OCR language: {settings.ocr_language}</p>
     <p>Session: {settings.session_minutes} minutes</p></main>);
+}
+
+function Dashboard({ info, setView }: { info: any; setView: (v: any) => void }) {
+  const [stats, setStats] = useState<any>({});
+  useEffect(() => {
+    Promise.all([
+      api("/api/v1/documents").catch(() => ({})),
+      api("/api/v1/profiles").catch(() => ({})),
+      api("/api/v1/cases").catch(() => ({})),
+      api("/api/v1/system/jobs").catch(() => ({})),
+    ]).then(([docs, profiles, cases, jobs]: any[]) => setStats({
+      documents: docs.documents?.length ?? 0,
+      profiles: profiles.profiles?.length ?? 0,
+      cases: cases.cases?.length ?? 0,
+      jobs: jobs.jobs?.length ?? 0,
+    }));
+  }, []);
+  return (<>
+    <section className="card"><h2>Dashboard</h2>
+      <div className="stats">
+        <div className="stat"><b>{stats.documents ?? "…"}</b>Documents</div>
+        <div className="stat"><b>{stats.profiles ?? "…"}</b>Profiles</div>
+        <div className="stat"><b>{stats.cases ?? "…"}</b>Cases</div>
+        <div className="stat"><b>{stats.jobs ?? "…"}</b>Jobs</div>
+      </div>
+      <div className="controls">
+        <button onClick={() => setView("scan")}>Smart Scan</button>
+        <button onClick={() => setView("ocr")}>Extract &amp; Copy Text</button>
+        <button onClick={() => setView("pdf")}>PDF &amp; Image Tools</button>
+        <button onClick={() => setView("forms")}>Form Filling</button>
+        <button onClick={() => setView("mobile")}>Mobile Capture</button>
+      </div>
+      <p>Integrations: Browser extension, Windows companion and scanner
+        are environment-blocked until PH-12.05 device validation.</p>
+    </section>
+    <section className="card"><h2>System</h2>
+      <p>Version: {info?.version} · Encryption: {info?.encryption.database_mode}</p>
+    </section></>);
 }
