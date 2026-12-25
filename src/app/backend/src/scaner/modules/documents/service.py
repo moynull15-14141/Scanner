@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from scaner.core.config import settings
 from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
+from scaner.core import storage_keys
 from scaner.core.errors import ApiError
 from scaner.db.models import Document, DocumentVersion, RetentionEvent
 from scaner.modules.identity_access.service import audit
@@ -102,14 +103,16 @@ def _store_encrypted(document: Document, version: DocumentVersion, data: bytes) 
     path = _storage_path(document, version)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(__import__("base64").b64decode(ciphertext))
-    version.storage_key = str(path.relative_to(Path(settings.data_dir)))
+    # Canonical POSIX key (F-DATA-007): a vault written on Windows must
+    # verify and restore on POSIX, and vice versa.
+    version.storage_key = storage_keys.from_path(path, settings.data_dir)
 
 
 def read_version_bytes(document: Document, version: DocumentVersion) -> bytes:
     if not version.encryption_json:
         raise ApiError(410, "document.content_deleted", "Document content was deleted")
     payload = json.loads(version.encryption_json)
-    path = Path(settings.data_dir) / version.storage_key
+    path = storage_keys.resolve(version.storage_key, settings.data_dir)
     if not path.exists():
         raise ApiError(410, "document.content_missing", "Stored content is missing")
     import base64
@@ -220,7 +223,14 @@ def _shred(db: DbSession, document: Document, actor, action: str) -> None:
     versions = db.scalars(select(DocumentVersion)
                           .where(DocumentVersion.document_id == document.id)).all()
     for version in versions:
-        path = Path(settings.data_dir) / version.storage_key
+        try:
+            path = storage_keys.resolve(version.storage_key, settings.data_dir)
+        except storage_keys.UnsafeStorageKey:
+            # An unusable key cannot name a file to delete; the wrapped key is
+            # still destroyed below, which is what makes the content
+            # unrecoverable.
+            version.encryption_json = None
+            continue
         if path.exists():
             path.unlink()
         version.encryption_json = None

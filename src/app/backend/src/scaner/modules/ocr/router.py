@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from scaner.core import storage_keys
 from scaner.core.config import settings
 from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
 from scaner.core.errors import ApiError
@@ -50,8 +51,8 @@ def _source_bytes(db, document_id, workspace_id, version_id=""):
 def _store_encrypted(workspace_id: str, name: str, plaintext: bytes):
     payload = encrypt_bytes(get_master_key(settings), plaintext)
     ciphertext = base64.b64decode(payload.pop("ciphertext"))
-    key = f"ocr/{workspace_id}/{name}.enc"
-    path = Path(settings.data_dir) / key
+    key = storage_keys.normalize(f"ocr/{workspace_id}/{name}.enc")
+    path = storage_keys.resolve(key, settings.data_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(ciphertext)
     return key, json.dumps(payload)
@@ -59,7 +60,7 @@ def _store_encrypted(workspace_id: str, name: str, plaintext: bytes):
 
 def _read_encrypted(storage_key: str, encryption_json: str) -> bytes:
     payload = json.loads(encryption_json)
-    path = Path(settings.data_dir) / storage_key
+    path = storage_keys.resolve(storage_key, settings.data_dir)
     payload["ciphertext"] = base64.b64encode(path.read_bytes()).decode()
     return decrypt_bytes(get_master_key(settings), payload)
 
