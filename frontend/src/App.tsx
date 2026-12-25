@@ -6,6 +6,7 @@ import OcrStudio from "./OcrStudio";
 import Profiles from "./Profiles";
 import Cases from "./Cases";
 import MobileCapture from "./MobileCapture";
+import { TemplatesWorkspace, BatchWorkspace, SharingWorkspace, DevicesWorkspace } from "./Workspaces";
 import PdfTools from "./PdfTools";
 import FillForm from "./FillForm";
 import { STRINGS, type Lang } from "./i18n";
@@ -28,7 +29,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases" | "mobile" | "jobs" | "audit" | "settings">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases" | "mobile" | "jobs" | "audit" | "settings" | "templates" | "batch" | "sharing" | "devices">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -124,36 +125,48 @@ export default function App() {
   }
 
   return (
-    <div className={`shell ${collapsed ? "collapsed" : ""}`} data-theme={theme}>
+    <div className={`shell ${collapsed ? "collapsed" : ""}`} data-theme={theme === "system" ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : theme}>
       <aside>
         <h1>{t.appName}</h1><p className="tagline">{t.tagline}</p>
+        <h3>Workspace</h3>
+        <button className={view === "dashboard" ? "active" : ""}
+          onClick={() => setView("dashboard")}>◈ {t.dashboard}</button>
         <h3>Quick Tools</h3>
         <button className={view === "scan" ? "active" : ""}
-          onClick={() => setView("scan")}>{t.scanAdd}</button>
+          onClick={() => setView("scan")}>▣ {t.scanAdd}</button>
         <button className={view === "ocr" ? "active" : ""}
-          onClick={() => setView("ocr")}>{t.extractCopy}</button>
+          onClick={() => setView("ocr")}>Aa {t.extractCopy}</button>
         <button className={view === "pdf" ? "active" : ""}
-          onClick={() => setView("pdf")}>{t.pdfTools}</button>
+          onClick={() => setView("pdf")}>▤ {t.pdfTools}</button>
         <h3>Document Management</h3>
-        <button className={view === "dashboard" ? "active" : ""}
-          onClick={() => setView("dashboard")}>{t.dashboard}</button>
         <button className={view === "documents" ? "active" : ""}
-          onClick={() => setView("documents")}>{t.documents}</button>
+          onClick={() => setView("documents")}>▦ {t.documents}</button>
         <button className={view === "profiles" ? "active" : ""}
-          onClick={() => setView("profiles")}>{t.profilesCases}</button>
+          onClick={() => setView("profiles")}>◎ Profiles</button>
         <button className={view === "cases" ? "active" : ""}
-          onClick={() => setView("cases")}>Cases / কেস</button>
-        <button className={view === "mobile" ? "active" : ""}
-          onClick={() => setView("mobile")}>Mobile capture</button>
+          onClick={() => setView("cases")}>▧ Cases</button>
+        <h3>Automation</h3>
         <button className={view === "forms" ? "active" : ""}
-          onClick={() => setView("forms")}>{t.fillForm}</button>
+          onClick={() => setView("forms")}>✎ {t.fillForm}</button>
+        <button className={view === "templates" ? "active" : ""}
+          onClick={() => setView("templates")}>▩ Templates</button>
+        <button className={view === "batch" ? "active" : ""}
+          onClick={() => setView("batch")}>≡ Batch &amp; Workflows</button>
+        <h3>Devices &amp; Integrations</h3>
+        <button className={view === "devices" ? "active" : ""}
+          onClick={() => setView("devices")}>⬡ Devices</button>
+        <button className={view === "mobile" ? "active" : ""}
+          onClick={() => setView("mobile")}>▯ Mobile Capture</button>
+        <h3>Administration</h3>
+        <button className={view === "sharing" ? "active" : ""}
+          onClick={() => setView("sharing")}>⇪ Sharing &amp; Collection</button>
         <button className={view === "jobs" ? "active" : ""}
-          onClick={() => setView("jobs")}>{t.jobs}</button>
+          onClick={() => setView("jobs")}>◔ {t.jobs}</button>
         {me.role === "admin" && <>
           <button className={view === "audit" ? "active" : ""}
-            onClick={() => setView("audit")}>{t.audit}</button>
+            onClick={() => setView("audit")}>☰ {t.audit}</button>
           <button className={view === "settings" ? "active" : ""}
-            onClick={() => setView("settings")}>{t.settings}</button>
+            onClick={() => setView("settings")}>⚙ {t.settings}</button>
         </>}
       </aside>
       <main>
@@ -162,8 +175,8 @@ export default function App() {
             {t.role}: {me.role}</div>
           <div>
             <button aria-label="Toggle sidebar" onClick={() => setCollapsed(!collapsed)}>☰</button>
-            <button aria-label="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? "Light" : "Dark"}</button>
+            <button aria-label="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : theme === "light" ? "system" : "dark")}>
+              {theme === "dark" ? "Light" : theme === "light" ? "System" : "Dark"}</button>
             <button onClick={() => setLang(lang === "en" ? "bn" : "en")}>{t.language}</button>
             <button onClick={async () => {
               await api("/api/v1/auth/lock", { method: "POST" }); await refresh(); }}>
@@ -187,6 +200,10 @@ export default function App() {
         {view === "jobs" && <SystemList kind="jobs" />}
         {view === "audit" && <SystemList kind="audit" />}
         {view === "settings" && <SettingsView />}
+        {view === "templates" && <TemplatesWorkspace />}
+        {view === "batch" && <BatchWorkspace />}
+        {view === "sharing" && <SharingWorkspace />}
+        {view === "devices" && <DevicesWorkspace />}
         {view === "dashboard" && <Dashboard info={info} setView={setView} />}
       </main>
     </div>

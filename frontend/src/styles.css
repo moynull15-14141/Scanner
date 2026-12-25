@@ -99,3 +99,6 @@ border-radius:var(--radius);padding:16px}
 .shell.collapsed aside button,.shell.collapsed aside h3,
 .shell.collapsed .tagline{font-size:0}
 @media(max-width:760px){.shell{grid-template-columns:1fr}aside{order:0}}
+
+[data-theme="light"] .warning{color:#92400e}
+[data-theme="light"] .ok{color:#065f46}
