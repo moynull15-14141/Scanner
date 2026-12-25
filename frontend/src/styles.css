@@ -102,3 +102,12 @@ border-radius:var(--radius);padding:16px}
 
 [data-theme="light"] .warning{color:#92400e}
 [data-theme="light"] .ok{color:#065f46}
+
+@media(max-width:760px){.shell{grid-template-columns:1fr}
+aside{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;
+padding:10px}aside h3,.tagline{display:none}aside button{white-space:nowrap}
+main{padding:12px}.card{width:100%}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.state-verified{color:#34d399}.state-blocked{color:#f87171}
+.state-missing{color:#fbbf24}.state-conflict{color:#fb923c}

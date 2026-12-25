@@ -7,6 +7,7 @@ interface Doc { id: string; title: string; mime_type?: string }
 export default function PdfTools({ t }: { t: Strings }) {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [zoom, setZoom] = useState(1);
   const [operation, setOperation] = useState("merge");
   const [pageSpec, setPageSpec] = useState("");
   const [status, setStatus] = useState("");
@@ -87,7 +88,12 @@ export default function PdfTools({ t }: { t: Strings }) {
       <div className="candidate-list">
         {docs.map((d) => (
           <label key={d.id} className="candidate">
-            <span><input type="checkbox" checked={selected.includes(d.id)}
+            <span draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { const from = e.dataTransfer.getData("text/plain");
+                setSelected((prev) => { const next = prev.filter((x) => x !== from);
+                  const at = next.indexOf(d.id); next.splice(at < 0 ? next.length : at, 0, from); return next; }); }}>
+              <input type="checkbox" checked={selected.includes(d.id)}
               onChange={(e) => setSelected(e.target.checked
                 ? [...selected, d.id]
                 : selected.filter((x) => x !== d.id))} /> {d.title}</span>
