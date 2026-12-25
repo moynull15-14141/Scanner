@@ -23,15 +23,28 @@ def make_engine():
     if settings.db_key:
         import sqlcipher3
 
+        from scaner.db import sqlcipher as cipher
+
+        # First connect asserts the database really opened encrypted
+        # (F-SEC-005); later connections skip the integrity check, which is a
+        # full scan and too costly per connection.
+        state = {"asserted": False}
+
         def creator():
             conn = sqlcipher3.connect(str(settings.db_path), check_same_thread=False)
-            escaped = settings.db_key.replace("'", "''")
-            conn.execute(f"PRAGMA key = '{escaped}'")
+            # The key cannot be bound as a parameter: SQLCipher rejects
+            # "PRAGMA key = ?". apply_key contains it instead (F-SEC-006).
+            cipher.apply_key(conn, settings.db_key)
+            if not state["asserted"]:
+                cipher.assert_encrypted(conn, settings.db_key,
+                                        integrity_check=True)
+                state["asserted"] = True
             conn.execute("PRAGMA journal_mode = WAL")
             conn.execute("PRAGMA foreign_keys = ON")
             return conn
 
-        return create_engine("sqlite://", creator=creator)
+        # echo stays off: a keyed statement must never reach the logs.
+        return create_engine("sqlite://", creator=creator, echo=False)
     engine = create_engine(
         f"sqlite:///{settings.db_path}", connect_args={"check_same_thread": False})
 
