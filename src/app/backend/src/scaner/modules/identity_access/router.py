@@ -109,10 +109,19 @@ def logout(request: Request, response: Response, db: DbSession = Depends(get_db)
            session=Depends(current_session)):
     check_csrf(request, session)
     service.audit(db, "auth.logout", session.workspace_id, session.user_id)
+    # REC-04 carryover: signing out must end every credential this sign-in
+    # handed out, not only the browser cookie. Deleting the session alone
+    # already breaks the binding in tokens.authenticate(); revoking explicitly
+    # as well records WHY in the audit trail and burns any outstanding
+    # autofill confirmation, so a signed-out device leaves nothing usable.
+    from scaner.modules.integration import tokens as integration_tokens
+    revoked = integration_tokens.revoke_for_user(
+        db, user_id=session.user_id, workspace_id=session.workspace_id,
+        session_id=session.id, reason="logout")
     db.delete(session)
     db.commit()
     response.delete_cookie(COOKIE, path="/")
-    return {"ok": True}
+    return {"ok": True, "integration_tokens_revoked": revoked}
 
 
 @router.post("/lock")
@@ -140,6 +149,42 @@ def unlock(body: UnlockBody, request: Request, db: DbSession = Depends(get_db),
     service.audit(db, "auth.unlock", session.workspace_id, session.user_id)
     db.commit()
     return {"locked": False}
+
+
+class PasswordChangeBody(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@router.post("/password")
+def change_password(body: PasswordChangeBody, request: Request,
+                    response: Response, db: DbSession = Depends(get_db),
+                    session=Depends(current_session)):
+    """Change the signed-in user's own password.
+
+    Added in REC-04: the entry gate requires integration tokens to be revoked
+    after a password reset, and no reset existed to revoke them after. A
+    password change ends every session and every credential the account
+    holds -- including this one, so the caller is signed out.
+    """
+    check_csrf(request, session)
+    if len(body.new_password) < 12:
+        raise ApiError(422, "auth.weak_password",
+                       "Password must be at least 12 characters")
+    user = db.get(User, session.user_id)
+    from argon2 import PasswordHasher
+    from argon2.exceptions import VerifyMismatchError
+    hasher = PasswordHasher()
+    try:
+        hasher.verify(user.password_hash, body.current_password)
+    except VerifyMismatchError:
+        raise ApiError(401, "auth.invalid_credentials",
+                       "Current password is incorrect") from None
+    changed = service.set_password(db, user, body.new_password,
+                                   actor=session.user_id, reason="self_change")
+    db.commit()
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True, "signed_out": True, **changed}
 
 
 # --- Multi-factor authentication (F-SEC-003) ------------------------------

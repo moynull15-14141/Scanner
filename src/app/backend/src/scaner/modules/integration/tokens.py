@@ -70,7 +70,8 @@ def _aware(value):
 
 def issue(db, *, workspace_id: str, user_id: str, client: str,
           scopes: list[str] | None = None, ttl_seconds: int = DEFAULT_TTL_SECONDS,
-          label: str = "") -> tuple[str, IntegrationToken]:
+          label: str = "", session_id: str | None = None
+          ) -> tuple[str, IntegrationToken]:
     """Mint a credential. Returns ``(raw_token, record)``.
 
     The raw token is the only copy; it is not recoverable afterwards.
@@ -92,6 +93,7 @@ def issue(db, *, workspace_id: str, user_id: str, client: str,
     raw = secrets.token_urlsafe(32)
     record = IntegrationToken(
         workspace_id=workspace_id, user_id=user_id, client=client,
+        session_id=session_id,
         token_hash=_hash(raw), scopes=",".join(sorted(requested)),
         label=label[:120],
         expires_at=datetime.now(UTC) + timedelta(seconds=ttl))
@@ -125,6 +127,38 @@ def authenticate(db, raw_token: str | None, required_scope: str
         raise ApiError(403, "integration.scope_denied",
                        f"Token lacks the required scope: {required_scope}")
 
+    # The sign-in that authorised this credential must still be in force.
+    # REC-04 carryover: without this, logging out or locking the workspace
+    # left the token working, so a device that had been "signed out" kept
+    # full autofill access. Lock is reversible on purpose -- unlocking the
+    # session restores the token instead of forcing a re-pair.
+    from scaner.db.models import Session as SessionRow
+
+    if not record.session_id:
+        # A token from before this binding existed. Refused rather than
+        # grandfathered: an unbound credential is exactly the thing this
+        # check was added to stop.
+        raise ApiError(401, "integration.token_unbound",
+                       "This token predates session binding and is no longer "
+                       "accepted. Issue a new one.")
+    issuing = db.get(SessionRow, record.session_id)
+    if issuing is None:
+        raise ApiError(401, "integration.session_ended",
+                       "The sign-in that authorised this token has ended. "
+                       "Sign in again and re-authorise the integration.")
+    if getattr(issuing, "locked", False):
+        raise ApiError(401, "integration.session_locked",
+                       "The workspace is locked. Unlock it to use this "
+                       "integration again.")
+    # A credential must not be a way around the second factor. Issuance
+    # already requires a satisfied session, but if the factor is enrolled
+    # after the token was minted the session is no longer satisfied and the
+    # token must not keep working on its behalf.
+    if not getattr(issuing, "mfa_satisfied", True):
+        raise ApiError(401, "integration.mfa_required",
+                       "The sign-in behind this token has not satisfied "
+                       "multi-factor authentication.")
+
     # The underlying account must still be entitled. A credential must not
     # outlive the permission that justified it: deactivation, demotion and
     # removal from the workspace all take effect immediately.
@@ -149,6 +183,14 @@ def authenticate(db, raw_token: str | None, required_scope: str
     if user is None or user.status != "active":
         raise ApiError(403, "integration.account_inactive",
                        "The account behind this token is not active")
+
+    # A password reset invalidates every credential minted before it, whether
+    # or not the reset enumerated them.
+    changed = getattr(user, "password_changed_at", None)
+    if changed is not None and _aware(changed) > _aware(record.created_at):
+        raise ApiError(401, "integration.password_changed",
+                       "The account password changed after this token was "
+                       "issued. Re-authorise the integration.")
 
     record.last_used_at = datetime.now(UTC)
     db.commit()
@@ -206,6 +248,46 @@ def describe(db, *, workspace_id: str, user_id: str) -> list[dict]:
                       else "expired" if expired else "active"),
         })
     return out
+
+
+def revoke_for_user(db, *, user_id: str, reason: str,
+                    workspace_id: str | None = None,
+                    session_id: str | None = None) -> int:
+    """Revoke a user's credentials on a lifecycle event.
+
+    Used by logout, deactivation and password change. ``session_id`` narrows
+    it to the credentials one sign-in minted; without it every live token the
+    user holds is revoked. The reason is audited so an operator can see WHY a
+    client stopped working, which the previous in-memory ``del`` could not.
+    """
+    query = select(IntegrationToken).where(
+        IntegrationToken.user_id == user_id,
+        IntegrationToken.revoked_at.is_(None))
+    if workspace_id:
+        query = query.where(IntegrationToken.workspace_id == workspace_id)
+    if session_id:
+        query = query.where(IntegrationToken.session_id == session_id)
+
+    now = datetime.now(UTC)
+    revoked = 0
+    for record in db.scalars(query).all():
+        record.revoked_at = now
+        audit(db, f"integration.token_revoked.{reason}", record.workspace_id,
+              user_id, "integration_token", record.id)
+        revoked += 1
+
+    # Pending autofill confirmations are credentials too: a confirmation
+    # binding outstanding at logout must not be consumable afterwards.
+    from scaner.db.models import PendingFill
+    pending_query = select(PendingFill).where(
+        PendingFill.user_id == user_id,
+        PendingFill.consumed_at.is_(None))
+    if workspace_id:
+        pending_query = pending_query.where(
+            PendingFill.workspace_id == workspace_id)
+    for pending in db.scalars(pending_query).all():
+        pending.consumed_at = now        # burns it without filling anything
+    return revoked
 
 
 def purge_expired(db) -> int:

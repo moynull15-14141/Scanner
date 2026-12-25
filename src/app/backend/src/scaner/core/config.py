@@ -9,6 +9,33 @@ def _env_str(name: str, default: str) -> str:
     return os.environ.get(name, default)
 
 
+def _resolve_db_key() -> str | None:
+    """SCANER_DB_KEY, else the DPAPI-protected database key store.
+
+    Precedence mirrors the master key's (see ``crypto.PROVIDER_ORDER``): an
+    explicit environment value always wins, so an operator can override the
+    machine store deliberately; otherwise the key comes from the DPAPI store,
+    which is how a production Windows install keeps it off the environment.
+
+    This NEVER creates a key. Minting a database key over a database already
+    encrypted under another one would make it permanently unreadable, so key
+    creation is always an explicit, separate act.
+    """
+    explicit = os.environ.get("SCANER_DB_KEY")
+    if explicit:
+        return explicit
+    try:
+        from scaner.core.crypto import OSKeystoreProvider
+        provider = OSKeystoreProvider()
+        if provider.available() and provider.has_stored_db_key():
+            return provider.db_key(create=False)
+    except Exception:
+        # A keystore that cannot be read must not crash configuration; the
+        # absence of a key is then handled by validate(), which fails closed.
+        return None
+    return None
+
+
 @dataclass
 class Settings:
     """Runtime configuration.
@@ -26,8 +53,7 @@ class Settings:
     env: str = field(
         default_factory=lambda: _env_str("SCANER_ENV", "development"))
     data_dir: Path = field(default_factory=paths.resolve_data_dir)
-    db_key: str | None = field(
-        default_factory=lambda: os.environ.get("SCANER_DB_KEY"))
+    db_key: str | None = field(default_factory=_resolve_db_key)
     allow_plaintext_synthetic: bool = field(
         default_factory=lambda:
         os.environ.get("SCANER_ALLOW_PLAINTEXT_SYNTHETIC") == "1")
@@ -57,16 +83,27 @@ class Settings:
         self.__dict__.update(fresh.__dict__)
         return self
 
+    @property
+    def db_key_source(self) -> str:
+        """Where the database key came from. Reported, never guessed."""
+        if not self.db_key:
+            return "none"
+        if os.environ.get("SCANER_DB_KEY"):
+            return "environment"
+        return "os_keystore"
+
     def validate(self) -> None:
         if not self.db_key:
             if self.env == "production":
                 raise RuntimeError(
-                    "SCANER_DB_KEY is required in production; "
-                    "plaintext fallback is not available."
+                    "No database key is available. Set SCANER_DB_KEY, or "
+                    "install one in the DPAPI key store. Production has no "
+                    "plaintext fallback."
                 )
             if not self.allow_plaintext_synthetic:
                 raise RuntimeError(
-                    "No SCANER_DB_KEY configured. For synthetic development "
+                    "No database key configured (neither SCANER_DB_KEY nor a "
+                    "DPAPI-protected db-key.dpapi). For synthetic development "
                     "only, set SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1."
                 )
 

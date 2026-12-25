@@ -33,6 +33,11 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default="active")
     failed_logins: Mapped[int] = mapped_column(Integer, default=0)
+    #: When the password last changed. Credentials minted before this moment
+    #: are not honoured, so a reset invalidates them even if it did not see
+    #: them individually (REC-04 carryover).
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
@@ -478,6 +483,12 @@ class IntegrationToken(Base):
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     client: Mapped[str] = mapped_column(String(40))
+    #: The session that minted this credential. A token must not outlive the
+    #: sign-in that authorised it, so logout (session deleted) and lock
+    #: (session.locked) invalidate it, and unlock restores it (REC-04
+    #: carryover). NULL marks a token issued before this binding existed;
+    #: authenticate() refuses those rather than trusting them.
+    session_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     scopes: Mapped[str] = mapped_column(String(400), default="")
     label: Mapped[str] = mapped_column(String(120), default="")
@@ -521,6 +532,12 @@ class UserMfa(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
     method: Mapped[str] = mapped_column(String(20), default="totp")
     secret_encrypted: Mapped[str] = mapped_column(Text, default="{}")
+    #: The TOTP counter (time step) last accepted. Replay is judged on this,
+    #: not on a wall-clock timestamp: with +/-1 step of skew allowed, a code
+    #: for the next step presented during this one is accepted and recorded
+    #: against the WRONG step, so a timestamp comparison misses the replay
+    #: entirely (F-SEC-009).
+    last_counter: Mapped[int | None] = mapped_column(Integer, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     recovery_hashes_json: Mapped[str] = mapped_column(Text, default="[]")
     failed_attempts: Mapped[int] = mapped_column(Integer, default=0)

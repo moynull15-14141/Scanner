@@ -224,21 +224,58 @@ def confirm(db, *, nonce: str, binding: str, workspace_id: str, user_id: str,
         target_kind=context.get("target_kind", "browser_dom"),
         context=context.get("context", {}))
 
-    approved, withdrawn = {}, []
+    # REC-04 carryover: approved values must not silently change between
+    # preview and confirmation.
+    #
+    # REC-03 compared the two proposals field by field and released whatever
+    # still matched, moving the rest into ``withdrawn``. That is a silent
+    # change: the person approved one specific set of values on screen, and a
+    # narrower set was filled without a fresh decision. Worse, a field whose
+    # VALUE changed -- same target, different data -- also landed in
+    # ``withdrawn`` while every other field went ahead, so a confirmation
+    # could be partly honoured against a proposal nobody had seen.
+    #
+    # Any material difference now invalidates the whole preview. The
+    # confirmation is already consumed (it is single-use), so the client must
+    # preview again and the person must approve again, seeing what actually
+    # changed.
+    changes: list[dict] = []
+    fresh = recomputed["proposed"]
     for target, value in proposed.items():
-        if recomputed["proposed"].get(target) == value:
-            approved[target] = value
-        else:
-            withdrawn.append({
-                "target": target,
-                "reason": "eligibility_changed_since_preview"})
+        if target not in fresh:
+            changes.append({"target": target,
+                            "change": "no_longer_eligible"})
+        elif fresh[target] != value:
+            # The reason, never the values: a diff of identity data does not
+            # belong in an error payload or an audit record.
+            changes.append({"target": target, "change": "value_changed"})
+    for target in fresh:
+        if target not in proposed:
+            changes.append({"target": target, "change": "newly_eligible"})
+
+    if changes:
+        audit(db, "autofill.confirmation_invalidated", workspace_id, user_id,
+              "profile", profile.id)
+        db.commit()
+        raise ApiError(
+            409, "autofill.proposal_changed",
+            "The approved values are no longer what this confirmation was "
+            "given for, so nothing was filled. Preview again and approve the "
+            "current proposal.",
+            # Target names and the KIND of change only -- never the values on
+            # either side, which are identity data.
+            f"changes={json.dumps(changes)}; the confirmation has been "
+            f"consumed and cannot be reused; no field was filled")
 
     audit(db, "autofill.confirmed", workspace_id, user_id, "profile",
           profile.id)
     db.commit()
     return {
-        "approved_fields": approved,
-        "withdrawn": withdrawn,
+        "approved_fields": dict(proposed),
+        # Kept in the response shape for clients built against REC-03; it is
+        # now always empty, because a withdrawal invalidates the whole
+        # confirmation instead of quietly shrinking it.
+        "withdrawn": [],
         "blocked": recomputed["blocked"],
         "client": client,
         "automatic_submission": False,

@@ -204,7 +204,8 @@ def confirm_enrollment(db, *, user_id: str, code: str,
     if record is None or record.status == "active":
         raise ApiError(409, "mfa.not_enrolling",
                        "No enrolment is in progress")
-    if verify_totp(_open(record), code) is None:
+    counter = verify_totp(_open(record), code)
+    if counter is None:
         record.failed_attempts += 1
         db.commit()
         raise ApiError(401, "mfa.invalid_code", "That code is not valid")
@@ -212,6 +213,9 @@ def confirm_enrollment(db, *, user_id: str, code: str,
     record.status = "active"
     record.failed_attempts = 0
     record.confirmed_at = datetime.now(UTC)
+    # The code that activated the factor is spent: it must not then also
+    # satisfy a session (F-SEC-009).
+    record.last_counter = counter
     record.last_verified_at = datetime.now(UTC)
     record.recovery_hashes_json = stored
     audit(db, "mfa.enabled", workspace_id, user_id, "user", user_id)
@@ -235,17 +239,25 @@ def verify(db, *, user_id: str, code: str, workspace_id: str | None = None
 
     counter = verify_totp(_open(record), code)
     if counter is not None:
-        # Refuse replay inside the same step.
-        last = record.last_verified_at
-        if last is not None:
-            last_aware = last if last.tzinfo else last.replace(tzinfo=UTC)
-            if int(last_aware.timestamp() // STEP_SECONDS) == counter:
-                record.failed_attempts += 1
-                db.commit()
-                raise ApiError(401, "mfa.code_already_used",
-                               "That code has already been used. Wait for the "
-                               "next one.")
+        # Refuse replay of a code already consumed.
+        #
+        # F-SEC-009: this used to derive the previous step from
+        # ``last_verified_at`` -- the wall-clock moment of the last success --
+        # and compare it with the counter the code matched. Those are not the
+        # same thing once SKEW_STEPS allows drift: a code for step N+1
+        # presented during step N matches counter N+1 but is recorded at step
+        # N, so int(last/STEP) == counter is false and the code can be
+        # replayed for the rest of the window. The counter that was consumed
+        # is now stored and compared directly.
+        last_counter = getattr(record, "last_counter", None)
+        if last_counter is not None and counter <= last_counter:
+            record.failed_attempts += 1
+            db.commit()
+            raise ApiError(401, "mfa.code_already_used",
+                           "That code has already been used. Wait for the "
+                           "next one.")
         record.failed_attempts = 0
+        record.last_counter = counter
         record.last_verified_at = datetime.now(UTC)
         audit(db, "mfa.verified", workspace_id, user_id, "user", user_id)
         db.commit()

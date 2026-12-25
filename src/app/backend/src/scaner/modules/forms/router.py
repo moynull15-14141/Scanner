@@ -367,7 +367,7 @@ def issue_extension_token(request: Request,
         db, workspace_id=session.workspace_id, user_id=session.user_id,
         client="browser_extension",
         scopes=["autofill:discover", "autofill:preview", "autofill:confirm"],
-        label="browser extension")
+        label="browser extension", session_id=session.id)
     return {"token": raw, "token_id": record.id, "scope": record.scopes,
             "expires_in_seconds": int(
                 (record.expires_at.replace(tzinfo=_UTC)

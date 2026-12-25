@@ -12,6 +12,7 @@ import io
 import json
 import os
 import tempfile
+import base64 as base64_mod
 import zipfile
 from pathlib import Path
 
@@ -337,9 +338,24 @@ def test_restore_into_an_isolated_directory(client, outside, populated):
     from scaner.core.storage_keys import resolve
     keys = backup_service.recover_keys(archive, PASSPHRASE)
 
+    # From format 3 the document identifiers and plaintext hashes live in the
+    # SEALED metadata, not the cleartext manifest, so they come out only with
+    # the passphrase. Open them the way a recovering operator would.
     with zipfile.ZipFile(archive) as z:
         manifest = json.loads(z.read(backup_service.MANIFEST_NAME))
-    entry = next(e for e in manifest["entries"]
+        recovery = json.loads(z.read(backup_service.RECOVERY_NAME))
+        wrapping_key, _ = backup_service._derive(
+            PASSPHRASE, base64_mod.b64decode(recovery["kdf"]["salt"]))
+        sealed = json.loads(backup_service._unwrap(
+            wrapping_key, json.loads(z.read(backup_service.METADATA_NAME))))
+
+    # And they must NOT be readable from the manifest itself.
+    for public_entry in manifest["entries"]:
+        assert "original_filename" not in public_entry
+        assert "sha256_plaintext" not in public_entry
+        assert "document_id" not in public_entry
+
+    entry = next(e for e in sealed["entries"]
                  if e["document_id"] == doc["id"])
 
     from scaner.db.models import DocumentVersion

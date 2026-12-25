@@ -96,18 +96,69 @@ def update_user(user_id: str, body: UserUpdateBody, request: Request,
     user = db.get(User, user_id)
     if member is None or user is None:
         raise ApiError(404, "admin.user_not_found", "User not found")
+    previous_role = member.role
     if body.role:
         member.role = body.role
+    revoked = 0
+    if body.role and body.role != previous_role:
+        # A role change can remove the permission a credential was issued
+        # under. tokens.authenticate() re-checks the role on every request, so
+        # a demotion already takes effect; revoking as well makes it visible
+        # in the audit trail rather than only observable as a 403.
+        from scaner.modules.integration import tokens as integration_tokens
+        revoked += integration_tokens.revoke_for_user(
+            db, user_id=user.id, workspace_id=session.workspace_id,
+            reason="role_changed")
     if body.status in ("active", "deactivated"):
         user.status = body.status
         if body.status == "deactivated":
             for row in db.scalars(select(Session).where(
                     Session.user_id == user.id)).all():
                 db.delete(row)
+            from scaner.modules.integration import tokens as integration_tokens
+            revoked += integration_tokens.revoke_for_user(
+                db, user_id=user.id, reason="deactivated")
     audit(db, "admin.user_updated", session.workspace_id, session.user_id,
           "user", user.id)
     db.commit()
-    return {"id": user.id, "role": member.role, "status": user.status}
+    return {"id": user.id, "role": member.role, "status": user.status,
+            "integration_tokens_revoked": revoked}
+
+
+class PasswordResetBody(BaseModel):
+    new_password: str
+
+
+@router.post("/users/{user_id}/reset-password")
+def reset_password(user_id: str, body: PasswordResetBody, request: Request,
+                   db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.read"))):
+    """Administrator password reset.
+
+    Added in REC-04 alongside the self-service change: the entry gate requires
+    credentials to be revoked after a password reset, and there was no reset.
+    Ends every session and credential the account holds; MFA enrolment is kept
+    so the reset cannot be used to strip the second factor.
+    """
+    check_csrf(request, session)
+    _admin(db, session)
+    if len(body.new_password) < 12:
+        raise ApiError(422, "admin.weak_password",
+                       "Password must be at least 12 characters")
+    member = db.scalar(select(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == session.workspace_id,
+        WorkspaceMember.user_id == user_id))
+    user = db.get(User, user_id)
+    if member is None or user is None:
+        raise ApiError(404, "admin.user_not_found", "User not found")
+    from scaner.modules.identity_access import service as identity_service
+    result = identity_service.set_password(
+        db, user, body.new_password, actor=session.user_id,
+        reason="admin_reset")
+    audit(db, "admin.password_reset", session.workspace_id, session.user_id,
+          "user", user.id)
+    db.commit()
+    return {"id": user.id, **result}
 
 
 @router.post("/users/{user_id}/revoke-sessions")
@@ -407,6 +458,10 @@ def backup_archive(body: BackupBody, request: Request,
 class VerifyBody(BaseModel):
     archive: str
     passphrase: str | None = None
+    #: Open every archived object with the master key and hash the plaintext
+    #: that comes out, instead of comparing recorded hash against recorded
+    #: hash. Costs one decryption per object, so it is opt-in.
+    deep: bool = False
 
 
 @router.post("/backup/verify")
@@ -421,10 +476,15 @@ def backup_verify(body: VerifyBody, request: Request,
     check_csrf(request, session)
     _admin(db, session)
     from scaner.modules.admin import backup as backup_service
+    master_key = None
+    if body.deep:
+        from scaner.core.config import settings as _settings
+        from scaner.core.crypto import get_master_key
+        master_key = get_master_key(_settings)
     try:
         return backup_service.verify_backup(
             _Path(body.archive), passphrase=body.passphrase, db=db,
-            workspace_id=session.workspace_id)
+            workspace_id=session.workspace_id, master_key=master_key)
     except backup_service.BackupError as exc:
         raise ApiError(422, exc.code, exc.message) from None
 
@@ -438,7 +498,8 @@ def backup_inspect(body: VerifyBody, request: Request,
     _admin(db, session)
     from scaner.modules.admin import backup as backup_service
     try:
-        return backup_service.inspect_backup(_Path(body.archive))
+        return backup_service.inspect_backup(_Path(body.archive),
+                                            passphrase=body.passphrase)
     except backup_service.BackupError as exc:
         raise ApiError(422, exc.code, exc.message) from None
 
@@ -448,6 +509,10 @@ class RestoreBody(BaseModel):
     target_dir: str
     passphrase: str
     confirm: bool = False
+    #: Restore an archive the database shows to be missing objects. Refused by
+    #: default (REC-04 carryover: an incomplete backup must not be confirmable
+    #: for restore); set only after reviewing the preview's missing list.
+    allow_incomplete: bool = False
 
 
 @router.post("/backup/restore")
@@ -465,10 +530,17 @@ def backup_restore(body: RestoreBody, request: Request,
     from scaner.core.config import settings as _settings
     from scaner.modules.admin import backup as backup_service
     try:
+        from scaner.core.crypto import get_master_key
         result = backup_service.restore_backup(
             _Path(body.archive), target_dir=_Path(body.target_dir),
             passphrase=body.passphrase, active_data_dir=_settings.data_dir,
-            confirm=body.confirm)
+            confirm=body.confirm,
+            # Judging completeness and decryptability needs the authoritative
+            # database and the master key; both are available here, so the
+            # operator-facing path performs the deepest check available.
+            db=db, workspace_id=session.workspace_id,
+            master_key=get_master_key(_settings),
+            allow_incomplete=body.allow_incomplete)
     except backup_service.BackupError as exc:
         raise ApiError(422, exc.code, exc.message) from None
     if result.get("restored"):

@@ -142,3 +142,47 @@ def _idle_minutes(db, workspace_id) -> int:
         except (ValueError, TypeError):
             pass
     return 30
+
+
+def set_password(db: DbSession, user, new_password: str, *, actor: str,
+                 reason: str) -> dict:
+    """Set a password and invalidate everything the old one authorised.
+
+    REC-04 carryover. A password change that leaves sessions and integration
+    tokens working is not a password change: whoever the reset was meant to
+    lock out keeps their access. So this ends, in one act:
+
+    * every session the account holds, on every device;
+    * every integration token, through both the explicit revocation and the
+      ``password_changed_at`` cutoff, which also covers credentials this call
+      never enumerated;
+    * every outstanding autofill confirmation binding.
+
+    MFA enrolment is deliberately left alone: removing the second factor
+    during a password reset would turn the reset into an MFA bypass.
+    """
+    from datetime import UTC, datetime
+
+    from argon2 import PasswordHasher
+
+    from scaner.db.models import Session as SessionRow
+    from scaner.modules.integration import tokens as integration_tokens
+
+    user.password_hash = PasswordHasher().hash(new_password)
+    # Set BEFORE revoking, so any token minted concurrently is also behind the
+    # cutoff rather than slipping in after the sweep.
+    user.password_changed_at = datetime.now(UTC)
+    db.flush()
+
+    tokens_revoked = integration_tokens.revoke_for_user(
+        db, user_id=user.id, reason=reason)
+
+    sessions = db.scalars(select(SessionRow).where(
+        SessionRow.user_id == user.id)).all()
+    for row in sessions:
+        db.delete(row)
+
+    audit(db, f"auth.password_changed.{reason}", None, actor, "user", user.id)
+    return {"sessions_ended": len(sessions),
+            "integration_tokens_revoked": tokens_revoked,
+            "mfa_enrolment_preserved": True}

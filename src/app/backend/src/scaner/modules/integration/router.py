@@ -74,7 +74,9 @@ def issue_token(body: IssueBody, request: Request,
     raw, record = tokens.issue(
         db, workspace_id=session.workspace_id, user_id=session.user_id,
         client=body.client, scopes=body.scopes,
-        ttl_seconds=body.ttl_seconds, label=body.label)
+        ttl_seconds=body.ttl_seconds, label=body.label,
+        # Bound to this sign-in: logout and lock invalidate it.
+        session_id=session.id)
     return {"token": raw, "token_id": record.id, "client": record.client,
             "scopes": record.scopes.split(","),
             "expires_at": record.expires_at.isoformat(),

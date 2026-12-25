@@ -125,12 +125,82 @@ class OSKeystoreProvider:
             handle.write(wrapped)
         return key
 
+    # ---- database (SQLCipher) key -------------------------------------
+    # REC-04 carryover: "verify secure persistent handling of BOTH database
+    # and vault encryption keys". The vault master key has persisted through
+    # DPAPI since REC-03, but the SQLCipher key had no store at all -- it came
+    # only from SCANER_DB_KEY, so a real Windows install had to keep the key
+    # that decrypts the whole database in a plaintext environment variable.
+    # It now has the same DPAPI-protected store as the master key.
+
+    def _db_key_path(self):
+        try:
+            from scaner.core import paths
+            data_dir = str(paths.resolve_data_dir())
+        except Exception:
+            data_dir = os.environ.get("SCANER_DATA_DIR", "data")
+        return os.path.join(data_dir, "db-key.dpapi")
+
+    def db_key(self, *, create: bool = False) -> str:
+        """Return the DPAPI-protected SQLCipher key.
+
+        As with the master key, ``create`` must be requested explicitly:
+        minting a database key over a database that is already encrypted under
+        a different one makes it permanently unreadable.
+        """
+        import sys
+        if sys.platform != "win32":
+            raise RuntimeError("DPAPI keystore requires Windows")
+        path = self._db_key_path()
+        if os.path.exists(path):
+            with open(path, "rb") as handle:
+                return _dpapi_unprotect(handle.read()).decode("utf-8")
+        if not create:
+            raise RuntimeError(f"No DPAPI-protected database key at {path}")
+        key = base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip("=")
+        self.store_db_key(key)
+        return key
+
+    def store_db_key(self, key: str) -> str:
+        """Place a known database key into the DPAPI store.
+
+        Used by recovery: after a backup is restored on another machine the
+        recovered key is installed here, so the restored application starts
+        without the key ever being put in an environment variable.
+        """
+        import sys
+        if sys.platform != "win32":
+            raise RuntimeError("DPAPI keystore requires Windows")
+        path = self._db_key_path()
+        wrapped = _dpapi_protect(key.encode("utf-8"), "SCANER database key")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(wrapped)
+        return path
+
+    def store_master_key(self, key: bytes) -> str:
+        """Place a known 32-byte master key into the DPAPI store (recovery)."""
+        import sys
+        if sys.platform != "win32":
+            raise RuntimeError("DPAPI keystore requires Windows")
+        if len(key) != 32:
+            raise RuntimeError("Master key must be 32 bytes")
+        path = self._path()
+        wrapped = _dpapi_protect(key)
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(wrapped)
+        return path
+
     def available(self) -> bool:
         import sys
         return sys.platform == "win32"
 
     def has_stored_key(self) -> bool:
         return os.path.exists(self._path())
+
+    def has_stored_db_key(self) -> bool:
+        return os.path.exists(self._db_key_path())
 
     def status(self, *, probe: bool = False) -> dict:
         """Report what is actually true, optionally after a real key operation.
@@ -151,6 +221,7 @@ class OSKeystoreProvider:
             "platform": sys.platform,
             "available": self.available(),
             "stored_key_present": self.has_stored_key(),
+            "stored_db_key_present": self.has_stored_db_key(),
             "state": "not_operational",
             "runtime_verified": False,
             "probe_performed": False,
@@ -227,18 +298,75 @@ def _workspace_has_encrypted_data(settings) -> bool:
     data_dir = _P(settings.data_dir)
     if not data_dir.exists():
         return False
-    # The signal is stored ciphertext, not the presence of a database file: a
-    # freshly migrated database is empty and needs no key to be meaningful,
-    # whereas a single .enc object is unreadable without one.
-    #
-    # Limitation, stated rather than implied: encrypted *column* values (for
-    # example profile field values) are not detected here, because reading
-    # them would itself require the database key. A workspace holding only
-    # such values and no vault object would not trip this guard.
+    # Signal 1: stored ciphertext on disk. A freshly migrated database is
+    # empty and needs no key to be meaningful, whereas a single .enc object is
+    # unreadable without one.
     for area in ("vault", "quick-tools", "ocr", "scan-pending"):
         candidate = data_dir / area
         if candidate.exists() and any(candidate.rglob("*.enc")):
             return True
+
+    # Signal 2: encrypted values held in database columns. REC-03 documented
+    # this as a known limitation -- a workspace whose only encrypted data was
+    # in columns did not trip the guard, so a replacement master key could
+    # still be minted over it. It is now detected.
+    #
+    # This needs only the DATABASE key, which is a different key from the
+    # master key being resolved, so there is no circularity. Any failure to
+    # look is treated as "no evidence found", never as "safe": the on-disk
+    # signal above and the caller's own checks still apply, and a wrong answer
+    # here can only ever lose a warning, never fabricate one.
+    return _database_holds_encrypted_columns(settings)
+
+
+#: (table, column, "empty" values that mean nothing is stored there).
+#: Each column holds an AES-GCM payload that only the master key opens.
+_ENCRYPTED_COLUMNS = (
+    ("document_versions", "encryption_json", ("", "{}")),
+    ("ocr_results", "encryption_json", ("", "{}")),
+    ("extraction_results", "encryption_json", ("", "{}")),
+    ("user_mfa", "secret_encrypted", ("", "{}")),
+)
+
+
+def _database_holds_encrypted_columns(settings) -> bool:
+    """True when the database stores values the master key must open."""
+    from pathlib import Path as _P
+
+    db_path = _P(settings.data_dir) / "scaner.db"
+    if not db_path.exists():
+        return False
+    try:
+        from scaner.db import sqlcipher as cipher
+        connection = cipher.connect(str(db_path), settings.db_key,
+                                    integrity_check=False)
+    except Exception:                                      # noqa: BLE001
+        return False
+    try:
+        for table, column, empties in _ENCRYPTED_COLUMNS:
+            row = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                (table,)).fetchone()
+            if not row:
+                continue
+            columns = {c[1] for c in connection.execute(
+                f"PRAGMA table_info({table})").fetchall()}
+            if column not in columns:
+                continue
+            placeholders = ",".join("?" * len(empties))
+            found = connection.execute(
+                f"SELECT 1 FROM {table} WHERE {column} IS NOT NULL "
+                f"AND {column} NOT IN ({placeholders}) LIMIT 1",
+                tuple(empties)).fetchone()
+            if found:
+                return True
+    except Exception:                                      # noqa: BLE001
+        return False
+    finally:
+        try:
+            connection.close()
+        except Exception:                                  # noqa: BLE001
+            pass
     return False
 
 
