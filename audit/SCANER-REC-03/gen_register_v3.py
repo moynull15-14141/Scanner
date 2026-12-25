@@ -231,6 +231,18 @@ for row in rows:
         row["REC-03 status"], row["REC-03 evidence"] = RESOLVED[fid]
     elif fid in PARTIAL:
         row["REC-03 status"], row["REC-03 evidence"] = PARTIAL[fid]
+    elif row["REC-02 status"].startswith("RESOLVED"):
+        # Corrected in REC-04. This branch previously fell through to the
+        # blanket OPEN below, which silently reverted all 20 findings REC-02
+        # had resolved -- 5 of them P0 -- so the register's own column
+        # contradicted the narrative totals that were reported alongside it.
+        # A resolution is only undone by a demonstrated regression, and none
+        # was demonstrated for any of them.
+        row["REC-03 status"] = "RESOLVED in REC-02 (carried forward)"
+        row["REC-03 evidence"] = (
+            "Resolved in REC-02 and not re-opened: no regression was observed "
+            "in the REC-03 suite or in any REC-03 runtime check. See the "
+            "REC-02 evidence column for what was done.")
     else:
         row["REC-03 status"] = f"OPEN (not in REC-03 scope; batch {row['Batch']})"
         row["REC-03 evidence"] = "Not addressed in REC-03; carried forward unchanged."
@@ -243,5 +255,13 @@ with io.open(DST, "w", encoding="utf-8", newline="") as handle:
 import collections
 print("findings:", len(rows))
 print("by severity:", dict(collections.Counter(r["Severity"] for r in rows)))
-print("REC-03 resolved:", sum(1 for r in rows if r["REC-03 status"].startswith("RESOLVED")))
+print("resolved in REC-03 itself:",
+      sum(1 for r in rows if r["REC-03 status"] == R))
+print("cumulatively resolved:",
+      sum(1 for r in rows if r["REC-03 status"].startswith("RESOLVED")))
+print("open:", sum(1 for r in rows
+                   if not r["REC-03 status"].startswith("RESOLVED")))
+print("P0 open:", sum(1 for r in rows
+                      if r["Severity"] == "P0"
+                      and not r["REC-03 status"].startswith("RESOLVED")))
 print("by batch:", dict(collections.Counter(r["Batch"] for r in rows)))

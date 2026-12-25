@@ -1,0 +1,28 @@
+SCANER REC-04 - recovery drill, recorded run
+date: 2026-12-25T21:09:57Z
+command: src/app/backend/.venv/Scripts/python.exe audit/SCANER-REC-04/recovery_drill.py --i-understand-this-is-synthetic
+
+--- refusal without the synthetic flag ---
+REFUSED: this drill creates, encrypts, backs up and restores
+         whole workspaces. Re-run with --i-understand-this-is-synthetic.
+         It must never be pointed at real records.
+exit=2
+
+--- full run ---
+SCANER REC-04 recovery drill
+scratch: C:\Users\hi\AppData\Local\Temp\scaner-rec04-drill-382cu7hq
+
+PASS  1. populated synthetic ENCRYPTED workspace  (9.9s) workspace populated: 2 documents, 1 profile, 1 template; credentials minted: collection_request, integration_token, mobile_pairing, share_grant; sqlcipher key from env, master key in master-key.dpapi
+PASS  2. generate a backup (destination outside the vault)  (3.2s) archive=drill.scanerbak bytes=510694 entries=2 verified=True complete=True deep_verified=True objects_decrypted=2; manifest leaks nothing; inspect withholds contents without the passphrase
+PASS  3. restore into a fresh isolated data directory  (4.1s) preview wrote nothing; active workspace refused; entries_restored=2 db_restored=True
+PASS  4. simulate loss of the original DPAPI key storage  (0.3s) archive carries no key storage; DPAPI key files deleted (['source-workspace\\master-key.dpapi']); key resolution FAIL-CLOSED: RuntimeError
+PASS  5. recover through the administrator-facing operation  (4.7s) wrong passphrase refused (exit 2); restored and keys provisioned through `python -m scaner.recovery_cli` into a fresh directory with no original workspace and no DPAPI profile; key files ['master-key.dpapi', 'db-key.dpapi']; no key material in the command output
+PASS  6. start the restored application with no key in its environment  (6.3s) restored application healthy on port 8772 with no key in its environment: both keys came from the DPAPI store the recovery command installed
+PASS  7. authenticate and retrieve restored documents  (0.2s) authenticated against the restored workspace; 2 documents listed; original version bytes retrieved
+PASS  8. compare hashes, fields, versions, mappings and provenance  (0.2s) bytes identical; 1 version records identical; integrity all_match; profile fields 2 identical; mappings identical; 12 audit records restored, 3 of them provenance for the compared document
+PASS  9. no restored credential of any class grants access  (0.3s) 6 credential classes all refused by status code (anonymous, pre_backup_collection_request, pre_backup_integration_token, pre_backup_mobile_pairing, pre_backup_session, pre_backup_share_grant); no probe was allowed to pass with 200; rows cleared on restore: {'sessions': 2, 'integration_tokens': 1, 'pending_fills': 0, 'share_grants': 1, 'collection_requests': 1, 'mobile_pairings': 1}
+PASS  10. an incomplete or corrupted archive cannot be confirmed  (1.8s) corrupted archive rejected (ciphertext_hash_mismatch); corrupted archive refused at confirmation, nothing written; truncated archive rejected (backup.corrupt_archive); archive missing a listed object rejected (entry_missing)
+cleanup: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-drill-382cu7hq
+
+10/10 drill steps passed (10 attempted)
+exit=0
