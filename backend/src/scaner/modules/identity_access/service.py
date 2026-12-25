@@ -99,6 +99,17 @@ def session_from_token(db: DbSession, token: str | None):
         db.delete(session)
         db.commit()
         return None
+    idle_limit = _idle_minutes(db, session.workspace_id)
+    last = session.last_activity_at or session.created_at
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=UTC)
+    if idle_limit and (datetime.now(UTC) - last).total_seconds() \
+            > idle_limit * 60:
+        db.delete(session)
+        db.commit()
+        return None
+    session.last_activity_at = datetime.now(UTC)
+    db.commit()
     user = db.get(User, session.user_id)
     if user is None or user.status != "active":
         db.delete(session)
@@ -118,3 +129,16 @@ def _session_minutes(db, workspace_id) -> int:
         except (ValueError, TypeError):
             pass
     return settings.session_hours * 60
+
+
+def _idle_minutes(db, workspace_id) -> int:
+    import json as _json
+    row = db.scalar(select(WorkspaceSettings).where(
+        WorkspaceSettings.workspace_id == workspace_id))
+    if row:
+        try:
+            return int(_json.loads(row.settings_json).get(
+                "idle_minutes", 30))
+        except (ValueError, TypeError):
+            pass
+    return 30

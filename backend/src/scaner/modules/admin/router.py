@@ -286,7 +286,7 @@ def download_share(token: str, db: DbSession = Depends(get_db)):
     from fastapi.responses import Response
     grant = db.scalar(select(ShareGrant).where(
         ShareGrant.token_hash == hashlib.sha256(token.encode()).hexdigest()))
-    if grant is None or grant.revoked or grant.scope not in ("view", "download") \
+    if grant is None or grant.revoked or grant.scope != "download" \
             or grant.expires_at.replace(tzinfo=UTC) < datetime.now(UTC):
         raise ApiError(403, "share.invalid", "Share link invalid or expired")
     document = doc_service.get_scoped(db, grant.document_id,
@@ -320,10 +320,17 @@ def retention_run(request: Request, db: DbSession = Depends(get_db),
                 grant.expires_at.replace(tzinfo=UTC) < now:
             grant.revoked = True
             revoked += 1
+    collections_closed = 0
+    for row in db.scalars(select(CollectionRequest).where(
+            CollectionRequest.workspace_id == session.workspace_id)).all():
+        if row.status == "open" and \
+                row.expires_at.replace(tzinfo=UTC) < now:
+            row.status = "expired"
+            collections_closed += 1
     audit(db, "retention.run", session.workspace_id, session.user_id,
           "workspace", session.workspace_id)
     db.commit()
-    return {"shares_revoked": revoked, "legal_hold_protected": True}
+    return {"shares_revoked": revoked, "collections_expired": collections_closed, "legal_hold_protected": True}
 
 
 @router.post("/backup")
@@ -350,3 +357,84 @@ def backup(request: Request, db: DbSession = Depends(get_db),
     db.commit()
     return {"documents": len(manifest), "manifest_sha256": digest,
             "encrypted_at_rest": True, "manifest": manifest}
+
+
+@router.post("/backup/archive")
+def backup_archive(request: Request, db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.read"))):
+    """Create encrypted-vault backup archive (ciphertext only) with
+    manifest; restore verifies integrity in isolation."""
+    check_csrf(request, session)
+    _admin(db, session)
+    import io as _io
+    import zipfile as _zip
+    from pathlib import Path as _Path
+    from scaner.core.config import settings as _settings
+    from scaner.db.models import Document, DocumentVersion
+    buffer = _io.BytesIO()
+    manifest = []
+    with _zip.ZipFile(buffer, "w", _zip.ZIP_DEFLATED) as archive:
+        for d in db.scalars(select(Document).where(
+                Document.workspace_id == session.workspace_id)).all():
+            for v in db.scalars(select(DocumentVersion).where(
+                    DocumentVersion.document_id == d.id)).all():
+                path = _Path(_settings.data_dir) / v.storage_key
+                if path.exists():
+                    archive.write(path, f"vault/{v.storage_key}")
+                    manifest.append({"document_id": d.id,
+                                     "version_id": v.id,
+                                     "sha256_plaintext": v.sha256_plaintext,
+                                     "storage_key": v.storage_key})
+        archive.writestr("manifest.json", json.dumps(manifest))
+    data = buffer.getvalue()
+    document = doc_service.create_document(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        data=data, filename="scaner-backup.zip", title="Encrypted backup",
+        document_type="backup", storage_area="persistent",
+        retention_class="standard",
+        metadata_json=json.dumps({"entries": len(manifest)}))
+    audit(db, "backup.archive_created", session.workspace_id,
+          session.user_id, "document", document.id)
+    db.commit()
+    return {"backup_document_id": document.id, "entries": len(manifest),
+            "archive_sha256": hashlib.sha256(data).hexdigest()}
+
+
+@router.post("/backup/verify/{document_id}")
+def backup_verify(document_id: str, request: Request,
+                  db: DbSession = Depends(get_db),
+                  session=Depends(require_permission("documents.read"))):
+    """Isolated restore verification: extract to memory, verify
+    manifest + ciphertext presence without touching primary vault."""
+    check_csrf(request, session)
+    _admin(db, session)
+    import io as _io
+    import zipfile as _zip
+    from scaner.db.models import DocumentVersion
+    document = doc_service.get_scoped(db, document_id, session.workspace_id)
+    version = db.get(DocumentVersion, document.current_version_id)
+    data = doc_service.read_version_bytes(document, version)
+    with _zip.ZipFile(_io.BytesIO(data)) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        names = set(archive.namelist())
+        missing = [m["storage_key"] for m in manifest
+                   if f"vault/{m['storage_key']}" not in names]
+    return {"entries": len(manifest), "missing": missing,
+            "verified": not missing, "primary_workspace_modified": False}
+
+
+@router.post("/collections/{collection_id}/review")
+def review_collection(collection_id: str, request: Request,
+                      action: str = "accept",
+                      db: DbSession = Depends(get_db),
+                      session=Depends(require_permission("documents.write"))):
+    check_csrf(request, session)
+    row = db.get(CollectionRequest, collection_id)
+    if row is None or row.workspace_id != session.workspace_id:
+        raise ApiError(404, "collection.not_found", "Collection not found")
+    row.status = "accepted" if action == "accept" else "rejected"
+    audit(db, f"collection.{row.status}", session.workspace_id,
+          session.user_id, "collection", row.id)
+    db.commit()
+    return {"status": row.status,
+            "document_id": row.received_document_id, "verified": False}

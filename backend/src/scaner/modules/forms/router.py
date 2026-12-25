@@ -226,11 +226,27 @@ class ExtensionPreviewBody(BaseModel):
     document_link_id: str = ""
 
 
+def _check_bearer(request, session, scope):
+    header = request.headers.get("authorization", "")
+    if not header:
+        return
+    if not header.startswith("Bearer "):
+        raise ApiError(401, "forms.invalid_token", "Invalid extension token")
+    digest = hashlib.sha256(header[7:].encode()).hexdigest()
+    record = _extension_tokens.get(digest)
+    if record is None or record["expires"] < _time.time() or \
+            record["user"] != session.user_id or \
+            scope not in record["scope"].split(","):
+        raise ApiError(401, "forms.invalid_token",
+                       "Extension token invalid, expired or out of scope")
+
+
 @router.post("/extension/preview")
 def extension_preview(body: ExtensionPreviewBody, request: Request,
                       db: DbSession = Depends(get_db),
                       session=Depends(require_permission("documents.read"))):
     check_csrf(request, session)
+    _check_bearer(request, session, "extension:preview")
     profile = _get_profile(db, body.profile_id, session.workspace_id)
     readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
     fields = db.scalars(select(ProfileField).where(
@@ -279,6 +295,7 @@ def extension_confirm(body: ExtensionConfirmBody, request: Request,
                       db: DbSession = Depends(get_db),
                       session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
+    _check_bearer(request, session, "extension:confirm")
     pending = _pending_extension.pop(body.nonce, None)  # single-use
     if pending is None or pending["expires"] < _time.time():
         raise ApiError(409, "forms.stale_preview", "Preview expired or used")
@@ -326,3 +343,77 @@ def revoke_extension_token(request: Request,
     for key in removed:
         del _extension_tokens[key]
     return {"revoked": len(removed)}
+
+
+class OverlayBody(BaseModel):
+    document_id: str
+    profile_id: str
+    fields: list[dict]  # {source_key, x, y, page}
+    confirmed: bool = False
+
+
+@router.post("/overlay")
+def flat_overlay(body: OverlayBody, request: Request,
+                 db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.write"))):
+    """Flat PDF overlay mapping: preview then confirmed derivative;
+    original immutable, verified values only."""
+    check_csrf(request, session)
+    profile = _get_profile(db, body.profile_id, session.workspace_id)
+    eligible_ids = {f["field_id"] for f in
+                    _readiness(db, profile)["fields"] if f["eligible"]}
+    from scaner.modules.profiles.router import _dec
+    values = {}
+    for pf in db.scalars(select(ProfileField).where(
+            ProfileField.profile_id == profile.id)).all():
+        if pf.id in eligible_ids:
+            values[pf.field_key] = _dec(pf.value_encrypted)
+    proposed, blocked = {}, []
+    for field in body.fields:
+        if field.get("source_key", "") not in values:
+            blocked.append(field.get("source_key", ""))
+        else:
+            proposed[field["source_key"]] = values[field["source_key"]]
+    if not body.confirmed:
+        return {"preview": True, "proposed": proposed, "blocked": blocked}
+    if blocked:
+        raise ApiError(422, "forms.overlay_blocked",
+                       f"Unverified fields: {', '.join(blocked)}")
+    from scaner.modules.documents import service as _docs
+    document = _docs.get_scoped(db, body.document_id, session.workspace_id)
+    from scaner.db.models import DocumentVersion as _DV
+    version = db.get(_DV, document.current_version_id)
+    data = _docs.read_version_bytes(document, version)
+    import io as _io
+    from pypdf import PdfReader as _Reader, PdfWriter as _Writer
+    from reportlab.pdfgen import canvas as _canvas
+    reader = _Reader(_io.BytesIO(data))
+    writer = _Writer()
+    for index, pdf_page in enumerate(reader.pages):
+        overlay_buffer = _io.BytesIO()
+        overlay = _canvas.Canvas(
+            overlay_buffer,
+            pagesize=(float(pdf_page.mediabox.width),
+                      float(pdf_page.mediabox.height)))
+        for field in body.fields:
+            if int(field.get("page", 0)) == index:
+                overlay.drawString(float(field["x"]), float(field["y"]),
+                                   proposed[field["source_key"]])
+        overlay.save()
+        overlay_buffer.seek(0)
+        pdf_page.merge_page(_Reader(overlay_buffer).pages[0])
+        writer.add_page(pdf_page)
+    output = _io.BytesIO()
+    writer.write(output)
+    derivative = _docs.create_document(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        data=output.getvalue(), filename="overlay-filled.pdf",
+        title="Overlay filled form", document_type="filled_form",
+        storage_area="persistent", retention_class="standard",
+        metadata_json=json.dumps({"profile_id": body.profile_id,
+                                  "source_document_id": body.document_id}))
+    audit(db, "forms.overlay_filled", session.workspace_id,
+          session.user_id, "document", derivative.id)
+    db.commit()
+    return {"preview": False, "document_id": derivative.id,
+            "proposed": proposed}

@@ -1,0 +1,27 @@
+{
+  "full_name": [
+    "full name",
+    "name",
+    "পুরো নাম",
+    "নাম"
+  ],
+  "date_of_birth": [
+    "date of birth",
+    "dob",
+    "জন্ম তারিখ"
+  ],
+  "document_number": [
+    "passport number",
+    "document number",
+    "পাসপোর্ট নম্বর"
+  ],
+  "email": [
+    "email",
+    "ইমেইল"
+  ],
+  "phone": [
+    "phone",
+    "mobile",
+    "ফোন"
+  ]
+}

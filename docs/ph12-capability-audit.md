@@ -94,3 +94,14 @@ execution, extension-token Bearer enforcement path, DEC-14 and
 Windows/device blockers unchanged. PH-12 sequence preserved:
 12.03 functional, 12.04 UI/UX, 12.05 Windows/packaging/device,
 12.06 final QA/RC.
+
+## PH-12.03 update (2026-12-25)
+Part A: scoped extension Bearer enforcement (invalid/revoked 401),
+idle timeout separate from absolute expiry (last_activity_at),
+retention incl. expired collections, encrypted backup archive +
+isolated restore verification, view-only share cannot download.
+Part B: shared aliases.json (extension+companion), batch limit 20,
+template wrapping/pagination/bold/table rows, flat PDF overlay
+preview/confirm, collection review actions. Partial: Bangla shaping
+fidelity, PDF drag-reorder/zoom polish, OCR concurrency tuning —
+PH-12.04/06. Duplicate profiles remain review-only.

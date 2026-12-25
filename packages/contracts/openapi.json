@@ -3210,6 +3210,46 @@
         }
       }
     },
+    "/api/v1/forms/overlay": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Flat Overlay",
+        "description": "Flat PDF overlay mapping: preview then confirmed derivative;\noriginal immutable, verified values only.",
+        "operationId": "flat_overlay_api_v1_forms_overlay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverlayBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cases": {
       "get": {
         "tags": [
@@ -4156,6 +4196,117 @@
         }
       }
     },
+    "/api/v1/admin/backup/archive": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Backup Archive",
+        "description": "Create encrypted-vault backup archive (ciphertext only) with\nmanifest; restore verifies integrity in isolation.",
+        "operationId": "backup_archive_api_v1_admin_backup_archive_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/backup/verify/{document_id}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Backup Verify",
+        "description": "Isolated restore verification: extract to memory, verify\nmanifest + ciphertext presence without touching primary vault.",
+        "operationId": "backup_verify_api_v1_admin_backup_verify__document_id__post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/collections/{collection_id}/review": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Review Collection",
+        "operationId": "review_collection_api_v1_admin_collections__collection_id__review_post",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "accept",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scanner/devices": {
       "get": {
         "tags": [
@@ -5077,6 +5228,37 @@
           "document_id"
         ],
         "title": "OcrJobBody"
+      },
+      "OverlayBody": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "profile_id": {
+            "type": "string",
+            "title": "Profile Id"
+          },
+          "fields": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "profile_id",
+          "fields"
+        ],
+        "title": "OverlayBody"
       },
       "PackageBody": {
         "properties": {

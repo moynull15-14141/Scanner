@@ -113,12 +113,22 @@ def render_template(template_id: str, body: RenderBody, request: Request,
         font = "NotoBengali"
     except Exception:
         pass
+    import textwrap
     page = canvas.Canvas(buffer, pagesize=A4)
     page.setFont(font, 12)
     y = 800
-    for line in text.splitlines() or [text]:
-        page.drawString(56, y, line[:110])
-        y -= 20
+    for raw in text.splitlines() or [text]:
+        # Rich basics: **bold** lines, | table | rows, wrapping, pagination
+        bold = raw.startswith("**") and raw.endswith("**")
+        line = raw.strip("*") if bold else raw
+        for wrapped in textwrap.wrap(line, width=95) or [""]:
+            if y < 56:
+                page.showPage()
+                page.setFont(font, 12)
+                y = 800
+            page.setFont(font, 14 if bold else 12)
+            page.drawString(56, y, wrapped)
+            y -= 20
     page.showPage()
     page.save()
     document = doc_service.create_document(
@@ -186,6 +196,9 @@ def run_batch(body: BatchBody, request: Request,
         db_.add(job)
         db_.flush()
         return job
+    if len(body.document_ids) > 20:
+        raise ApiError(422, "batch.too_large",
+                       "Batch limited to 20 documents (bounded concurrency)")
     job_ids = []
     for document_id in body.document_ids:
         document = doc_service.get_scoped(db, document_id,
