@@ -1,7 +1,20 @@
+"""Database engine and session factory.
+
+The engine is created on first use rather than on import. Resolves F-ARCH-002
+(``engine = make_engine()`` ran at module import, so configuration errors
+surfaced as import failures and migration/tooling ordering was fragile).
+
+``engine`` and ``SessionLocal`` remain importable as module attributes through
+PEP 562 ``__getattr__``, so existing call sites and the Alembic environment are
+unchanged; they simply trigger creation at the moment they are first touched.
+"""
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from scaner.core.config import settings
+
+_engine = None
+_session_factory = None
 
 
 def make_engine():
@@ -32,12 +45,46 @@ def make_engine():
     return engine
 
 
-engine = make_engine()
-SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+def get_engine():
+    """The process-wide engine, created on first call."""
+    global _engine
+    if _engine is None:
+        _engine = make_engine()
+    return _engine
+
+
+def get_session_factory():
+    """The process-wide session factory, created on first call."""
+    global _session_factory
+    if _session_factory is None:
+        _session_factory = sessionmaker(bind=get_engine(), expire_on_commit=False)
+    return _session_factory
+
+
+def reset_engine() -> None:
+    """Drop the cached engine so the next use re-reads configuration.
+
+    Intended for tests and for tooling that changes the environment after
+    import; pairs with ``Settings.reload()``.
+    """
+    global _engine, _session_factory
+    if _engine is not None:
+        _engine.dispose()
+    _engine = None
+    _session_factory = None
+
+
+def __getattr__(name):
+    """Expose ``engine`` and ``SessionLocal`` lazily (PEP 562)."""
+    if name == "engine":
+        return get_engine()
+    if name == "SessionLocal":
+        return get_session_factory()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def get_db():
-    db = SessionLocal()
+    db = get_session_factory()()
     try:
         yield db
     finally:

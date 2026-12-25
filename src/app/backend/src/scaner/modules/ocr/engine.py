@@ -12,27 +12,69 @@ from pathlib import Path
 LANGUAGES = {"eng", "ben", "ben+eng"}
 
 
+def _tools_dir() -> Path:
+    """Workspace-local third-party engine directory."""
+    # app/backend/src/scaner/modules/ocr -> <project>/feasibility/tools
+    return Path(__file__).resolve().parents[6] / "feasibility" / "tools"
+
+
 def _tesseract_root() -> Path | None:
+    """Locate a bundled engine root, if one is present.
+
+    Supports both layouts: the original Linux relocatable root
+    (``<root>/usr/bin/tesseract``) and a Windows portable directory
+    (``<root>/tesseract.exe``). Resolves F-OCR-001 (discovery assumed a
+    Linux ``usr/`` layout, so a bundled engine could never be found on
+    Windows and OCR depended entirely on an explicit binary path).
+    """
     env = os.environ.get("SCANER_TESSERACT_ROOT", "")
     if env:
         return Path(env)
-    # app/backend/src/scaner/modules/ocr -> projects/scaner/feasibility
-    candidate = Path(__file__).resolve().parents[6] / "feasibility" / "tools" \
-        / "tesseract-root"
-    return candidate if candidate.exists() else None
+    tools = _tools_dir()
+    for candidate in (tools / "tesseract-win", tools / "tesseract-root"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _root_layout(root: Path) -> tuple[str, Path] | None:
+    """Return (binary, tessdata) for a bundled root, or None if unrecognised."""
+    windows_binary = root / "tesseract.exe"
+    if windows_binary.exists():
+        return str(windows_binary), root / "tessdata"
+    posix_binary = root / "usr" / "bin" / "tesseract"
+    if posix_binary.exists():
+        return (str(posix_binary),
+                root / "usr" / "share" / "tesseract-ocr" / "5" / "tessdata")
+    return None
 
 
 def _env() -> tuple[str, dict]:
-    root = _tesseract_root()
+    """Resolve the engine binary and the environment it runs in.
+
+    Order: explicit ``SCANER_TESSERACT_BIN``, then a bundled root, then the
+    engine on PATH. An explicit binary wins so the documented Windows setup
+    (``SCANER_TESSERACT_BIN``) is always authoritative.
+    """
     env = dict(os.environ)
+    explicit = os.environ.get("SCANER_TESSERACT_BIN", "").strip()
+    if explicit:
+        return explicit, env
+
+    root = _tesseract_root()
     if root is not None:
-        binary = str(root / "usr" / "bin" / "tesseract")
-        lib = str(root / "usr" / "lib" / "x86_64-linux-gnu")
-        env["LD_LIBRARY_PATH"] = lib + os.pathsep + env.get("LD_LIBRARY_PATH", "")
-        env["TESSDATA_PREFIX"] = str(root / "usr" / "share" / "tesseract-ocr"
-                                     / "5" / "tessdata")
-        return binary, env
-    return os.environ.get("SCANER_TESSERACT_BIN", "tesseract"), env
+        layout = _root_layout(root)
+        if layout is not None:
+            binary, tessdata = layout
+            if tessdata.exists():
+                env["TESSDATA_PREFIX"] = str(tessdata)
+            lib = root / "usr" / "lib" / "x86_64-linux-gnu"
+            if lib.exists():
+                env["LD_LIBRARY_PATH"] = (
+                    str(lib) + os.pathsep + env.get("LD_LIBRARY_PATH", ""))
+            return binary, env
+
+    return "tesseract", env
 
 
 def engine_version() -> str:

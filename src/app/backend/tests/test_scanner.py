@@ -1,3 +1,4 @@
+import sys
 import os
 os.environ.setdefault("SCANER_ALLOW_PLAINTEXT_SYNTHETIC", "1")
 os.environ.setdefault("SCANER_DATA_DIR", "/tmp/scaner-test-data")
@@ -24,4 +25,14 @@ def test_synthetic_scanner(client):
     assert result.status_code == 201, result.text
     assert result.json()["pages"] == 2
     wia = client.post("/api/v1/scanner/scan", json={"device_id": "wia"})
-    assert wia.status_code == 501
+    # Platform-dependent, asserted per platform rather than assuming Linux
+    # (REC-02 test portability). Off Windows the adapter refuses with 501
+    # scanner.windows_required; on Windows without pywin32 it refuses with 501
+    # scanner.pywin32_required; on Windows with pywin32 and no scanner attached
+    # it correctly reports 404 scanner.not_found.
+    assert wia.status_code in (501, 404), wia.text
+    assert wia.json()["code"] in ("scanner.windows_required",
+                                 "scanner.pywin32_required",
+                                 "scanner.not_found"), wia.text
+    if sys.platform != "win32":
+        assert wia.status_code == 501, wia.text

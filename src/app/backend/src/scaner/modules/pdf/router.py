@@ -1,5 +1,6 @@
 import io
 import json
+import os
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
@@ -30,6 +31,51 @@ class PdfJobBody(BaseModel):
     format: str = "png"
     regions: list[dict] = []
     page_index: int = 0
+
+
+def _bengali_font_candidates() -> list:
+    """Bengali-capable TrueType fonts, in preference order, per platform.
+
+    Searchable-PDF generation previously globbed only
+    ``/usr/share/fonts/**/NotoSansBengali*.ttf``. On Windows nothing matched,
+    so the text layer fell back to Helvetica and every Bengali glyph was
+    written as U+25A0, defeating C14 search and copy. This is the same
+    Linux-absolute-path defect class as F-OCR-001, in the PDF module.
+
+    ``SCANER_BENGALI_FONT`` overrides the search for packaging and testing.
+    """
+    import glob as _glob
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    override = os.environ.get("SCANER_BENGALI_FONT", "").strip()
+    if override:
+        return [_Path(override)]
+
+    found: list = []
+    # Workspace-local font shipped beside the bundled OCR engine, if any.
+    tools = _Path(__file__).resolve().parents[6] / "feasibility" / "tools"
+    found += [_Path(p) for p in
+              _glob.glob(str(tools / "fonts" / "*Bengali*.ttf"))]
+
+    if _sys.platform == "win32":
+        windir = os.environ.get("WINDIR", r"C:\Windows")
+        fonts = _Path(windir) / "Fonts"
+        # Nirmala UI ships with Windows 10/11 and covers Bengali.
+        for name in ("NotoSansBengali-Regular.ttf", "Nirmala.ttf",
+                     "NirmalaS.ttf", "NirmalaB.ttf", "vrinda.ttf"):
+            candidate = fonts / name
+            if candidate.exists():
+                found.append(candidate)
+        local = _Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" \
+            / "Windows" / "Fonts"
+        found += [_Path(p) for p in _glob.glob(str(local / "*Bengali*.ttf"))]
+    else:
+        found += [_Path(p) for p in _glob.glob(
+            "/usr/share/fonts/**/NotoSansBengali*.ttf", recursive=True)]
+        found += [_Path(p) for p in _glob.glob(
+            "/usr/share/fonts/**/*Bengali*.ttf", recursive=True)]
+    return found
 
 
 def inspect_pdf(data: bytes) -> dict:
@@ -289,12 +335,10 @@ def _advanced_operation(db, job, payload):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.pdfgen import canvas as pdf_canvas
-    import glob as _glob
     font_name = "Helvetica"
-    for candidate in _glob.glob("/usr/share/fonts/**/NotoSansBengali*.ttf",
-                                recursive=True):
+    for candidate in _bengali_font_candidates():
         try:
-            pdfmetrics.registerFont(TTFont("NotoBengali", candidate))
+            pdfmetrics.registerFont(TTFont("NotoBengali", str(candidate)))
             font_name = "NotoBengali"
             break
         except Exception:

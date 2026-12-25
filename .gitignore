@@ -20,3 +20,8 @@ data/
 *.dpapi
 .env
 *.log
+# Vendored third-party OCR runtime (Tesseract 5.4.0 + traineddata, ~240 MB).
+# Redistributable binaries are not committed; see the tracked README for the
+# exact provenance and the commands that recreate this directory.
+src/feasibility/tools/*
+!src/feasibility/tools/README.md
