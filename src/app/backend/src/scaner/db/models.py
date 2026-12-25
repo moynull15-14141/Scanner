@@ -54,6 +54,9 @@ class Session(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     csrf_token: Mapped[str] = mapped_column(String(64))
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
+    # A session that has not satisfied the second factor is authenticated but
+    # not yet authorised for anything beyond completing MFA (F-SEC-003).
+    mfa_satisfied: Mapped[bool] = mapped_column(Boolean, default=True)
     last_activity_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
@@ -457,4 +460,70 @@ class MobilePairing(Base):
     status: Mapped[str] = mapped_column(String(30), default="pending")
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     received_document_ids_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+# --- Shared integration boundary (REC-03) ---------------------------------
+# Resolves F-SEC-004: extension tokens and pending previews lived in
+# module-level dicts, so a restart silently invalidated every token and
+# preview, revocation could not be audited, and nothing survived a crash.
+class IntegrationToken(Base):
+    """A scoped, expiring, revocable credential for a non-browser client.
+
+    Only the hash is stored; the raw token is returned once at issuance and
+    never persisted, logged or audited.
+    """
+    __tablename__ = "integration_tokens"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    client: Mapped[str] = mapped_column(String(40))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    scopes: Mapped[str] = mapped_column(String(400), default="")
+    label: Mapped[str] = mapped_column(String(120), default="")
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class PendingFill(Base):
+    """A short-lived, single-use preview binding awaiting confirmation.
+
+    The proposed values are encrypted at rest: a preview payload holds
+    verified identity data, which must not sit in the database in clear.
+    ``consumed_at`` together with a conditional UPDATE makes confirmation
+    atomic, so a replayed nonce cannot fill twice.
+    """
+    __tablename__ = "pending_fills"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    nonce_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    client: Mapped[str] = mapped_column(String(40), default="")
+    target_kind: Mapped[str] = mapped_column(String(40), default="")
+    profile_id: Mapped[str] = mapped_column(String(36), default="")
+    binding_hash: Mapped[str] = mapped_column(String(64), default="")
+    payload_encrypted: Mapped[str] = mapped_column(Text, default="{}")
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class UserMfa(Base):
+    """Local second factor (TOTP) for a user.
+
+    Resolves F-SEC-003. The shared secret is encrypted at rest with the
+    document master key; recovery codes are stored only as hashes.
+    """
+    __tablename__ = "user_mfa"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
+    method: Mapped[str] = mapped_column(String(20), default="totp")
+    secret_encrypted: Mapped[str] = mapped_column(Text, default="{}")
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    recovery_hashes_json: Mapped[str] = mapped_column(Text, default="[]")
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
