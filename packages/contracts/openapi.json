@@ -4338,6 +4338,44 @@
           }
         }
       }
+    },
+    "/api/v1/system/audit": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Audit Log",
+        "operationId": "audit_log_api_v1_system_audit_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/jobs": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Jobs List",
+        "operationId": "jobs_list_api_v1_system_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

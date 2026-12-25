@@ -2,12 +2,13 @@ import platform
 import sys
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session as DbSession
 
 from scaner import __version__
 from scaner.core.config import settings
 from scaner.core.crypto import EnvKeyProvider, OSKeystoreProvider
+from scaner.db.models import AuditRecord, Job
 from scaner.db.session import get_db
 from scaner.modules.identity_access.router import require_permission
 
@@ -46,3 +47,28 @@ def system_info(db: DbSession = Depends(get_db),
         },
         "workspace_id": session.workspace_id,
     }
+
+
+@router.get("/system/audit")
+def audit_log(db: DbSession = Depends(get_db),
+              session=Depends(require_permission("jobs.read"))):
+    rows = db.scalars(select(AuditRecord).where(
+        AuditRecord.workspace_id == session.workspace_id)
+        .order_by(AuditRecord.created_at.desc()).limit(100)).all()
+    return {"events": [{"id": r.id, "action": r.action,
+                        "object_type": r.object_type,
+                        "object_id": r.object_id,
+                        "created_at": r.created_at.isoformat()}
+                       for r in rows]}
+
+
+@router.get("/system/jobs")
+def jobs_list(db: DbSession = Depends(get_db),
+              session=Depends(require_permission("jobs.read"))):
+    rows = db.scalars(select(Job).where(
+        Job.workspace_id == session.workspace_id)
+        .order_by(Job.created_at.desc()).limit(100)).all()
+    return {"jobs": [{"id": j.id, "type": j.type, "status": j.status,
+                      "progress": j.progress,
+                      "created_at": j.created_at.isoformat()}
+                     for j in rows]}

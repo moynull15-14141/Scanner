@@ -26,7 +26,7 @@ export default function App() {
     password: "", workspace_name: "Professional Workspace" });
   const [job, setJob] = useState<Job | null>(null);
   const [info, setInfo] = useState<SystemInfo | null>(null);
-  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases" | "mobile">("dashboard");
+  const [view, setView] = useState<"dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf" | "forms" | "cases" | "mobile" | "jobs" | "audit" | "settings">("dashboard");
 
   async function refresh() {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -145,10 +145,13 @@ export default function App() {
           onClick={() => setView("mobile")}>Mobile capture</button>
         <button className={view === "forms" ? "active" : ""}
           onClick={() => setView("forms")}>{t.fillForm}</button>
-        <button disabled>{t.jobs} <span className="badge">{t.foundation}</span></button>
+        <button className={view === "jobs" ? "active" : ""}
+          onClick={() => setView("jobs")}>{t.jobs}</button>
         {me.role === "admin" && <>
-          <button disabled>{t.audit} <span className="badge">{t.planned} PH-12</span></button>
-          <button disabled>{t.settings} <span className="badge">{t.planned} PH-10</span></button>
+          <button className={view === "audit" ? "active" : ""}
+            onClick={() => setView("audit")}>{t.audit}</button>
+          <button className={view === "settings" ? "active" : ""}
+            onClick={() => setView("settings")}>{t.settings}</button>
         </>}
       </aside>
       <main>
@@ -176,6 +179,9 @@ export default function App() {
         {view === "forms" && <FillForm t={t} />}
         {view === "cases" && <Cases />}
         {view === "mobile" && <MobileCapture />}
+        {view === "jobs" && <SystemList kind="jobs" />}
+        {view === "audit" && <SystemList kind="audit" />}
+        {view === "settings" && <SettingsView />}
         {view === "dashboard" && <><section className="card">
           <h2>{t.foundation}</h2>
           <button className="primary" onClick={runDemoJob}>{t.demoJob}</button>
@@ -189,4 +195,27 @@ export default function App() {
       </main>
     </div>
   );
+}
+
+function SystemList({ kind }: { kind: "jobs" | "audit" }) {
+  const [rows, setRows] = useState<any[]>([]);
+  useEffect(() => {
+    api(`/api/v1/system/${kind}`).then((r: any) =>
+      setRows(r.jobs || r.events || []));
+  }, [kind]);
+  return (<main className="card"><h2>{kind === "jobs" ? "Jobs / কাজ" : "Audit / অডিট"}</h2>
+    {rows.map((r) => <p key={r.id}>{r.type || r.action} — {r.status || r.object_type}
+      · {r.created_at}</p>)}
+    {!rows.length && <p>No records yet.</p>}</main>);
+}
+function SettingsView() {
+  const [settings, setSettings] = useState<any>(null);
+  useEffect(() => { api("/api/v1/admin/settings").then(
+    (r: any) => setSettings(r.settings)); }, []);
+  if (!settings) return <main className="card">…</main>;
+  return (<main className="card"><h2>Settings / সেটিংস</h2>
+    <p>Language: {settings.language}</p>
+    <p>Retention: {settings.retention_days} days</p>
+    <p>OCR language: {settings.ocr_language}</p>
+    <p>Session: {settings.session_minutes} minutes</p></main>);
 }
