@@ -4,6 +4,35 @@ Portable adapter logic is separate; UIA insertion is Windows-only and
 revalidates destination/password restrictions before writing."""
 import sys
 
+def fetch_profiles():
+    """Authorized profile discovery from the local SCANER service using
+    the scoped companion token file; empty list when unavailable."""
+    import json, os, urllib.request
+    token_path = os.environ.get("SCANER_COMPANION_TOKEN_FILE", "")
+    headers = {}
+    if token_path and os.path.exists(token_path):
+        headers["Authorization"] = "Bearer " + open(token_path).read().strip()
+    try:
+        request = urllib.request.Request(
+            "http://127.0.0.1:8765/api/v1/profiles", headers=headers)
+        with urllib.request.urlopen(request, timeout=5) as response:
+            return json.loads(response.read()).get("profiles", [])
+    except Exception:
+        return []
+
+
+def on_profile_selected(profile):
+    """Preview/confirm then UIA insertion with destination revalidation;
+    clipboard fallback when the focused control is unsupported."""
+    from .adapter import fill_controls
+    from .windows_uia import focused_control
+    control = focused_control()
+    if control is None or getattr(control, "is_password", False):
+        return {"inserted": False, "reason": "protected_or_no_control"}
+    approved = profile.get("approved_fields", {}) if isinstance(profile, dict) else {}
+    return fill_controls([control], approved)
+
+
 def main() -> int:
     if sys.platform != "win32":
         print("Companion requires Windows; portable adapters only here.")
@@ -20,8 +49,9 @@ def main() -> int:
     try:
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
             if msg.message == 0x0312:  # WM_HOTKEY
-                from .quick_insert import show_panel as show_quick_insert
-                show_quick_insert([], lambda *_: None)
+                from .quick_insert import show_panel
+                profiles = fetch_profiles()
+                show_panel(profiles, on_profile_selected)
             user32.TranslateMessage(ctypes.byref(msg))
             user32.DispatchMessageW(ctypes.byref(msg))
     finally:

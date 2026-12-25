@@ -82,10 +82,11 @@ def revoke_pairing(pairing_id: str, request: Request,
     return {"status": row.status}
 
 
-@router.post("/upload/{token}")
-async def mobile_upload(token: str, request: Request,
+@router.post("/upload")
+async def mobile_upload(request: Request,
                         filename: str = "mobile-capture.jpg",
                         db: DbSession = Depends(get_db)):
+    token = request.headers.get("x-scaner-pairing", "")
     row = _pairing(db, token)
     if row.status != "confirmed":
         raise ApiError(403, "mobile.not_confirmed",

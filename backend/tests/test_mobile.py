@@ -23,17 +23,19 @@ def test_mobile_pairing(client):
     pairing = client.post("/api/v1/mobile/pairings").json()
     data = (FIX / "ocr-synthetic/01_eng_clean.png").read_bytes()
     with TestClient(app) as anon:
-        blocked = anon.post(f"/api/v1/mobile/upload/{pairing['token']}",
-                            content=data, params={"filename": "cap.png"})
+        blocked = anon.post("/api/v1/mobile/upload", content=data,
+                            params={"filename": "cap.png"},
+                            headers={"x-scaner-pairing": pairing["token"]})
         assert blocked.status_code == 403  # desktop confirmation required
     client.post(f"/api/v1/mobile/pairings/{pairing['id']}/confirm")
     with TestClient(app) as anon:
-        upload = anon.post(f"/api/v1/mobile/upload/{pairing['token']}",
-                           content=data, params={"filename": "cap.png"})
+        upload = anon.post("/api/v1/mobile/upload", content=data,
+                           params={"filename": "cap.png"},
+                           headers={"x-scaner-pairing": pairing["token"]})
         assert upload.status_code == 200, upload.text
         assert upload.json()["verified"] is False
     client.post(f"/api/v1/mobile/pairings/{pairing['id']}/revoke")
     with TestClient(app) as anon:
-        assert anon.post(f"/api/v1/mobile/upload/{pairing['token']}",
-                         content=data,
-                         params={"filename": "cap.png"}).status_code == 403
+        assert anon.post("/api/v1/mobile/upload", content=data,
+                         params={"filename": "cap.png"},
+                         headers={"x-scaner-pairing": pairing["token"]}).status_code == 403

@@ -75,14 +75,52 @@ function showInline(el) {
   const rect = el.getBoundingClientRect();
   inlinePanel.style.left = (rect.left + window.scrollX) + "px";
   inlinePanel.style.top = (rect.bottom + window.scrollY + 4) + "px";
-  inlinePanel.textContent = ""; const _h = document.createElement("div"); _h.textContent =
-    `<div>SCANER · ${label || el.name}</div>` +
-    `<button data-act="one">Fill This Field</button>` +
-    `<button data-act="all">Fill All Matched Fields</button>`;
-  inlinePanel.querySelectorAll("button").forEach((b) => {
-    b.onclick = () => chrome.runtime.sendMessage(
-      { type: "inline-fill", mode: b.dataset.act, target: el.name || el.id });
-  });
+  const heading = document.createElement("div");
+  heading.textContent = "SCANER \u00b7 " + (label || el.name || "");
+  inlinePanel.appendChild(heading);
+  const status = document.createElement("div");
+  inlinePanel.appendChild(status);
+  for (const [act, text] of [["one", "Fill This Field"],
+                             ["all", "Fill All Matched Fields"]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.act = act;
+    button.textContent = text;
+    button.onclick = async () => {
+      // Step 1: preview only. Nothing is confirmed or written yet.
+      const preview = await chrome.runtime.sendMessage({
+        type: "inline-preview", mode: act,
+        target: el.name || el.id, origin: location.origin,
+        fingerprint: detect().fingerprint });
+      if (!preview || preview.error || !preview.nonce) {
+        status.textContent = "Preview unavailable: " +
+          (preview?.error || "no eligible value");
+        return;
+      }
+      status.textContent = "Proposed: " +
+        JSON.stringify(preview.proposed || {});
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.textContent = "Confirm fill";
+      confirm.onclick = async () => {
+        // Step 2: explicit user approval; re-detect before writing.
+        const now = detect();
+        if (now.fingerprint !== preview.fingerprint ||
+            now.origin !== location.origin) {
+          status.textContent = "Form changed; fill rejected.";
+          return;
+        }
+        const result = await chrome.runtime.sendMessage({
+          type: "inline-confirm", nonce: preview.nonce,
+          origin: location.origin, fingerprint: now.fingerprint });
+        const report = fill(result?.approved_fields || {});
+        status.textContent = "Filled " + report.filled +
+          ", skipped " + report.skipped + ", failed " + report.failed;
+      };
+      inlinePanel.appendChild(confirm);
+    };
+    inlinePanel.appendChild(button);
+  }
   document.body.appendChild(inlinePanel);
 }
 function hideInline() { inlinePanel?.remove(); inlinePanel = null; }

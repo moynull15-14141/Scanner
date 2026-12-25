@@ -100,11 +100,21 @@ ADAPTERS = {"synthetic": SyntheticScanner(), "wia": WiaScanner()}
 
 @router.get("/devices")
 def devices(session=Depends(require_permission("documents.read"))):
-    return {"devices": [
+    devices = [
         {"id": key, "name": adapter.name,
          "capabilities": getattr(adapter, "capabilities", {}),
-         "hardware_verified": False}
-        for key, adapter in ADAPTERS.items()]}
+         "hardware_verified": False,
+         "unsupported": ["TWAIN", "ADF/duplex unless device reports them"]}
+        for key, adapter in ADAPTERS.items()]
+    try:
+        for found in ADAPTERS["wia"].discover():
+            devices.append({"id": "wia:" + found["device_id"],
+                            "name": found["name"], "capabilities": {},
+                            "hardware_verified": False,
+                            "unsupported": ["TWAIN"]})
+    except ApiError:
+        pass  # non-Windows: synthetic adapter only, honestly labelled
+    return {"devices": devices}
 
 
 class ScanBody(BaseModel):

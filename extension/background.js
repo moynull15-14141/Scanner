@@ -25,18 +25,19 @@ function nativeRequest(payload) {
   });
 }
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type === "inline-fill") {
+  if (msg.type === "inline-preview") {
+    // Preview only; confirmation requires a separate explicit user action.
     nativeRequest({ action: "extension_preview", origin: msg.origin,
       tab_id: sender.tab?.id, fingerprint: msg.fingerprint,
-      profile_id: msg.profile_id, fields: msg.fields })
-      .then(async (preview) => {
-        if (preview.error || !preview.nonce) return sendResponse(preview);
-        const confirmed = await nativeRequest({
-          action: "extension_confirm", nonce: preview.nonce,
-          origin: msg.origin, tab_id: sender.tab?.id,
-          fingerprint: msg.fingerprint });
-        sendResponse({ preview, confirmed });
-      });
+      profile_id: msg.profile_id, mode: msg.mode, target: msg.target })
+      .then((preview) => sendResponse(
+        { ...preview, fingerprint: msg.fingerprint }));
+    return true;
+  }
+  if (msg.type === "inline-confirm") {
+    nativeRequest({ action: "extension_confirm", nonce: msg.nonce,
+      origin: msg.origin, tab_id: sender.tab?.id,
+      fingerprint: msg.fingerprint }).then(sendResponse);
     return true;
   }
   if (msg.type === "form-changed") {
