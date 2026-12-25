@@ -46,14 +46,53 @@ class SyntheticScanner:
 
 
 class WiaScanner:
+    """Actual WIA acquisition via COM (WIA.DeviceManager) on Windows.
+    TWAIN is explicitly unimplemented. Physical-device verification
+    remains environment-blocked until tested on real hardware."""
     name = "Windows WIA"
+    capabilities = {"resolutions_dpi": [150, 300, 600],
+                    "color_modes": ["color", "grayscale"],
+                    "paper_sizes": ["A4", "Letter"],
+                    "adf": "device-dependent", "duplex": "device-dependent"}
 
-    def scan(self, **_kwargs):
+    def _manager(self):
         if sys.platform != "win32":
             raise ApiError(501, "scanner.windows_required",
                            "WIA requires Windows and a tested device")
-        raise ApiError(501, "scanner.not_validated",
-                       "WIA device validation pending (PH-12)")
+        try:
+            import win32com.client  # pywin32, Windows only
+        except ImportError as exc:
+            raise ApiError(501, "scanner.pywin32_required",
+                           "Install pywin32 for WIA acquisition") from exc
+        return win32com.client.Dispatch("WIA.DeviceManager")
+
+    def discover(self) -> list[dict]:
+        manager = self._manager()
+        found = []
+        for info in manager.DeviceInfos:
+            if info.Type == 1:  # scanner
+                found.append({"device_id": info.DeviceID,
+                              "name": info.Properties("Name").Value})
+        return found
+
+    def scan(self, pages: int = 1, dpi: int = 300,
+             color_mode: str = "color", **_kwargs) -> list[bytes]:
+        manager = self._manager()
+        scanners = [i for i in manager.DeviceInfos if i.Type == 1]
+        if not scanners:
+            raise ApiError(404, "scanner.not_found",
+                           "No WIA scanner discovered")
+        device = scanners[0].Connect()
+        item = device.Items[1]
+        props = item.Properties
+        props("6147").Value = dpi  # horizontal resolution
+        props("6148").Value = dpi  # vertical resolution
+        props("6146").Value = 1 if color_mode == "color" else 2
+        output = []
+        for _ in range(max(1, pages)):
+            image = item.Transfer("{B96B3CAB-0728-11D3-9D7B-0000F81EF32E}")
+            output.append(bytes(image.FileData.BinaryData))
+        return output
 
 
 ADAPTERS = {"synthetic": SyntheticScanner(), "wia": WiaScanner()}

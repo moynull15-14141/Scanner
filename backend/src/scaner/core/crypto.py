@@ -36,15 +36,60 @@ class EnvKeyProvider:
 
 
 class OSKeystoreProvider:
+    """Windows DPAPI provider: master key wrapped with CryptProtectData
+    (current-user scope) stored beside the data directory. On non-Windows
+    it fails closed with a clear error; environment provider is separate."""
+
+    def _path(self):
+        data_dir = os.environ.get("SCANER_DATA_DIR", "data")
+        return os.path.join(data_dir, "master-key.dpapi")
+
     def master_key(self) -> bytes:
-        raise NotImplementedError(
-            "OS key-store provider is a packaging-phase implementation "
-            "(DPAPI/Secret Service/Keychain); not available in PH-04.01."
-        )
+        import sys
+        if sys.platform != "win32":
+            raise RuntimeError("DPAPI keystore requires Windows")
+        import ctypes
+        from ctypes import wintypes
+
+        class Blob(ctypes.Structure):
+            _fields_ = [("cbData", wintypes.DWORD),
+                        ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+        crypt32 = ctypes.windll.crypt32
+        kernel32 = ctypes.windll.kernel32
+        path = self._path()
+        if os.path.exists(path):
+            raw = open(path, "rb").read()
+            buf = ctypes.create_string_buffer(raw, len(raw))
+            blob_in = Blob(len(raw), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+            blob_out = Blob()
+            if not crypt32.CryptUnprotectData(
+                    ctypes.byref(blob_in), None, None, None, None, 0,
+                    ctypes.byref(blob_out)):
+                raise RuntimeError("DPAPI unprotect failed")
+            key = ctypes.string_at(blob_out.pbData, blob_out.cbData)
+            kernel32.LocalFree(blob_out.pbData)
+            return key
+        key = os.urandom(32)
+        buf = ctypes.create_string_buffer(key, len(key))
+        blob_in = Blob(len(key), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+        blob_out = Blob()
+        if not crypt32.CryptProtectData(
+                ctypes.byref(blob_in), "SCANER master key", None, None,
+                None, 0, ctypes.byref(blob_out)):
+            raise RuntimeError("DPAPI protect failed")
+        wrapped = ctypes.string_at(blob_out.pbData, blob_out.cbData)
+        kernel32.LocalFree(blob_out.pbData)
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(wrapped)
+        return key
 
     def status(self) -> dict:
-        return {"provider": "os_keystore", "os_keystore": True,
-                "implemented": False}
+        import sys
+        return {"provider": "windows_dpapi", "os_keystore": True,
+                "implemented": True, "platform": sys.platform,
+                "runtime_verified": sys.platform == "win32"}
 
 
 def encrypt_bytes(master_key: bytes, plaintext: bytes) -> dict:

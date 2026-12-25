@@ -30,7 +30,6 @@ pytest==8.3.4
 reportlab==4.2.5
 ruff==0.8.4
 # Editable Git install with no remote (scaner-backend==0.1.0)
--e /home/hatch/workspace/projects/scaner/app/backend
 SQLAlchemy==2.0.36
 sqlcipher3==0.7.0
 starlette==0.41.3

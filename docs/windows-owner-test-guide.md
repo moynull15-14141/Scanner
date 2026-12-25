@@ -18,10 +18,10 @@ Windows 10/11 PC with synthetic documents only.
 
 ## 2. Browser extension (Chrome and Edge separately)
 1. chrome://extensions (or edge://extensions) → Developer mode → Load unpacked → `app\extension`.
-2. Register native host per `extension\native-host\README` (registry key
+2. Register native host per `extension\native-host\README.md` (registry key
    HKCU\Software\Google\Chrome\NativeMessagingHosts\com.scaner.host;
    Edge: HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.scaner.host).
-3. Open `extension\test-site\multi-step.html`, activate extension, select the
+3. Open `extension\test-site\multistep.html`, activate extension, select the
    synthetic profile, test Fill This Field / Fill All Matched Fields.
 4. Confirm password/OTP/consent fields are never filled and existing values
    are preserved. Revoke the extension token in SCANER and confirm rejection.

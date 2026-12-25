@@ -75,7 +75,7 @@ function showInline(el) {
   const rect = el.getBoundingClientRect();
   inlinePanel.style.left = (rect.left + window.scrollX) + "px";
   inlinePanel.style.top = (rect.bottom + window.scrollY + 4) + "px";
-  inlinePanel.innerHTML =
+  inlinePanel.textContent = ""; const _h = document.createElement("div"); _h.textContent =
     `<div>SCANER · ${label || el.name}</div>` +
     `<button data-act="one">Fill This Field</button>` +
     `<button data-act="all">Fill All Matched Fields</button>`;

@@ -8,9 +8,14 @@ document.getElementById("detect").onclick = async () => {
   await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
   detected = await chrome.tabs.sendMessage(tabId, { type: "detect" });
   document.getElementById("origin").textContent = detected.origin;
-  document.getElementById("fields").innerHTML = detected.fields.map((f) =>
-    `<p>${f.target} → ${f.source_key || "unmapped"} (${f.confidence})` +
-    `${f.blocked ? " BLOCKED" : ""}</p>`).join("");
+  const fieldsEl = document.getElementById("fields");
+  fieldsEl.textContent = "";
+  for (const f of detected.fields) {
+    const row = document.createElement("p");
+    row.textContent = `${f.target} → ${f.source_key || "unmapped"} ` +
+      `(${f.confidence})${f.blocked ? " BLOCKED" : ""}`;
+    fieldsEl.appendChild(row);
+  }
 };
 document.getElementById("preview").onclick = async () => {
   const mappings = detected.fields.filter((f) => f.source_key && !f.blocked)
@@ -21,9 +26,16 @@ document.getElementById("preview").onclick = async () => {
     mappings, origin: detected.origin, tab_id: tabId,
     fingerprint: detected.fingerprint } });
   nonce = response.nonce;
-  document.getElementById("proposed").innerHTML =
-    Object.entries(response.proposed || {}).map(([k, v]) =>
-      `<p>${k}: <b>${v}</b></p>`).join("");
+  const proposedEl = document.getElementById("proposed");
+  proposedEl.textContent = "";
+  for (const [k, v] of Object.entries(response.proposed || {})) {
+    const row = document.createElement("p");
+    row.textContent = `${k}: `;
+    const bold = document.createElement("b");
+    bold.textContent = String(v);
+    row.appendChild(bold);
+    proposedEl.appendChild(row);
+  }
   document.getElementById("confirm").disabled = !nonce;
 };
 document.getElementById("confirm").onclick = async () => {
