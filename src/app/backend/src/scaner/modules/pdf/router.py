@@ -33,6 +33,31 @@ class PdfJobBody(BaseModel):
     page_index: int = 0
 
 
+def _has_invisible_text_layer(page) -> bool:
+    """Does this page already carry an invisible (OCR) text layer?
+
+    Duplicate-layer prevention previously keyed on ``content_kind ==
+    "native_text"`` alone. A scanned page that had already been made
+    searchable classifies as ``mixed``, not ``native_text``, so running the
+    operation twice stacked a second invisible layer on top of the first:
+    every word then extracted and copied twice, and a search matched the same
+    position twice. This looks at the page itself instead of guessing from a
+    character count.
+
+    Invisible text is text rendering mode 3 (``3 Tr``).
+    """
+    try:
+        contents = page.get_contents()
+        if contents is None:
+            return False
+        data = bytes(contents.get_data())
+    except Exception:                                      # noqa: BLE001
+        return False
+    # "3 Tr" with any run of whitespace between the operand and operator.
+    import re as _re
+    return bool(_re.search(rb"(?<![0-9])3\s+Tr\b", data))
+
+
 def _bengali_font_candidates() -> list:
     """Bengali-capable TrueType fonts, in preference order, per platform.
 
@@ -248,38 +273,82 @@ def _advanced_operation(db, job, payload):
         extra["after_bytes"] = len(buf.getvalue())
         return buf.getvalue(), provenance, extra
     if operation == "redact":
-        # Irreversible: raster is rebuilt with regions destroyed; output is
-        # a fresh PDF containing only the redacted raster, no hidden text,
-        # metadata or embedded original content.
-        from PIL import Image, ImageDraw
+        # The protected/signed gate below sits after this branch returned,
+        # so a redaction of a signed document altered it without a word.
+        # "Never silently alter signed documents" applies to redaction most
+        # of all, because its whole purpose is to change the bytes.
         if version.mime_type == "application/pdf":
-            reader = PdfReader(io.BytesIO(data))
-            images = reader.pages[0].images
-            if not images:
-                raise ApiError(422, "pdf.redact_unsupported",
-                               "Redaction requires raster content")
-            img = Image.open(io.BytesIO(images[0].data)).convert("RGB")
-        else:
-            img = Image.open(io.BytesIO(data)).convert("RGB")
-        draw = ImageDraw.Draw(img)
-        for region in payload.get("regions", []):
-            draw.rectangle([region["x"], region["y"],
-                            region["x"] + region["width"],
-                            region["y"] + region["height"]], fill=(0, 0, 0))
-        buf = io.BytesIO()
-        img.save(buf, "PNG")
-        raw_pdf = processing.images_to_a4_pdf([buf.getvalue()], 0)
-        # Strip producer metadata: rebuilt output carries no sensitive meta.
-        clean = PdfWriter()
-        for page in PdfReader(io.BytesIO(raw_pdf)).pages:
-            clean.add_page(page)
-        clean.add_metadata({})
-        out_buf = io.BytesIO()
-        clean.write(out_buf)
-        output = out_buf.getvalue()
+            guard = inspect_pdf(data)
+            if guard["protected"]:
+                raise ApiError(422, "pdf.protected",
+                               "Remove the password through the authorized "
+                               "endpoint first; redacting a protected "
+                               "document would silently fail.")
+            if guard["signed"]:
+                raise ApiError(
+                    422, "pdf.signed",
+                    "This document carries a signature. Redacting it would "
+                    "invalidate that signature, so it is refused rather than "
+                    "altered silently. Export an unsigned copy first.")
+
+        # Multi-page, multi-region, irreversible. See modules/pdf/redaction.py
+        # for why this moved out of here: the inline version processed only
+        # page 1 (so a ten-page document came back as one page) and refused
+        # any PDF without an embedded raster, which is every born-digital
+        # text PDF.
+        from scaner.modules.pdf import redaction
+
+        try:
+            if version.mime_type == "application/pdf":
+                output, report = redaction.redact_pdf(
+                    data, payload.get("regions", []))
+            else:
+                # A bare image: paint the regions and wrap the result.
+                from PIL import Image, ImageDraw
+                regions = redaction.parse_regions(payload.get("regions", []))
+                img = Image.open(io.BytesIO(data)).convert("RGB")
+                draw = ImageDraw.Draw(img)
+                for region in regions:
+                    draw.rectangle(list(region.box), fill=(0, 0, 0))
+                painted = io.BytesIO()
+                img.save(painted, "PNG")
+                raw_pdf = processing.images_to_a4_pdf([painted.getvalue()], 0)
+                clean = PdfWriter()
+                for page in PdfReader(io.BytesIO(raw_pdf)).pages:
+                    clean.add_page(page)
+                clean.add_metadata({})
+                out_buf = io.BytesIO()
+                clean.write(out_buf)
+                output = out_buf.getvalue()
+                report = {"pages": 1, "pages_redacted": 1,
+                          "regions": len(regions),
+                          "paths": ["raster"], "words_removed": 0,
+                          "method": "rebuilt_from_surviving_content",
+                          "irreversible": True,
+                          "per_page": [{"page": 1, "path": "raster",
+                                        "regions_applied": len(regions),
+                                        "words_removed": 0,
+                                        "fidelity": "faithful", "notes": []}]}
+        except redaction.RedactionError as exc:
+            # A deterministic refusal: surfaced as a 422 so the worker does
+            # not retry it, which the previous version did three times.
+            raise ApiError(422, f"pdf.{exc.code.split('.')[-1]}",
+                           exc.message) from None
+
         extra.update({"after_bytes": len(output),
-                      "redaction": "raster_rebuilt_no_hidden_text"})
+                      "redaction": report})
         return output, provenance, extra
+
+    if version.mime_type != "application/pdf":
+        # Reading an image as a PDF raised a bare PdfStreamError, which the
+        # worker then retried three times and reported as "PdfStreamError" --
+        # telling the operator nothing about what to do.
+        raise ApiError(
+            422, "pdf.not_a_pdf",
+            f"This operation needs a PDF source; this document is "
+            f"{version.mime_type or 'of unknown type'}. Convert it with the "
+            f"image_to_pdf operation first.")
+
     info = inspect_pdf(data)
     if info["protected"]:
         raise ApiError(422, "pdf.protected",
@@ -322,6 +391,16 @@ def _advanced_operation(db, job, payload):
     if info["pages"][page_index]["content_kind"] == "native_text":
         extra.update({"after_bytes": len(data),
                       "skipped_duplicate_layer": True,
+                      "skip_reason": "page_already_has_native_text",
+                      "page_index": page_index})
+        return data, provenance, extra
+    if _has_invisible_text_layer(reader.pages[page_index]):
+        # Already searchable. Stacking a second layer makes every word extract
+        # and copy twice; the page is returned unchanged and the skip is
+        # reported rather than passed off as work done.
+        extra.update({"after_bytes": len(data),
+                      "skipped_duplicate_layer": True,
+                      "skip_reason": "page_already_has_an_ocr_text_layer",
                       "page_index": page_index})
         return data, provenance, extra
     raw = json.loads(_read_encrypted(ocr.raw_storage_key,
@@ -336,13 +415,29 @@ def _advanced_operation(db, job, payload):
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.pdfgen import canvas as pdf_canvas
     font_name = "Helvetica"
+    font_file = None
     for candidate in _bengali_font_candidates():
         try:
             pdfmetrics.registerFont(TTFont("NotoBengali", str(candidate)))
             font_name = "NotoBengali"
+            font_file = candidate.name
             break
         except Exception:
             pass
+
+    needs_complex_script = any(ord(ch) > 127
+                               for word in words for ch in word["text"])
+    if needs_complex_script and font_name == "Helvetica":
+        # Drawing Bangla in Helvetica writes U+25A0 for every glyph. The
+        # document would then be marked searchable while its text layer says
+        # nothing but boxes: search and copy would both return rubbish, and
+        # nothing would say so. Refuse instead.
+        raise ApiError(
+            422, "pdf.font_unavailable",
+            "This page's OCR text is not Latin-only and no complex-script "
+            "font could be loaded, so the text layer would contain only "
+            "placeholder boxes. Install a Bengali-capable font or set "
+            "SCANER_BENGALI_FONT.")
     buf = io.BytesIO()
     c = pdf_canvas.Canvas(buf, pagesize=(page_w, page_h))
     text_obj = c.beginText()
@@ -364,7 +459,13 @@ def _advanced_operation(db, job, payload):
     out = io.BytesIO()
     writer.write(out)
     output = out.getvalue()
-    extra.update({"after_bytes": len(output), "ocr_result_id": ocr.id, "page_index": page_index})
+    extra.update({"after_bytes": len(output), "ocr_result_id": ocr.id,
+                  "page_index": page_index,
+                  "text_layer_words": len(words),
+                  "text_layer_font": font_name,
+                  "text_layer_font_file": font_file,
+                  "complex_script": needs_complex_script,
+                  "text_layer_mode": "invisible_overlay_render_mode_3"})
     return output, provenance, extra
 
 

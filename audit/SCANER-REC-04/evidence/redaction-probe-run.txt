@@ -1,0 +1,35 @@
+0. authenticated
+1. imported native_english.pdf document=8432b202-1511-4370-9c8a-0eb7e8f068c5
+   [PASS] source carries extractable text (target='SYNTHETIC')
+   source pages=1
+   region={'x': 70.0, 'y': 68.0, 'width': 280.0, 'height': 28.0}
+   [PASS] redaction job completed (status=succeeded, attempts=1)
+2. job result: {
+"operation": "redact",
+"pending": true,
+"page_count": 1,
+"output_sha256": null
+}
+   [PASS] the report states the redaction is irreversible
+   [PASS] the report states the output is rebuilt, not overlaid
+   [PASS] every source page is accounted for (1 of 1)
+   [PASS] at least one word was removed (1)
+   [PASS] the report discloses the output's fidelity to the operator
+3. pending=True confirmed document=484d749d-68c1-4e63-8486-3373b56dfbb6
+   [PASS] redacted output downloaded (200)
+   [PASS] the downloaded output keeps every page (1 of 1)
+   [PASS] the redacted word 'SYNTHETIC' is not extractable from the downloaded output
+   [PASS] the redacted word 'SYNTHETIC' is not present in the output bytes at all
+   [PASS] the output carries no revealing metadata ({'/Producer': 'pypdf'})
+   [PASS] no original embedded image object survives in the output
+   [PASS] content outside the region survives (11 words kept)
+
+All redaction checks passed against the running application.
+
+--- refusal gate: no synthetic flag ---
+Refusing: pass --i-understand-this-is-synthetic. This probe writes documents into the target workspace.
+exit=2
+
+--- refusal gate: non-loopback target ---
+Refusing: 192.168.1.50 is not a loopback address. A verification run must target only this machine: pointing it elsewhere can send synthetic identity data off the machine and can report PASS against a build that is not the one under test.
+exit=2

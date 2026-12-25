@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 
+from scaner.core.errors import ApiError
 from scaner.db.models import Job, JobEvent
 from scaner.db.session import SessionLocal
 
@@ -139,9 +140,24 @@ def worker_loop() -> None:
                 job.progress = 100
                 _event(db, job, "succeeded")
             except Exception as exc:  # noqa: BLE001 - recorded as error_code
-                job.error_code = type(exc).__name__
-                job.status = "queued" if job.attempts < job.max_attempts else "failed"
-                _event(db, job, "failed", {"error_code": job.error_code})
+                # A 4xx refusal is the handler's considered answer about this
+                # input: retrying it cannot change the outcome. Retrying it
+                # anyway burned three attempts on every rejected document and
+                # buried the real reason behind a bare "ApiError".
+                deterministic = isinstance(exc, ApiError) and \
+                    400 <= getattr(exc, "status", 500) < 500
+                job.error_code = (exc.code if deterministic
+                                  else type(exc).__name__)
+                if deterministic:
+                    job.status = "failed"
+                else:
+                    job.status = ("queued" if job.attempts < job.max_attempts
+                                  else "failed")
+                _event(db, job, "failed",
+                       {"error_code": job.error_code,
+                        "retryable": not deterministic,
+                        "message": getattr(exc, "title", "") if deterministic
+                        else ""})
                 log.warning("job failed", extra={"job_id": job.id})
             db.commit()
 

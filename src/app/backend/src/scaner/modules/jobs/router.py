@@ -44,6 +44,19 @@ RESULT_PUBLIC_KEYS = (
     "storage_area", "pending", "output_sha256",
 )
 
+#: Nested blocks published whole. Each is an operator-facing report with no
+#: document content and no secrets in it. "redaction" is here because its
+#: fidelity disclosure is useless if the operator cannot see it: they are
+#: deciding whether the output is safe to hand over.
+RESULT_PUBLIC_BLOCKS = ("redaction",)
+
+#: Keys allowed inside a published block, so a later change to a report
+#: cannot quietly start publishing something else.
+BLOCK_KEYS = {
+    "redaction": ("pages", "pages_redacted", "regions", "words_removed",
+                  "paths", "per_page", "method", "irreversible", "note"),
+}
+
 
 def job_result_view(job: Job) -> dict:
     """The publishable part of a job's result. See RESULT_PUBLIC_KEYS."""
@@ -54,7 +67,13 @@ def job_result_view(job: Job) -> dict:
         return {}
     if not isinstance(raw, dict):
         return {}
-    return {key: raw[key] for key in RESULT_PUBLIC_KEYS if key in raw}
+    view = {key: raw[key] for key in RESULT_PUBLIC_KEYS if key in raw}
+    for name in RESULT_PUBLIC_BLOCKS:
+        block = raw.get(name)
+        if isinstance(block, dict):
+            allowed = BLOCK_KEYS.get(name, ())
+            view[name] = {k: block[k] for k in allowed if k in block}
+    return view
 
 
 def serialize(job: Job) -> dict:
