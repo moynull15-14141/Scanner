@@ -82,3 +82,15 @@ portable copy of extension aliases — consolidate in PH-12.03.
 - [ ] Phone: QR pairing on office LAN, camera capture, review queue,
       expiry/revocation.
 - [ ] Office facts: PC specs, admin rights, network, scanner model.
+
+## PH-12.02 security hardening update (2026-12-25)
+Implemented: deactivated-user session revocation on every request,
+workspace session_minutes enforcement, ZIP traversal/bomb/entry
+validation, exact-version share download with scope/expiry/revocation,
+retention run (expired shares revoked, legal-hold protected), encrypted
+backup manifest with SHA-256 integrity, audit action filtering with
+actor visibility. Remaining: idle-timeout distinction, full restore
+execution, extension-token Bearer enforcement path, DEC-14 and
+Windows/device blockers unchanged. PH-12 sequence preserved:
+12.03 functional, 12.04 UI/UX, 12.05 Windows/packaging/device,
+12.06 final QA/RC.

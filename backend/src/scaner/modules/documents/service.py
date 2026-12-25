@@ -51,7 +51,27 @@ def validate_upload(data: bytes, filename: str) -> dict:
             raise ApiError(413, "document.image_too_large",
                            "Image exceeds 50 megapixel limit")
     elif mime == "application/zip":
-        pass  # system-generated case packages only (PH-10.01)
+        import zipfile
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                infos = archive.infolist()
+                if len(infos) > 200:
+                    raise ApiError(422, "document.zip_too_many_entries",
+                                   "ZIP has too many entries")
+                total = sum(i.file_size for i in infos)
+                if total > 100 * 1024 * 1024:
+                    raise ApiError(413, "document.zip_bomb",
+                                   "ZIP uncompressed size exceeds limit")
+                for info in infos:
+                    name = info.filename.replace("\\", "/")
+                    if name.startswith("/") or ".." in name.split("/"):
+                        raise ApiError(422, "document.zip_traversal",
+                                       "ZIP contains unsafe paths")
+        except ApiError:
+            raise
+        except Exception:
+            raise ApiError(422, "document.invalid_zip",
+                           "ZIP file is corrupt") from None
     else:
         try:
             reader = PdfReader(io.BytesIO(data))

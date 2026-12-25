@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session as DbSession
 
 from scaner.core.config import settings
 from scaner.core.errors import ApiError
-from scaner.db.models import AuditRecord, Session, User, Workspace, WorkspaceMember
+from scaner.db.models import (AuditRecord, Session, User, Workspace,
+                              WorkspaceMember, WorkspaceSettings)
 
 _hasher = PasswordHasher()  # Argon2id defaults
 
@@ -76,7 +77,8 @@ def authenticate(db: DbSession, username: str, password: str):
         user_id=user.id, workspace_id=member.workspace_id,
         token_hash=hashlib.sha256(token.encode()).hexdigest(),
         csrf_token=secrets.token_urlsafe(32),
-        expires_at=datetime.now(UTC) + timedelta(hours=settings.session_hours))
+        expires_at=datetime.now(UTC) + timedelta(
+            minutes=_session_minutes(db, member.workspace_id)))
     db.add(session)
     audit(db, "auth.login", member.workspace_id, user.id)
     db.commit()
@@ -97,4 +99,22 @@ def session_from_token(db: DbSession, token: str | None):
         db.delete(session)
         db.commit()
         return None
+    user = db.get(User, session.user_id)
+    if user is None or user.status != "active":
+        db.delete(session)
+        db.commit()
+        return None
     return session
+
+
+def _session_minutes(db, workspace_id) -> int:
+    import json as _json
+    row = db.scalar(select(WorkspaceSettings).where(
+        WorkspaceSettings.workspace_id == workspace_id))
+    if row:
+        try:
+            return int(_json.loads(row.settings_json).get(
+                "session_minutes", settings.session_hours * 60))
+        except (ValueError, TypeError):
+            pass
+    return settings.session_hours * 60

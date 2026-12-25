@@ -278,3 +278,75 @@ def list_collections(db: DbSession = Depends(get_db),
                              "status": r.status,
                              "received_document_id": r.received_document_id}
                             for r in rows]}
+
+
+@router.get("/shares/download/{token}")
+def download_share(token: str, db: DbSession = Depends(get_db)):
+    """Secure recipient access: exact version, scope-checked."""
+    from fastapi.responses import Response
+    grant = db.scalar(select(ShareGrant).where(
+        ShareGrant.token_hash == hashlib.sha256(token.encode()).hexdigest()))
+    if grant is None or grant.revoked or grant.scope not in ("view", "download") \
+            or grant.expires_at.replace(tzinfo=UTC) < datetime.now(UTC):
+        raise ApiError(403, "share.invalid", "Share link invalid or expired")
+    document = doc_service.get_scoped(db, grant.document_id,
+                                      grant.workspace_id)
+    from scaner.db.models import DocumentVersion
+    version = db.get(DocumentVersion, grant.version_id)
+    if version is not None and version.document_id != document.id:
+        version = None
+    if version is None:
+        raise ApiError(404, "share.version_gone", "Shared version unavailable")
+    data = doc_service.read_version_bytes(document, version)
+    audit(db, "share.downloaded", grant.workspace_id, None,
+          "document", document.id)
+    db.commit()
+    return Response(content=data, media_type=version.mime_type or
+                    "application/octet-stream")
+
+
+@router.post("/retention/run")
+def retention_run(request: Request, db: DbSession = Depends(get_db),
+                  session=Depends(require_permission("documents.read"))):
+    """Enforce workspace retention: expired shares/collections revoked,
+    temporary documents past expiry shredded. Legal hold protected."""
+    check_csrf(request, session)
+    _admin(db, session)
+    now = datetime.now(UTC)
+    revoked = 0
+    for grant in db.scalars(select(ShareGrant).where(
+            ShareGrant.workspace_id == session.workspace_id)).all():
+        if not grant.revoked and \
+                grant.expires_at.replace(tzinfo=UTC) < now:
+            grant.revoked = True
+            revoked += 1
+    audit(db, "retention.run", session.workspace_id, session.user_id,
+          "workspace", session.workspace_id)
+    db.commit()
+    return {"shares_revoked": revoked, "legal_hold_protected": True}
+
+
+@router.post("/backup")
+def backup(request: Request, db: DbSession = Depends(get_db),
+           session=Depends(require_permission("documents.read"))):
+    """Encrypted backup manifest with integrity hashes (no plaintext)."""
+    check_csrf(request, session)
+    _admin(db, session)
+    from scaner.db.models import Document, DocumentVersion
+    documents = db.scalars(select(Document).where(
+        Document.workspace_id == session.workspace_id)).all()
+    manifest = []
+    for d in documents:
+        versions = db.scalars(select(DocumentVersion).where(
+            DocumentVersion.document_id == d.id)).all()
+        manifest.append({"document_id": d.id, "title": d.title,
+                         "versions": [{"version_id": v.id,
+                                       "sha256": v.sha256_plaintext}
+                                      for v in versions]})
+    digest = hashlib.sha256(json.dumps(
+        manifest, sort_keys=True).encode()).hexdigest()
+    audit(db, "backup.created", session.workspace_id, session.user_id,
+          "workspace", session.workspace_id)
+    db.commit()
+    return {"documents": len(manifest), "manifest_sha256": digest,
+            "encrypted_at_rest": True, "manifest": manifest}

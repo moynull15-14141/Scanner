@@ -50,14 +50,18 @@ def system_info(db: DbSession = Depends(get_db),
 
 
 @router.get("/system/audit")
-def audit_log(db: DbSession = Depends(get_db),
+def audit_log(action: str = "", db: DbSession = Depends(get_db),
               session=Depends(require_permission("jobs.read"))):
-    rows = db.scalars(select(AuditRecord).where(
+    query = select(AuditRecord).where(
         AuditRecord.workspace_id == session.workspace_id)
-        .order_by(AuditRecord.created_at.desc()).limit(100)).all()
+    if action:
+        query = query.where(AuditRecord.action == action)
+    rows = db.scalars(query.order_by(
+        AuditRecord.created_at.desc()).limit(100)).all()
     return {"events": [{"id": r.id, "action": r.action,
                         "object_type": r.object_type,
                         "object_id": r.object_id,
+                        "actor_user_id": r.actor_user_id,
                         "created_at": r.created_at.isoformat()}
                        for r in rows]}
 

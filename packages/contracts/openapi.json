@@ -4075,6 +4075,87 @@
         }
       }
     },
+    "/api/v1/admin/shares/download/{token}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Download Share",
+        "description": "Secure recipient access: exact version, scope-checked.",
+        "operationId": "download_share_api_v1_admin_shares_download__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/retention/run": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Retention Run",
+        "description": "Enforce workspace retention: expired shares/collections revoked,\ntemporary documents past expiry shredded. Legal hold protected.",
+        "operationId": "retention_run_api_v1_admin_retention_run_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/backup": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Backup",
+        "description": "Encrypted backup manifest with integrity hashes (no plaintext).",
+        "operationId": "backup_api_v1_admin_backup_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scanner/devices": {
       "get": {
         "tags": [
@@ -4346,12 +4427,34 @@
         ],
         "summary": "Audit Log",
         "operationId": "audit_log_api_v1_system_audit_get",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Action"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
