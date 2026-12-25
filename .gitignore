@@ -1,13 +1,22 @@
+# SCANER canonical repository — root ignores (REC-02)
+# The transfer bundle is the source of this repository's own history; it is
+# preserved on disk but not duplicated into history.
+SCANER-Repository.bundle
+# Third-party tool workspace, not part of the product.
+.qodo/
+# Python / Node / build artefacts anywhere in the tree.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
 .venv/
 node_modules/
-dist/
+*.egg-info/
+# Local runtime data and secrets must never be committed.
 data/
 *.db
 *.db-wal
 *.db-shm
-__pycache__/
-.pytest_cache/
-.ruff_cache/
+*.dpapi
 .env
 *.log
-*.egg-info/
