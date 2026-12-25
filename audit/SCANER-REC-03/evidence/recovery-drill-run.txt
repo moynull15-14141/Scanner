@@ -1,0 +1,14 @@
+SCANER REC-03 recovery drill
+scratch: C:\Users\hi\AppData\Local\Temp\scaner-rec03-drill
+
+PASS  1. populated synthetic ENCRYPTED workspace  (9.1s) workspace populated: 2 documents, 1 profile, 1 template, 1 integration token; sqlcipher key from env, master key in master-key.dpapi
+PASS  2. generate a backup (destination outside the vault)  (2.3s) archive=drill.scanerbak bytes=509763 entries=2 verified=True complete=True
+PASS  3. restore into a fresh isolated data directory  (2.6s) preview wrote nothing; active workspace refused; entries_restored=2 db_restored=True
+PASS  4. simulate loss of the original DPAPI key storage  (0.3s) archive carries no key storage; DPAPI key files deleted (['source-workspace\\master-key.dpapi']); key resolution FAIL-CLOSED: RuntimeError
+PASS  5. recover using the approved secure recovery mechanism  (1.1s) wrong passphrase refused; master key (32 bytes) and database key recovered from the archive, independent of DPAPI
+PASS  6. start the restored application  (5.7s) restored application healthy on port 8772 using recovered keys only
+PASS  7. authenticate and retrieve restored documents  (0.2s) authenticated against the restored workspace; 2 documents listed; original version bytes retrieved
+PASS  8. compare hashes, fields, versions, mappings and provenance  (0.1s) bytes identical; 1 version records identical; integrity all_match; profile fields 2 identical; mappings identical; 9 audit records restored, 2 of them provenance for the compared document
+PASS  9. restored sessions and tokens grant no unintended access  (0.1s) anonymous refused; pre-backup session refused (auth.unauthenticated); pre-backup integration token refused (integration.token_invalid); rows cleared on restore: {'sessions': 2, 'integration_tokens': 1, 'pending_fills': 0}
+
+9/9 drill steps passed (9 attempted)

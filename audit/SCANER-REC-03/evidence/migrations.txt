@@ -1,0 +1,46 @@
+SCANER REC-03 - migration verification
+generated 2026-12-25 18:52 UTC
+
+## 1. single alembic head
+b2c3d4e5f6a7 (head)
+
+## 2. fail-closed: migrating with no database key is refused
+    raise RuntimeError(
+RuntimeError: No SCANER_DB_KEY configured. For synthetic development only, set SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1.
+(refused as designed - F-SEC-005: no silent plaintext fallback)
+
+## 3. fresh upgrade of an ENCRYPTED (SQLCipher) database
+storage keys rewritten: 0 changed, 0 skipped
+alembic exit=0 duration=2s
+tables: 35
+  integration_tokens: True
+  pending_fills: True
+  user_mfa: True
+  sessions.mfa_satisfied: True
+  alembic revision: b2c3d4e5f6a7
+  cipher_version: 4.22.0 community
+
+## 4. existing-data upgrade on REAL populated data
+A copy of the REC-02 verification workspace (real encrypted vault objects)
+was reconstructed in its pre-REC-03 state: revision 25ea77d00143, storage
+keys in the Windows backslash form the legacy code wrote, REC-03 tables
+and sessions.mfa_satisfied absent. The owner's own workspaces were never
+read or written.
+
+### before
+  revision: 25ea77d00143
+  document_versions: 5 keys, 5 with backslashes
+  sample: vault\c1ef6a3f-c4de-4950-b53c-d63324ee63c9\81047046-3442-4914-a435-7f3eec9b3416\83cdc85c-49e9-431c-a111-4a78680a49ec.enc
+
+### upgrade
+storage keys rewritten: 7 changed, 0 skipped
+alembic exit=0 duration=1s
+
+### after
+  revision: b2c3d4e5f6a7
+  document_versions: 5 keys, 0 with backslashes
+  sample: vault/c1ef6a3f-c4de-4950-b53c-d63324ee63c9/81047046-3442-4914-a435-7f3eec9b3416/83cdc85c-49e9-431c-a111-4a78680a49ec.enc
+  REC-03 tables created: True
+  sessions.mfa_satisfied: True
+  POST-MIGRATION PROOF: 5 objects decrypt under the recorded key and
+  match their recorded plaintext hash, 0 failed

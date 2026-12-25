@@ -1,0 +1,14 @@
+SCANER REC-03 — restart persistence check (2026-12-25 18:52 UTC)
+Server restarted via: launcher.py restart --allow-no-frontend
+  stopped pid=14788 (forced termination after 10s), started pid=5480
+Data directory: C:\Users\hi\AppData\Local\Temp\claude\s\793980317272\scratchpad\rec03-wf
+
+documents after restart: 16
+  7941ae93 REC-03 form (filled)           versions=1 all_match=True
+  b0aebf0e REC-03 form                    versions=1 all_match=True
+  ddaaa593 REC-03 verification output     versions=1 all_match=True
+  49e7318f REC-03 passport                versions=2 all_match=True
+  96600e51 REC-03 form (filled)           versions=1 all_match=True
+profiles after restart: 4
+audit records after restart: 100
+RESTART PERSISTENCE: 5/5 sampled documents decrypt and match their recorded hash

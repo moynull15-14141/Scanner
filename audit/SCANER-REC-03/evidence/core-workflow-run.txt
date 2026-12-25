@@ -1,0 +1,14 @@
+SCANER core workflow verification against http://127.0.0.1:8765
+Fixture : 01_passport_clean.png  (sha256 2a6f770cbb24cfb7...)
+Expected: {'surname': 'CHOWDHURY', 'given_names': 'ARIF', 'document_number': 'SYN000142', 'date_of_birth': '1990-01-15', 'date_of_expiry': '2032-01-14', 'nationality': 'BGD', 'sex': 'M'}
+
+PASS  0. authenticate (synthetic workspace only)  (0.1s) role=admin workspace='REC-03 Synthetic Verification Workspace'
+PASS  1. import (immutable original, hash recorded)  (0.1s) document=49e7318f version=ef810505 sha256=2a6f770cbb24... verified byte-identical
+PASS  2. scan correction (derivative, original untouched)  (1.0s) corrected_version=9635113d corners=4 original immutable (hash re-verified)
+PASS  3. OCR of the CORRECTED version (ben+eng)  (1.7s) ocr_result=28b706fa words=36 mean_confidence=91.6 ground-truth values present
+PASS  4. field review (SIMULATED human verification)  (0.4s) identity=a9a8bb17 SIMULATED-verified=3 left_unverified(uncertain)=4
+PASS  5. profile from verified identity + readiness  (0.4s) profile=6bef56d5 eligible=3/4 (unverified correctly excluded)
+PASS  6. PDF operation (image_to_pdf, confirmed output)  (1.2s) pdf_document=ddaaa593 bytes=112329 pending confirmed once, replay refused
+PASS  7. form filling (read-back verified)  (0.8s) output=7941ae93 read-back full_name OK; notes empty; consent unset; proposed=1 blocked=1
+
+8/8 steps passed (8 attempted)

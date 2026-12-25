@@ -1,0 +1,46 @@
+{
+  "process_1_provision": "hcO7/SLYeWpI...",
+  "key_file_written": true,
+  "key_file_bytes": 296,
+  "process_2_retrieve": "hcO7/SLYeWpI...",
+  "same_key_across_processes": true,
+  "provider_status_probed": {
+    "provider": "windows_dpapi",
+    "os_keystore": true,
+    "platform": "win32",
+    "available": true,
+    "stored_key_present": true,
+    "state": "runtime_verified",
+    "runtime_verified": true,
+    "probe_performed": true,
+    "detail": "DPAPI protect/unprotect round-trip succeeded in this process."
+  },
+  "raw_key_present_in_file": false,
+  "blob_larger_than_key": true,
+  "key_management_status": {
+    "provider_order": [
+      "environment",
+      "os_keystore",
+      "synthetic_dev"
+    ],
+    "environment_key_present": false,
+    "workspace_has_encrypted_data": false,
+    "env": "development",
+    "plaintext_synthetic_allowed": false,
+    "db_key_configured": false,
+    "os_keystore": {
+      "provider": "windows_dpapi",
+      "os_keystore": true,
+      "platform": "win32",
+      "available": true,
+      "stored_key_present": true,
+      "state": "runtime_verified",
+      "runtime_verified": true,
+      "probe_performed": true,
+      "detail": "DPAPI protect/unprotect round-trip succeeded in this process."
+    },
+    "active_provider": "os_keystore",
+    "master_key_resolved": true,
+    "state": "runtime_verified"
+  }
+}
