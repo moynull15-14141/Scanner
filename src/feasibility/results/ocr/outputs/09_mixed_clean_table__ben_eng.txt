@@ -1,0 +1,8 @@
+SYNTHETIC TEST DOCUMENT
+Field / ক্ষেত্র Value / মান
+Name / নাম Arif Chowdhury
+0// শহর 1[018149 / ঢাকা
+Amount / পরিমাণ 12,500 BDT
+Date / তারিখ 12 January 2027
+Ref / রেফারেন্স ~=SCN-2027-00142
+Fictitious synthetic content - not a real document

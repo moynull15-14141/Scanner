@@ -1,0 +1,258 @@
+{
+  "fixtures": [
+    {
+      "id": "01_passport_clean",
+      "kind": "passport",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/01_passport_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001422BGD9001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [],
+      "sha256": "2a6f770cbb24cfb7b5518eca9246ac74d5ef7753ed07e1c80b0459eeab5c3008"
+    },
+    {
+      "id": "02_passport_degraded",
+      "kind": "passport",
+      "variant": "blur_noise",
+      "file": "fixtures/identity-synthetic/02_passport_degraded.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001422BGD9001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [],
+      "sha256": "5f91027865387d1d02f163a5651da5c2d4c7f3331b376e2382accee2ab7b7c2d"
+    },
+    {
+      "id": "03_passport_bad_checksum",
+      "kind": "passport",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/03_passport_bad_checksum.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001420BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001420BGD9001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [
+        "checksum_invalid"
+      ],
+      "sha256": "d07c96465d9dee3a10133c2689292fa3c0d39df93a71ce040fa2d036def2491f"
+    },
+    {
+      "id": "04_passport_conflict",
+      "kind": "passport",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/04_passport_conflict.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURI\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 16 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001422BGD9001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [
+        "visual_mrz_conflict"
+      ],
+      "sha256": "408caacc35f52133477d9f0da1d5b5600ced5a6600a1d5c2271517f9c800583c"
+    },
+    {
+      "id": "05_passport_missing_visual_field",
+      "kind": "passport",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/05_passport_missing_visual_field.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001422BGD9001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [
+        "visual_field_missing"
+      ],
+      "sha256": "2db519edb5a2122b5a073ef95dce8af92929d893eb4b0dc15b73be7a74036733"
+    },
+    {
+      "id": "06_passport_mrz_corrupt_char",
+      "kind": "passport",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/06_passport_mrz_corrupt_char.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<\nSYN0001422BGDO001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "ground_truth_mrz": [
+        "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "SYN0001422BGDO001158M32011410123456789<<<<78"
+      ],
+      "expected_fields": {
+        "surname": "CHOWDHURY",
+        "given_names": "ARIF",
+        "document_number": "SYN000142",
+        "date_of_birth": "1990-01-15",
+        "date_of_expiry": "2032-01-14",
+        "nationality": "BGD",
+        "sex": "M"
+      },
+      "expected_flags": [
+        "mrz_validation_failed"
+      ],
+      "sha256": "702ce673c5854ef57b06da9e6575b17970e98021c0bdbf3f5ad8744ed83a846c"
+    },
+    {
+      "id": "07_nid_english_clean",
+      "kind": "nid_en",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/07_nid_english_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "Arif Chowdhury",
+        "father": "Abdul Karim",
+        "mother": "Fatema Begum",
+        "date_of_birth": "1990-01-15",
+        "nid_number": "0123456789",
+        "address": "House 12, Road 5, Dhaka"
+      },
+      "expected_flags": [],
+      "sha256": "ce469a1a46f30cc5177623f6618facc0101f543145962a493196a00160aa72e4"
+    },
+    {
+      "id": "08_nid_bangla_clean",
+      "kind": "nid_bn",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/08_nid_bangla_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nনাম: আরিফ চৌধুরী\nপিতা: আব্দুল করিম\nমাতা: ফাতেমা বেগম\nজন্ম তারিখ: ১৫ জানুয়ারি ১৯৯০\nএনআইডি নম্বর: ০১২৩৪৫৬৭৮৯\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "আরিফ চৌধুরী",
+        "father": "আব্দুল করিম",
+        "mother": "ফাতেমা বেগম",
+        "date_of_birth": "1990-01-15",
+        "nid_number": "0123456789",
+        "address": "বাড়ি ১২, সড়ক ৫, ঢাকা"
+      },
+      "expected_flags": [],
+      "sha256": "c936642a6f73cb436961d15595dbf6b1fb1166d602fd8db47b451bc4cf62bd4d"
+    },
+    {
+      "id": "09_nid_bangla_degraded",
+      "kind": "nid_bn",
+      "variant": "jpeg_blur",
+      "file": "fixtures/identity-synthetic/09_nid_bangla_degraded.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nনাম: আরিফ চৌধুরী\nপিতা: আব্দুল করিম\nমাতা: ফাতেমা বেগম\nজন্ম তারিখ: ১৫ জানুয়ারি ১৯৯০\nএনআইডি নম্বর: ০১২৩৪৫৬৭৮৯\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "আরিফ চৌধুরী",
+        "father": "আব্দুল করিম",
+        "mother": "ফাতেমা বেগম",
+        "date_of_birth": "1990-01-15",
+        "nid_number": "0123456789",
+        "address": "বাড়ি ১২, সড়ক ৫, ঢাকা"
+      },
+      "expected_flags": [],
+      "sha256": "a166b4c20cdf06f634ca8c125da0d0e6117641617354a1b10db3a17e358ac8eb"
+    },
+    {
+      "id": "10_nid_english_missing_field",
+      "kind": "nid_en",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/10_nid_english_missing_field.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "Arif Chowdhury",
+        "father": null,
+        "mother": "Fatema Begum",
+        "date_of_birth": "1990-01-15",
+        "nid_number": "0123456789",
+        "address": "House 12, Road 5, Dhaka"
+      },
+      "expected_flags": [
+        "field_missing"
+      ],
+      "sha256": "2fdf5fd3a8099e3928c66cf7e78548ac2d5ca8bbdb9646402fed59d0bd0d9241"
+    },
+    {
+      "id": "11_nid_english_conflict",
+      "kind": "nid_en",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/11_nid_english_conflict.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nDate of Birth: 16 Jan 1990\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "Arif Chowdhury",
+        "father": "Abdul Karim",
+        "mother": "Fatema Begum",
+        "date_of_birth": "1990-01-15",
+        "nid_number": "0123456789",
+        "address": "House 12, Road 5, Dhaka"
+      },
+      "expected_flags": [
+        "field_conflict"
+      ],
+      "sha256": "821af1766959f0c6e610ff447944dc5a888b88fa1295a9605e1406be1e960e82"
+    },
+    {
+      "id": "12_nid_ambiguous_date",
+      "kind": "nid_en",
+      "variant": "clean",
+      "file": "fixtures/identity-synthetic/12_nid_ambiguous_date.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 03/04/1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "ground_truth_mrz": null,
+      "expected_fields": {
+        "name": "Arif Chowdhury",
+        "father": "Abdul Karim",
+        "mother": "Fatema Begum",
+        "date_of_birth": null,
+        "nid_number": "0123456789",
+        "address": "House 12, Road 5, Dhaka"
+      },
+      "expected_flags": [
+        "date_ambiguous"
+      ],
+      "sha256": "1df5984775e1267c2e83ed2abc3bc93c8ddfd609d025f9cd9eb8f53778dea948"
+    }
+  ]
+}

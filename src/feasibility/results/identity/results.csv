@@ -1,0 +1,13 @@
+id,kind,variant,ocr_config,ocr_cer,ocr_wer,fields_exact,fields_total,seconds,flags,expected_flags,mrz_checksum_all_valid
+01_passport_clean,passport,clean,eng,0.0358,0.0556,7,7,1.294,mrz_line1_filler_padded;visual_mrz_conflict,,True
+02_passport_degraded,passport,blur_noise,eng,0.0478,0.0278,7,7,1.517,mrz_line1_filler_padded,,True
+03_passport_bad_checksum,passport,clean,eng,0.0358,0.0556,7,7,1.303,checksum_invalid;mrz_line1_filler_padded;mrz_validation_failed;visual_mrz_conflict,checksum_invalid,False
+04_passport_conflict,passport,clean,eng,0.0358,0.0556,7,7,1.261,mrz_line1_filler_padded;visual_mrz_conflict,visual_mrz_conflict,True
+05_passport_missing_visual_field,passport,clean,eng,0.0423,0.0667,7,7,1.17,date_of_expiry_missing;mrz_line1_filler_padded;visual_field_missing;visual_mrz_conflict,visual_field_missing,True
+06_passport_mrz_corrupt_char,passport,clean,eng,0.0388,0.0833,6,7,1.187,checksum_invalid;mrz_line1_filler_padded;mrz_validation_failed;visual_mrz_conflict,mrz_validation_failed,False
+07_nid_english_clean,nid_en,clean,eng,0.0,0.0,6,6,0.477,,,
+08_nid_bangla_clean,nid_bn,clean,ben+eng,0.0,0.0,6,6,0.566,,,
+09_nid_bangla_degraded,nid_bn,jpeg_blur,ben+eng,0.0,0.0,6,6,0.645,,,
+10_nid_english_missing_field,nid_en,clean,eng,0.0,0.0,6,6,0.439,father_missing,field_missing,
+11_nid_english_conflict,nid_en,clean,eng,0.0,0.0,5,6,0.504,date_of_birth_conflict,field_conflict,
+12_nid_ambiguous_date,nid_en,clean,eng,0.0,0.0,6,6,0.486,date_of_birth_ambiguous,date_ambiguous,

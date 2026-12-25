@@ -1,0 +1,85 @@
+{
+  "batch": "SCANER-PH-02.06",
+  "summary": {
+    "tests": 15,
+    "passed": 15,
+    "runtime": "Node v24.22.1 + jsdom 25.0.1 (no Chrome/Edge in VM; manifest statically validated, logic runtime-tested on synthetic DOM)"
+  },
+  "tests": [
+    {
+      "test": "manifest_mv3_minimal_permissions",
+      "passed": true,
+      "detail": "[\"activeTab\",\"scripting\",\"storage\"]"
+    },
+    {
+      "test": "plain_field_detection_and_mapping",
+      "passed": true,
+      "detail": "{\"full_name\":\"ready\",\"date_of_birth\":\"ready\",\"nid_number\":\"ready\",\"address\":\"existing_value_needs_confirmation\",\"service\":\"ready\",\"consent\":\"ready\"}"
+    },
+    {
+      "test": "existing_value_flagged_not_silent",
+      "passed": true,
+      "detail": "existing_value_needs_confirmation"
+    },
+    {
+      "test": "password_and_otp_blocked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "fill_requires_preview_confirmation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "fill_text_date_dropdown_checkbox",
+      "passed": true,
+      "detail": "filled=5"
+    },
+    {
+      "test": "existing_value_not_overwritten_without_confirmation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "form_not_submitted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "overwrite_only_with_explicit_confirmation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "unverified_critical_fields_blocked",
+      "passed": true,
+      "detail": "blocked_unverified_critical,blocked_unverified_critical,blocked_unverified_critical"
+    },
+    {
+      "test": "duplicate_name_fields_ambiguous",
+      "passed": true,
+      "detail": "ready,ambiguous_needs_manual_mapping"
+    },
+    {
+      "test": "dynamic_field_detected_after_mutation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "manual_mapping_resolves_ambiguity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "test": "iframe_restriction_reported",
+      "passed": true,
+      "detail": "[{\"src\":\"https://example.invalid/frame\",\"accessible\":false,\"note\":\"cross-origin/inaccessible: cannot fill\"}]"
+    },
+    {
+      "test": "react_controlled_input_native_setter",
+      "passed": true,
+      "detail": "Arif Chowdhury"
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "batch": "SCANER-PH-02.05",
+  "summary": {
+    "tests": 15,
+    "passed": 15,
+    "source_images_unchanged": true,
+    "dependencies": {
+      "pypdf": "5.1.0",
+      "reportlab": "4.2.5",
+      "chardet": "7.8.0 (reportlab transitive)",
+      "poppler_system": "24.02.0 (inspection only)",
+      "tesseract_workspace_local": "5.3.4"
+    }
+  },
+  "tests": [
+    {
+      "test": "image_to_a4_portrait",
+      "passed": true,
+      "detail": {
+        "page_size_pt": [
+          595.3,
+          841.9
+        ],
+        "margin_pt": 36,
+        "placed_rect_pt": [
+          36.0,
+          50.9,
+          523.3,
+          740.2
+        ],
+        "source_aspect": 0.707,
+        "placed_aspect": 0.707,
+        "aspect_preserved": true
+      },
+      "seconds": 0.516
+    },
+    {
+      "test": "image_to_a4_landscape",
+      "passed": true,
+      "detail": {
+        "page_size_pt": [
+          841.9,
+          595.3
+        ],
+        "margin_pt": 36,
+        "placed_rect_pt": [
+          236.0,
+          36.0,
+          369.9,
+          523.3
+        ],
+        "source_aspect": 0.707,
+        "placed_aspect": 0.707,
+        "aspect_preserved": true
+      },
+      "seconds": 0.516
+    },
+    {
+      "test": "native_english_text_extraction",
+      "passed": true,
+      "detail": {
+        "cer": 0.0,
+        "cer_no_whitespace": 0.0,
+        "extracted": "SYNTHETIC TEST DOCUMENT\nName: Arif Chowdhury\nReference: SCN-2027-00142\nDate: 12 January 2027\nAmount: 12,500 BDT\nStatus: Pending Review\n"
+      },
+      "seconds": 0.023
+    },
+    {
+      "test": "native_bangla_text_extraction",
+      "passed": true,
+      "detail": {
+        "cer": 0.053,
+        "cer_no_whitespace": 0.0,
+        "extracted": "সিনথেটিক\n \nপরীক্ষা\n \nনথি\nনাম\n: \nআরিফ\n \nচৌধুরী\nরেফারেন্স\n: SCN-2027-00142\nতারিখ\n: \n১২\n \nজানুয়ারি\n \n২০২৭\nপরিমাণ\n: \n১২\n,\n৫০০\n \nটাকা\nঅবস্থা\n: \nপর্যালোচনা\n \nবাকি\n"
+      },
+      "seconds": 0.031
+    },
+    {
+      "test": "scanned_pdf_has_no_native_text",
+      "passed": true,
+      "detail": {
+        "extracted_chars": 0
+      },
+      "seconds": 0.002
+    },
+    {
+      "test": "searchable_pdf_english",
+      "passed": true,
+      "detail": {
+        "ocr_words": 39,
+        "layer_vs_ocr_cer": 0.0,
+        "extracted_sample": "SYNTHETIC\nTEST\nDOCUMENT\nApplication\nForm\nName:\nArif\nChowdhury\nDate:\n12\nJanuary\n2027\nReference:\nSCN-2027-00142\nAmount:\n12,500\nBDT\nPhone:\n0100"
+      },
+      "seconds": 1.672
+    },
+    {
+      "test": "searchable_pdf_bangla",
+      "passed": true,
+      "detail": {
+        "ocr_words": 39,
+        "layer_vs_ocr_cer": 0.0,
+        "extracted_sample": "SYNTHETIC\nTEST\nDOCUMENT\nআবেদন\nফরম\nনাম:\nআরিফ\nচৌধুরী\nতারিখ:\n১২\nজানুয়ারি\n২০২৭\nরেফারেন্স:\nSCN-2027-00142\nপরিমাণ:\n১২,৫০০\nটাকা\nফোন:\n০১০০০-০০০০০০\n"
+      },
+      "seconds": 2.065
+    },
+    {
+      "test": "searchable_pdf_mixed",
+      "passed": true,
+      "detail": {
+        "ocr_words": 48,
+        "layer_vs_ocr_cer": 0.0,
+        "extracted_sample": "SYNTHETIC\nTEST\nDOCUMENT\nApplication\n/\nআবেদন\nName\n/\nata:\nArif\nChowdhury\nনাম\n(Bangla):\nআরিফ\nচৌধুরী\nDate\n/\nতারিখ:\n12\nJanuary\n2027\nReference:\nSC"
+      },
+      "seconds": 2.209
+    },
+    {
+      "test": "editable_extracted_text",
+      "passed": true,
+      "detail": {
+        "edited_sample": "SYNTHETIC TEST DOCUMENT\nName: Arif Chowdhury\nReference: SCN-2027-00142\nDate: 12 January 2027\nAmount: 12,500 BDT\nStatus: Approved\n"
+      },
+      "seconds": 0.014
+    },
+    {
+      "test": "merge_3_pdfs",
+      "passed": true,
+      "detail": {
+        "pages": 3
+      },
+      "seconds": 0.025
+    },
+    {
+      "test": "split_single_page",
+      "passed": true,
+      "detail": {
+        "pages": 1
+      },
+      "seconds": 0.017
+    },
+    {
+      "test": "reorder_and_rotate",
+      "passed": true,
+      "detail": {
+        "rotations": [
+          90,
+          0,
+          0
+        ]
+      },
+      "seconds": 0.022
+    },
+    {
+      "test": "basic_compression",
+      "passed": true,
+      "detail": {
+        "sizes_bytes": {
+          "uncompressed_image.pdf": 113654,
+          "compressed_image.pdf": 42999,
+          "compressed_final.pdf": 42461
+        },
+        "reduction_pct": 62.6
+      },
+      "seconds": 0.276
+    },
+    {
+      "test": "acroform_discovery_and_filling",
+      "passed": true,
+      "detail": {
+        "discovered_fields": [
+          "consent",
+          "date_of_birth",
+          "full_name",
+          "service"
+        ],
+        "filled_values": {
+          "full_name": "Arif Chowdhury",
+          "date_of_birth": "1990-01-15",
+          "service": "Document Processing",
+          "consent": "/Yes"
+        }
+      },
+      "seconds": 0.028
+    },
+    {
+      "test": "password_protected_pdf",
+      "passed": true,
+      "detail": {
+        "wrong_password_decrypt_ok": false,
+        "authorized_decrypt_ok": true
+      },
+      "seconds": 0.058
+    }
+  ],
+  "limitations": [
+    "XFA forms: pypdf/ReportLab do not render or fill XFA; XFA PDFs need a dedicated engine and are out of scope.",
+    "Signed PDFs: signature validation/preservation not tested; rewriting a signed PDF with pypdf can invalidate signatures.",
+    "Bangla native-text generation with ReportLab TTFont has no complex-text shaping; searchable-layer Bangla relies on OCR word text and extraction fidelity was measured, visual shaping of generated Bangla must be checked before production use.",
+    "Compression tested is image downscale/re-encode plus content-stream compression, not full PDF optimization (font subsetting/object streams).",
+    "Password handling tested only with an authorized synthetic test password; no password recovery or bypass attempted."
+  ]
+}

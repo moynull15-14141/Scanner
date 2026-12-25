@@ -1,0 +1,288 @@
+{
+  "canvas": [
+    1000,
+    1400
+  ],
+  "corner_order": "TL,TR,BR,BL",
+  "fixtures": [
+    {
+      "id": "01_clean_small_a4",
+      "description": "Small document centred on A4-ratio background",
+      "file": "fixtures/synthetic/01_clean_small_a4.png",
+      "ground_truth_corners": [
+        [
+          [
+            270,
+            330
+          ],
+          [
+            730,
+            330
+          ],
+          [
+            730,
+            1010
+          ],
+          [
+            270,
+            1010
+          ]
+        ]
+      ],
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "sha256": "878f08fedcc70ce8667e85cb9dc408e3486060d18a4fbbfa4631d9c6ea23985c"
+    },
+    {
+      "id": "02_rotated_18deg",
+      "description": "Document rotated 18 degrees",
+      "file": "fixtures/synthetic/02_rotated_18deg.png",
+      "ground_truth_corners": [
+        [
+          [
+            363.7313684065381,
+            245.65337016365436
+          ],
+          [
+            877.3018872059209,
+            412.5225471261259
+          ],
+          [
+            636.2686315934619,
+            1154.3466298363455
+          ],
+          [
+            122.6981127940791,
+            987.4774528738741
+          ]
+        ]
+      ],
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "sha256": "f21f3bb9ea2d3c3396a5582009066061f40acd25783fee19926fff2b20c67f26"
+    },
+    {
+      "id": "03_perspective",
+      "description": "Perspective-distorted document",
+      "file": "fixtures/synthetic/03_perspective.png",
+      "ground_truth_corners": [
+        [
+          [
+            215,
+            235
+          ],
+          [
+            825,
+            345
+          ],
+          [
+            745,
+            1185
+          ],
+          [
+            150,
+            1045
+          ]
+        ]
+      ],
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "sha256": "33e42143f6c0d21770afcb8fc37f25a1cf663d40a0edf2b01dc38decaae6ec1e"
+    },
+    {
+      "id": "04_low_contrast",
+      "description": "Low-contrast document on similar background",
+      "file": "fixtures/synthetic/04_low_contrast.png",
+      "ground_truth_corners": [
+        [
+          [
+            220,
+            260
+          ],
+          [
+            780,
+            260
+          ],
+          [
+            780,
+            1140
+          ],
+          [
+            220,
+            1140
+          ]
+        ]
+      ],
+      "expectation": "challenge",
+      "supported_clean": false,
+      "sha256": "35c4d4adefb7f8bfd33b9ade50ea5effbd75608bac4dbbb517045ea11f6460a0"
+    },
+    {
+      "id": "05_blurred",
+      "description": "Blurred document (Gaussian blur, kernel 21)",
+      "file": "fixtures/synthetic/05_blurred.png",
+      "ground_truth_corners": [
+        [
+          [
+            167.0557003683341,
+            342.86124077219023
+          ],
+          [
+            721.6058188636136,
+            264.9243042345535
+          ],
+          [
+            832.9442996316659,
+            1057.1387592278097
+          ],
+          [
+            278.39418113638646,
+            1135.0756957654464
+          ]
+        ]
+      ],
+      "expectation": "challenge",
+      "supported_clean": false,
+      "sha256": "016b7b72ae4d9fbf8ce3f7c7028dbaf9c186fe15116a13f4f30cbd3c626d762c"
+    },
+    {
+      "id": "06_cluttered",
+      "description": "Document on cluttered background",
+      "file": "fixtures/synthetic/06_cluttered.png",
+      "ground_truth_corners": [
+        [
+          [
+            263.3452546039449,
+            272.9232721377477
+          ],
+          [
+            820.2775160101779,
+            331.45921156763364
+          ],
+          [
+            736.6547453960551,
+            1127.0767278622523
+          ],
+          [
+            179.7224839898221,
+            1068.5407884323663
+          ]
+        ]
+      ],
+      "expectation": "challenge",
+      "supported_clean": false,
+      "sha256": "cb97d7d53e19fc856b276d9bf8b56cddc13f1a680bcc415c85a4c85c9216209d"
+    },
+    {
+      "id": "07_multiple_documents",
+      "description": "Two documents in one frame (ambiguous)",
+      "file": "fixtures/synthetic/07_multiple_documents.png",
+      "ground_truth_corners": [
+        [
+          [
+            70,
+            330
+          ],
+          [
+            450,
+            330
+          ],
+          [
+            450,
+            920
+          ],
+          [
+            70,
+            920
+          ]
+        ],
+        [
+          [
+            550,
+            430
+          ],
+          [
+            930,
+            430
+          ],
+          [
+            930,
+            1020
+          ],
+          [
+            550,
+            1020
+          ]
+        ]
+      ],
+      "expectation": "ambiguous_manual_required",
+      "supported_clean": false,
+      "sha256": "fb6f6ef4fd755c105823cc98c62e98c03e2a3dfe5ed202ee6c4d6d9fcaee360d"
+    },
+    {
+      "id": "08_partially_clipped",
+      "description": "Document partially outside the frame",
+      "file": "fixtures/synthetic/08_partially_clipped.png",
+      "ground_truth_corners": [
+        [
+          [
+            -130,
+            270
+          ],
+          [
+            620,
+            205
+          ],
+          [
+            705,
+            1125
+          ],
+          [
+            -45,
+            1225
+          ]
+        ]
+      ],
+      "expectation": "partial_manual_required",
+      "supported_clean": false,
+      "sha256": "79266052675c62db2741a1f50c254b69101be6255f28f4d72f57cf31632b32c7"
+    },
+    {
+      "id": "09_invalid_no_document",
+      "description": "Invalid input: background noise, no document",
+      "file": "fixtures/synthetic/09_invalid_no_document.png",
+      "ground_truth_corners": [],
+      "expectation": "no_detection_expected",
+      "supported_clean": false,
+      "sha256": "bd038ffeb028fcbebeeebfce72750a52a10750de26c198227d037556002b8b8d"
+    },
+    {
+      "id": "10_clean_shadow",
+      "description": "Clean document, slight rotation, soft shadow",
+      "file": "fixtures/synthetic/10_clean_shadow.png",
+      "ground_truth_corners": [
+        [
+          [
+            174.22723219664243,
+            317.0092444071306
+          ],
+          [
+            741.1047125565583,
+            257.42802034456804
+          ],
+          [
+            825.7727678033575,
+            1062.9907555928694
+          ],
+          [
+            258.89528744344176,
+            1122.571979655432
+          ]
+        ]
+      ],
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "sha256": "294ecd0fd3df1168a8e20623da01af58519b7c60bcacb71f3b4df5aed2ae5cd1"
+    }
+  ]
+}

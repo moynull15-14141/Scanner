@@ -1,0 +1,420 @@
+{
+  "batch": "SCANER-PH-02.02",
+  "summary": {
+    "fixtures": 10,
+    "supported_clean": 4,
+    "supported_clean_iou_gte_0_90": 4,
+    "mean_processing_ms": 96.6,
+    "all_sources_unchanged": true,
+    "contact_sheet": "results/previews/contact-sheet.png"
+  },
+  "results": [
+    {
+      "id": "01_clean_small_a4",
+      "description": "Small document centred on A4-ratio background",
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "status": "auto_detected",
+      "strategy": "adaptive_inv",
+      "detected_corners": [
+        [
+          270.0,
+          329.0
+        ],
+        [
+          731.0,
+          330.0
+        ],
+        [
+          730.0,
+          1011.0
+        ],
+        [
+          269.0,
+          1010.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9964,
+      "critical_content_retention_geometric": 1.0,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": 0.12,
+      "output_size": [
+        461,
+        681
+      ],
+      "output_file": "results/outputs/01_clean_small_a4_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 577.2,
+        "mean_brightness": 192.1,
+        "contrast_std": 35.0,
+        "warnings": []
+      },
+      "processing_ms": 258.3,
+      "sha256_before": "878f08fedcc70ce8667e85cb9dc408e3486060d18a4fbbfa4631d9c6ea23985c",
+      "sha256_after": "878f08fedcc70ce8667e85cb9dc408e3486060d18a4fbbfa4631d9c6ea23985c",
+      "source_unchanged": true
+    },
+    {
+      "id": "02_rotated_18deg",
+      "description": "Document rotated 18 degrees",
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "status": "auto_detected",
+      "strategy": "adaptive_inv",
+      "detected_corners": [
+        [
+          363.0,
+          245.0
+        ],
+        [
+          878.0,
+          411.0
+        ],
+        [
+          637.0,
+          1155.0
+        ],
+        [
+          122.0,
+          989.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9954,
+      "critical_content_retention_geometric": 1.0,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": 17.87,
+      "output_size": [
+        541,
+        782
+      ],
+      "output_file": "results/outputs/02_rotated_18deg_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 606.5,
+        "mean_brightness": 126.8,
+        "contrast_std": 75.6,
+        "warnings": []
+      },
+      "processing_ms": 85.9,
+      "sha256_before": "f21f3bb9ea2d3c3396a5582009066061f40acd25783fee19926fff2b20c67f26",
+      "sha256_after": "f21f3bb9ea2d3c3396a5582009066061f40acd25783fee19926fff2b20c67f26",
+      "source_unchanged": true
+    },
+    {
+      "id": "03_perspective",
+      "description": "Perspective-distorted document",
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "status": "auto_detected",
+      "strategy": "adaptive_inv",
+      "detected_corners": [
+        [
+          216.0,
+          234.0
+        ],
+        [
+          826.0,
+          345.0
+        ],
+        [
+          744.0,
+          1186.0
+        ],
+        [
+          149.0,
+          1045.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9968,
+      "critical_content_retention_geometric": 0.9993,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": 10.31,
+      "output_size": [
+        620,
+        844
+      ],
+      "output_file": "results/outputs/03_perspective_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 535.1,
+        "mean_brightness": 133.9,
+        "contrast_std": 81.2,
+        "warnings": []
+      },
+      "processing_ms": 83.8,
+      "sha256_before": "33e42143f6c0d21770afcb8fc37f25a1cf663d40a0edf2b01dc38decaae6ec1e",
+      "sha256_after": "33e42143f6c0d21770afcb8fc37f25a1cf663d40a0edf2b01dc38decaae6ec1e",
+      "source_unchanged": true
+    },
+    {
+      "id": "04_low_contrast",
+      "description": "Low-contrast document on similar background",
+      "expectation": "challenge",
+      "supported_clean": false,
+      "status": "no_detection",
+      "strategy": null,
+      "detected_corners": null,
+      "candidate_count": 0,
+      "iou": null,
+      "critical_content_retention_geometric": null,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": null,
+      "output_size": [
+        560,
+        880
+      ],
+      "output_file": "results/outputs/04_low_contrast_manual_fallback.png",
+      "manual_fallback_used": true,
+      "quality": {
+        "laplacian_variance": 22.2,
+        "mean_brightness": 219.7,
+        "contrast_std": 11.3,
+        "warnings": [
+          "possibly_blurred",
+          "low_contrast"
+        ]
+      },
+      "processing_ms": 70.6,
+      "sha256_before": "35c4d4adefb7f8bfd33b9ade50ea5effbd75608bac4dbbb517045ea11f6460a0",
+      "sha256_after": "35c4d4adefb7f8bfd33b9ade50ea5effbd75608bac4dbbb517045ea11f6460a0",
+      "source_unchanged": true
+    },
+    {
+      "id": "05_blurred",
+      "description": "Blurred document (Gaussian blur, kernel 21)",
+      "expectation": "challenge",
+      "supported_clean": false,
+      "status": "auto_detected",
+      "strategy": "otsu",
+      "detected_corners": [
+        [
+          176.0,
+          350.0
+        ],
+        [
+          712.0,
+          273.0
+        ],
+        [
+          824.0,
+          1050.0
+        ],
+        [
+          288.0,
+          1127.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9489,
+      "critical_content_retention_geometric": 0.9489,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": -8.17,
+      "output_size": [
+        541,
+        785
+      ],
+      "output_file": "results/outputs/05_blurred_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 1.5,
+        "mean_brightness": 131.0,
+        "contrast_std": 72.6,
+        "warnings": [
+          "possibly_blurred"
+        ]
+      },
+      "processing_ms": 71.9,
+      "sha256_before": "016b7b72ae4d9fbf8ce3f7c7028dbaf9c186fe15116a13f4f30cbd3c626d762c",
+      "sha256_after": "016b7b72ae4d9fbf8ce3f7c7028dbaf9c186fe15116a13f4f30cbd3c626d762c",
+      "source_unchanged": true
+    },
+    {
+      "id": "06_cluttered",
+      "description": "Document on cluttered background",
+      "expectation": "challenge",
+      "supported_clean": false,
+      "status": "auto_detected",
+      "strategy": "otsu",
+      "detected_corners": [
+        [
+          269.0,
+          280.0
+        ],
+        [
+          813.0,
+          337.0
+        ],
+        [
+          731.0,
+          1120.0
+        ],
+        [
+          187.0,
+          1063.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9612,
+      "critical_content_retention_geometric": 0.9612,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": 5.98,
+      "output_size": [
+        546,
+        787
+      ],
+      "output_file": "results/outputs/06_cluttered_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 656.8,
+        "mean_brightness": 170.2,
+        "contrast_std": 55.5,
+        "warnings": []
+      },
+      "processing_ms": 71.9,
+      "sha256_before": "cb97d7d53e19fc856b276d9bf8b56cddc13f1a680bcc415c85a4c85c9216209d",
+      "sha256_after": "cb97d7d53e19fc856b276d9bf8b56cddc13f1a680bcc415c85a4c85c9216209d",
+      "source_unchanged": true
+    },
+    {
+      "id": "07_multiple_documents",
+      "description": "Two documents in one frame (ambiguous)",
+      "expectation": "ambiguous_manual_required",
+      "supported_clean": false,
+      "status": "ambiguous_multiple_documents",
+      "strategy": null,
+      "detected_corners": null,
+      "candidate_count": 2,
+      "iou": null,
+      "critical_content_retention_geometric": null,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": null,
+      "output_size": [
+        380,
+        590
+      ],
+      "output_file": "results/outputs/07_multiple_documents_manual_fallback.png",
+      "manual_fallback_used": true,
+      "quality": {
+        "laplacian_variance": 962.3,
+        "mean_brightness": 136.5,
+        "contrast_std": 73.0,
+        "warnings": []
+      },
+      "processing_ms": 94.9,
+      "sha256_before": "fb6f6ef4fd755c105823cc98c62e98c03e2a3dfe5ed202ee6c4d6d9fcaee360d",
+      "sha256_after": "fb6f6ef4fd755c105823cc98c62e98c03e2a3dfe5ed202ee6c4d6d9fcaee360d",
+      "source_unchanged": true
+    },
+    {
+      "id": "08_partially_clipped",
+      "description": "Document partially outside the frame",
+      "expectation": "partial_manual_required",
+      "supported_clean": false,
+      "status": "no_detection",
+      "strategy": null,
+      "detected_corners": null,
+      "candidate_count": 0,
+      "iou": null,
+      "critical_content_retention_geometric": null,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": null,
+      "output_size": [
+        756,
+        958
+      ],
+      "output_file": "results/outputs/08_partially_clipped_manual_fallback.png",
+      "manual_fallback_used": true,
+      "quality": {
+        "laplacian_variance": 464.3,
+        "mean_brightness": 153.4,
+        "contrast_std": 80.2,
+        "warnings": []
+      },
+      "processing_ms": 64.1,
+      "sha256_before": "79266052675c62db2741a1f50c254b69101be6255f28f4d72f57cf31632b32c7",
+      "sha256_after": "79266052675c62db2741a1f50c254b69101be6255f28f4d72f57cf31632b32c7",
+      "source_unchanged": true
+    },
+    {
+      "id": "09_invalid_no_document",
+      "description": "Invalid input: background noise, no document",
+      "expectation": "no_detection_expected",
+      "supported_clean": false,
+      "status": "no_detection",
+      "strategy": null,
+      "detected_corners": null,
+      "candidate_count": 0,
+      "iou": null,
+      "critical_content_retention_geometric": null,
+      "corner_marker_retention": null,
+      "detected_top_edge_angle_deg": null,
+      "output_size": null,
+      "output_file": null,
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 3.8,
+        "mean_brightness": 129.5,
+        "contrast_std": 2.6,
+        "warnings": [
+          "possibly_blurred",
+          "low_contrast"
+        ]
+      },
+      "processing_ms": 91.7,
+      "sha256_before": "bd038ffeb028fcbebeeebfce72750a52a10750de26c198227d037556002b8b8d",
+      "sha256_after": "bd038ffeb028fcbebeeebfce72750a52a10750de26c198227d037556002b8b8d",
+      "source_unchanged": true
+    },
+    {
+      "id": "10_clean_shadow",
+      "description": "Clean document, slight rotation, soft shadow",
+      "expectation": "auto_detect",
+      "supported_clean": true,
+      "status": "auto_detected",
+      "strategy": "adaptive_inv",
+      "detected_corners": [
+        [
+          173.0,
+          318.0
+        ],
+        [
+          742.0,
+          257.0
+        ],
+        [
+          827.0,
+          1063.0
+        ],
+        [
+          258.0,
+          1123.0
+        ]
+      ],
+      "candidate_count": 1,
+      "iou": 0.9954,
+      "critical_content_retention_geometric": 0.9996,
+      "corner_marker_retention": 1.0,
+      "detected_top_edge_angle_deg": -6.12,
+      "output_size": [
+        572,
+        810
+      ],
+      "output_file": "results/outputs/10_clean_shadow_corrected.png",
+      "manual_fallback_used": false,
+      "quality": {
+        "laplacian_variance": 545.8,
+        "mean_brightness": 179.6,
+        "contrast_std": 51.3,
+        "warnings": []
+      },
+      "processing_ms": 72.9,
+      "sha256_before": "294ecd0fd3df1168a8e20623da01af58519b7c60bcacb71f3b4df5aed2ae5cd1",
+      "sha256_after": "294ecd0fd3df1168a8e20623da01af58519b7c60bcacb71f3b4df5aed2ae5cd1",
+      "source_unchanged": true
+    }
+  ]
+}

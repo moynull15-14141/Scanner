@@ -1,0 +1,8 @@
+SYNTHETIC TEST DOCUMENT
+Field /cea_ Value / ata
+Name / ara Arif Chowdhury
+City /*@a =: Dhaka / viet
+Amount / afaaty 12,500 BDT
+Date / ofa 12 January 2027
+Ref / Gatti ~=SCN-2027-00142
+Fictitious synthetic content - not a real document

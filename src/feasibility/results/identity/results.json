@@ -1,0 +1,4191 @@
+{
+  "batch": "SCANER-PH-02.04",
+  "summary": {
+    "fixtures": 12,
+    "parser_unit_tests": {
+      "total": 7,
+      "correct": 7
+    },
+    "mean_ocr_cer": 0.0197,
+    "mean_ocr_wer": 0.0287,
+    "end_to_end_fields_exact": 76,
+    "end_to_end_fields_total": 78,
+    "visual_only_fields_exact": 69,
+    "mrz_checksum_all_valid_fixtures": 4,
+    "passport_fixtures": 6,
+    "mean_processing_seconds": 0.904,
+    "all_sources_unchanged": true,
+    "contact_sheet": "results/identity/previews/contact-sheet.png"
+  },
+  "parser_unit_tests": [
+    {
+      "case": "valid_mrz",
+      "expected_valid": true,
+      "parser_valid": true,
+      "correct": true,
+      "failures": [],
+      "validations": [
+        {
+          "check": "document_number",
+          "status": "valid",
+          "expected_digit": "2",
+          "actual_digit": "2"
+        },
+        {
+          "check": "date_of_birth",
+          "status": "valid",
+          "expected_digit": "8",
+          "actual_digit": "8"
+        },
+        {
+          "check": "date_of_expiry",
+          "status": "valid",
+          "expected_digit": "1",
+          "actual_digit": "1"
+        },
+        {
+          "check": "personal_number",
+          "status": "valid",
+          "expected_digit": "7",
+          "actual_digit": "7"
+        },
+        {
+          "check": "composite",
+          "status": "valid",
+          "expected_digit": "8",
+          "actual_digit": "8"
+        }
+      ]
+    },
+    {
+      "case": "corrupted_document_check_digit",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "document_number_check_digit_invalid",
+        "composite_check_digit_invalid"
+      ],
+      "validations": [
+        {
+          "check": "document_number",
+          "status": "invalid",
+          "expected_digit": "2",
+          "actual_digit": "0"
+        },
+        {
+          "check": "date_of_birth",
+          "status": "valid",
+          "expected_digit": "8",
+          "actual_digit": "8"
+        },
+        {
+          "check": "date_of_expiry",
+          "status": "valid",
+          "expected_digit": "1",
+          "actual_digit": "1"
+        },
+        {
+          "check": "personal_number",
+          "status": "valid",
+          "expected_digit": "7",
+          "actual_digit": "7"
+        },
+        {
+          "check": "composite",
+          "status": "invalid",
+          "expected_digit": "4",
+          "actual_digit": "8"
+        }
+      ]
+    },
+    {
+      "case": "corrupted_composite_digit",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "composite_check_digit_invalid"
+      ],
+      "validations": [
+        {
+          "check": "document_number",
+          "status": "valid",
+          "expected_digit": "2",
+          "actual_digit": "2"
+        },
+        {
+          "check": "date_of_birth",
+          "status": "valid",
+          "expected_digit": "8",
+          "actual_digit": "8"
+        },
+        {
+          "check": "date_of_expiry",
+          "status": "valid",
+          "expected_digit": "1",
+          "actual_digit": "1"
+        },
+        {
+          "check": "personal_number",
+          "status": "valid",
+          "expected_digit": "7",
+          "actual_digit": "7"
+        },
+        {
+          "check": "composite",
+          "status": "invalid",
+          "expected_digit": "8",
+          "actual_digit": "0"
+        }
+      ]
+    },
+    {
+      "case": "short_line",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "line1_length_40_expected_44"
+      ],
+      "validations": []
+    },
+    {
+      "case": "invalid_character",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "date_of_birth_not_numeric:O00115",
+        "date_of_birth_check_digit_invalid",
+        "composite_check_digit_invalid"
+      ],
+      "validations": [
+        {
+          "check": "document_number",
+          "status": "valid",
+          "expected_digit": "2",
+          "actual_digit": "2"
+        },
+        {
+          "check": "date_of_birth",
+          "status": "invalid",
+          "expected_digit": "3",
+          "actual_digit": "8"
+        },
+        {
+          "check": "date_of_expiry",
+          "status": "valid",
+          "expected_digit": "1",
+          "actual_digit": "1"
+        },
+        {
+          "check": "personal_number",
+          "status": "valid",
+          "expected_digit": "7",
+          "actual_digit": "7"
+        },
+        {
+          "check": "composite",
+          "status": "invalid",
+          "expected_digit": "3",
+          "actual_digit": "8"
+        }
+      ]
+    },
+    {
+      "case": "invalid_dob_month",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "date_of_birth_invalid_calendar_value:901315"
+      ],
+      "validations": [
+        {
+          "check": "document_number",
+          "status": "valid",
+          "expected_digit": "2",
+          "actual_digit": "2"
+        },
+        {
+          "check": "date_of_birth",
+          "status": "valid",
+          "expected_digit": "3",
+          "actual_digit": "3"
+        },
+        {
+          "check": "date_of_expiry",
+          "status": "valid",
+          "expected_digit": "1",
+          "actual_digit": "1"
+        },
+        {
+          "check": "personal_number",
+          "status": "valid",
+          "expected_digit": "7",
+          "actual_digit": "7"
+        },
+        {
+          "check": "composite",
+          "status": "valid",
+          "expected_digit": "6",
+          "actual_digit": "6"
+        }
+      ]
+    },
+    {
+      "case": "empty_input",
+      "expected_valid": false,
+      "parser_valid": false,
+      "correct": true,
+      "failures": [
+        "line1_length_0_expected_44",
+        "line2_length_0_expected_44"
+      ],
+      "validations": []
+    }
+  ],
+  "results": [
+    {
+      "id": "01_passport_clean",
+      "kind": "passport",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0358,
+      "ocr_wer": 0.0556,
+      "ocr_mean_confidence": 91.2,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYNO00142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeeeeeccc<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 36,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURY",
+          "normalized_value": "CHOWDHURY",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 331,
+              "width": 294,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 433,
+              "y": 424,
+              "width": 97,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.3,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYNO00142",
+          "normalized_value": "SYNO00142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 JAN 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 425,
+              "y": 608,
+              "width": 47,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 97.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": "14 JAN 2032",
+          "normalized_value": "2032-01-14",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 378,
+              "y": 791,
+              "width": 262,
+              "height": 42,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 223,
+              "y": 883,
+              "width": 98,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYNO00142",
+          "exact": false
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 7,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<",
+        "line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1111,
+          "height": 231,
+          "page": 1
+        },
+        "mean_confidence": 34.5,
+        "seconds": 0.451,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_35_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001422BGD9001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "valid",
+            "expected_digit": "2",
+            "actual_digit": "2"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=90 could be 1990 or 2090",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": true
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "match",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURY"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "conflict",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYNO00142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "match_with_century_note",
+          "detail": "visual year 1990 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "visual_value": "1990-01-15"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "match_with_century_note",
+          "detail": "visual year 2032 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "visual_value": "2032-01-14"
+        }
+      ],
+      "flags": [
+        "mrz_line1_filler_padded",
+        "visual_mrz_conflict"
+      ],
+      "expected_flags": [],
+      "processing_seconds": 1.294,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "2a6f770cbb24cfb7b5518eca9246ac74d5ef7753ed07e1c80b0459eeab5c3008",
+      "sha256_after": "2a6f770cbb24cfb7b5518eca9246ac74d5ef7753ed07e1c80b0459eeab5c3008",
+      "source_unchanged": true
+    },
+    {
+      "id": "02_passport_degraded",
+      "kind": "passport",
+      "variant": "blur_noise",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0478,
+      "ocr_wer": 0.0278,
+      "ocr_mean_confidence": 90.1,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYN000142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<ceeeeeeeecececce\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 36,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURY",
+          "normalized_value": "CHOWDHURY",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 330,
+              "width": 293,
+              "height": 35,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 434,
+              "y": 423,
+              "width": 96,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYN000142",
+          "normalized_value": "SYN000142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 514,
+              "width": 249,
+              "height": 35,
+              "page": 1
+            }
+          },
+          "confidence": 44.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 JAN 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 424,
+              "y": 607,
+              "width": 49,
+              "height": 34,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": "14 JAN 2032",
+          "normalized_value": "2032-01-14",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 514,
+              "width": 249,
+              "height": 35,
+              "page": 1
+            }
+          },
+          "confidence": 44.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 377,
+              "y": 790,
+              "width": 264,
+              "height": 44,
+              "page": 1
+            }
+          },
+          "confidence": 95.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 222,
+              "y": 883,
+              "width": 99,
+              "height": 34,
+              "page": 1
+            }
+          },
+          "confidence": 96.8,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 7,
+      "fields_exact": 7,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<",
+        "line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1112,
+          "height": 232,
+          "page": 1
+        },
+        "mean_confidence": 18.9,
+        "seconds": 0.57,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_29_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001422BGD9001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "valid",
+            "expected_digit": "2",
+            "actual_digit": "2"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=90 could be 1990 or 2090",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": true
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "match",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURY"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "match",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYN000142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "match_with_century_note",
+          "detail": "visual year 1990 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "visual_value": "1990-01-15"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "match_with_century_note",
+          "detail": "visual year 2032 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "visual_value": "2032-01-14"
+        }
+      ],
+      "flags": [
+        "mrz_line1_filler_padded"
+      ],
+      "expected_flags": [],
+      "processing_seconds": 1.517,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "5f91027865387d1d02f163a5651da5c2d4c7f3331b376e2382accee2ab7b7c2d",
+      "sha256_after": "5f91027865387d1d02f163a5651da5c2d4c7f3331b376e2382accee2ab7b7c2d",
+      "source_unchanged": true
+    },
+    {
+      "id": "03_passport_bad_checksum",
+      "kind": "passport",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0358,
+      "ocr_wer": 0.0556,
+      "ocr_mean_confidence": 91.2,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYNO00142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeeeeeccc<\nSYN0001420BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 36,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURY",
+          "normalized_value": "CHOWDHURY",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 331,
+              "width": 294,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 433,
+              "y": 424,
+              "width": 97,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.3,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYNO00142",
+          "normalized_value": "SYNO00142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 JAN 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 425,
+              "y": 608,
+              "width": 47,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 97.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": "14 JAN 2032",
+          "normalized_value": "2032-01-14",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 378,
+              "y": 791,
+              "width": 262,
+              "height": 42,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 223,
+              "y": 883,
+              "width": 98,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYNO00142",
+          "exact": false
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 7,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<",
+        "line2": "SYN0001420BGD9001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1111,
+          "height": 231,
+          "page": 1
+        },
+        "mean_confidence": 33.7,
+        "seconds": 0.496,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<\nSYN0001420BGD9001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_35_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001420BGD9001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001420BGD9001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001420BGD9001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "invalid",
+            "expected_digit": "2",
+            "actual_digit": "0"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "invalid",
+            "expected_digit": "4",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [
+          "document_number_check_digit_invalid",
+          "composite_check_digit_invalid"
+        ],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=90 could be 1990 or 2090",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032",
+          "mrz_validation_failed_needs_review"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": false
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "match",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURY"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "conflict",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYNO00142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "match_with_century_note",
+          "detail": "visual year 1990 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "visual_value": "1990-01-15"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "match_with_century_note",
+          "detail": "visual year 2032 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "visual_value": "2032-01-14"
+        }
+      ],
+      "flags": [
+        "checksum_invalid",
+        "mrz_line1_filler_padded",
+        "mrz_validation_failed",
+        "visual_mrz_conflict"
+      ],
+      "expected_flags": [
+        "checksum_invalid"
+      ],
+      "processing_seconds": 1.303,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "d07c96465d9dee3a10133c2689292fa3c0d39df93a71ce040fa2d036def2491f",
+      "sha256_after": "d07c96465d9dee3a10133c2689292fa3c0d39df93a71ce040fa2d036def2491f",
+      "source_unchanged": true
+    },
+    {
+      "id": "04_passport_conflict",
+      "kind": "passport",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0358,
+      "ocr_wer": 0.0556,
+      "ocr_mean_confidence": 90.9,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURI\nGiven Names: ARIF\nPassport No: SYNO00142\nDate of Birth: 16 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeeeeeccc<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 36,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURI",
+          "normalized_value": "CHOWDHURI",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 331,
+              "width": 278,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 90.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 433,
+              "y": 424,
+              "width": 97,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.3,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYNO00142",
+          "normalized_value": "SYNO00142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "16 JAN 1990",
+          "normalized_value": "1990-01-16",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 425,
+              "y": 607,
+              "width": 48,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 97.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": "14 JAN 2032",
+          "normalized_value": "2032-01-14",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 378,
+              "y": 791,
+              "width": 262,
+              "height": 42,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 223,
+              "y": 883,
+              "width": 98,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURI",
+          "exact": false
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYNO00142",
+          "exact": false
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-16",
+          "exact": false
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 4,
+      "fields_exact": 7,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<",
+        "line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1111,
+          "height": 231,
+          "page": 1
+        },
+        "mean_confidence": 34.5,
+        "seconds": 0.478,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_35_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001422BGD9001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "valid",
+            "expected_digit": "2",
+            "actual_digit": "2"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=90 could be 1990 or 2090",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": true
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "conflict",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURI"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "conflict",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYNO00142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "conflict",
+          "mrz_value": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "visual_value": "1990-01-16"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "match_with_century_note",
+          "detail": "visual year 2032 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "visual_value": "2032-01-14"
+        }
+      ],
+      "flags": [
+        "mrz_line1_filler_padded",
+        "visual_mrz_conflict"
+      ],
+      "expected_flags": [
+        "visual_mrz_conflict"
+      ],
+      "processing_seconds": 1.261,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "408caacc35f52133477d9f0da1d5b5600ced5a6600a1d5c2271517f9c800583c",
+      "sha256_after": "408caacc35f52133477d9f0da1d5b5600ced5a6600a1d5c2271517f9c800583c",
+      "source_unchanged": true
+    },
+    {
+      "id": "05_passport_missing_visual_field",
+      "kind": "passport",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0423,
+      "ocr_wer": 0.0667,
+      "ocr_mean_confidence": 90.1,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYNO00142\nDate of Birth: 15 JAN 1990\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeceeececc<\nSYN0001422BGD9001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 30,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURY",
+          "normalized_value": "CHOWDHURY",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 331,
+              "width": 294,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 94.3,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 433,
+              "y": 424,
+              "width": 97,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYNO00142",
+          "normalized_value": "SYNO00142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 JAN 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 425,
+              "y": 608,
+              "width": 47,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 97.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": null,
+          "normalized_value": null,
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": null
+          },
+          "confidence": null,
+          "validation": [
+            {
+              "rule": "presence",
+              "status": "invalid",
+              "detail": "label/value not found in OCR text"
+            }
+          ],
+          "review_status": "missing"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 378,
+              "y": 699,
+              "width": 262,
+              "height": 42,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 223,
+              "y": 791,
+              "width": 98,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.7,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYNO00142",
+          "exact": false
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": null,
+          "exact": false
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 5,
+      "fields_exact": 7,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<",
+        "line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1111,
+          "height": 231,
+          "page": 1
+        },
+        "mean_confidence": 34.5,
+        "seconds": 0.439,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<\nSYN0001422BGD9001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_35_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001422BGD9001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001422BGD9001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "valid",
+            "expected_digit": "2",
+            "actual_digit": "2"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "valid",
+            "expected_digit": "8",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=90 could be 1990 or 2090",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": true
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "match",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURY"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "conflict",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYNO00142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "match_with_century_note",
+          "detail": "visual year 1990 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "900115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1990,
+              2090
+            ]
+          },
+          "visual_value": "1990-01-15"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "unverifiable",
+          "detail": "missing MRZ or visual date"
+        }
+      ],
+      "flags": [
+        "date_of_expiry_missing",
+        "mrz_line1_filler_padded",
+        "visual_field_missing",
+        "visual_mrz_conflict"
+      ],
+      "expected_flags": [
+        "visual_field_missing"
+      ],
+      "processing_seconds": 1.17,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "2db519edb5a2122b5a073ef95dce8af92929d893eb4b0dc15b73be7a74036733",
+      "sha256_after": "2db519edb5a2122b5a073ef95dce8af92929d893eb4b0dc15b73be7a74036733",
+      "source_unchanged": true
+    },
+    {
+      "id": "06_passport_mrz_corrupt_char",
+      "kind": "passport",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0388,
+      "ocr_wer": 0.0833,
+      "ocr_mean_confidence": 91.1,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)\nSurname: CHOWDHURY\nGiven Names: ARIF\nPassport No: SYNO00142\nDate of Birth: 15 JAN 1990\nDate of Expiry: 14 JAN 2032\nNationality: Bangladeshi\nSex: Male\nP<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeeeeeccc<\nSYN0001422BGD0001158M32011410123456789<<<<78\nFictitious synthetic content",
+      "word_count": 36,
+      "fields": {
+        "surname": {
+          "field_id": "surname",
+          "label": null,
+          "raw_text": "CHOWDHURY",
+          "normalized_value": "CHOWDHURY",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 339,
+              "y": 331,
+              "width": 294,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "given_names": {
+          "field_id": "given_names",
+          "label": null,
+          "raw_text": "ARIF",
+          "normalized_value": "ARIF",
+          "value_type": "name",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 433,
+              "y": 424,
+              "width": 97,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.3,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "document_number": {
+          "field_id": "document_number",
+          "label": null,
+          "raw_text": "SYNO00142",
+          "normalized_value": "SYNO00142",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 JAN 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 425,
+              "y": 608,
+              "width": 47,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 97.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_expiry": {
+          "field_id": "date_of_expiry",
+          "label": null,
+          "raw_text": "14 JAN 2032",
+          "normalized_value": "2032-01-14",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 403,
+              "y": 515,
+              "width": 249,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 27.2,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nationality": {
+          "field_id": "nationality",
+          "label": null,
+          "raw_text": "Bangladeshi",
+          "normalized_value": "BGD",
+          "value_type": "code",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 378,
+              "y": 791,
+              "width": 262,
+              "height": 42,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "sex": {
+          "field_id": "sex",
+          "label": null,
+          "raw_text": "Male",
+          "normalized_value": "M",
+          "value_type": "sex",
+          "alternatives": [],
+          "source": {
+            "document_type": "passport_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 223,
+              "y": 883,
+              "width": 98,
+              "height": 33,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1900-01-15",
+          "exact": false
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYNO00142",
+          "exact": false
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 7,
+      "mrz_ocr": {
+        "line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<",
+        "line2": "SYN0001422BGD0001158M32011410123456789<<<<78",
+        "method": "ocr_word_located_zone+per_line_psm7_whitelist",
+        "region": {
+          "x": 52,
+          "y": 1351,
+          "width": 1111,
+          "height": 231,
+          "page": 1
+        },
+        "mean_confidence": 38.6,
+        "seconds": 0.452,
+        "ocr_text": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<\nSYN0001422BGD0001158M32011410123456789<<<<78",
+        "normalization": [
+          "line1_trailing_filler_padded_35_to_44"
+        ],
+        "normalized_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "normalized_line2": "SYN0001422BGD0001158M32011410123456789<<<<78"
+      },
+      "mrz_parse": {
+        "raw_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "raw_line2": "SYN0001422BGD0001158M32011410123456789<<<<78",
+        "cleaned_line1": "P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<<<<<<<<<<<<<",
+        "cleaned_line2": "SYN0001422BGD0001158M32011410123456789<<<<78",
+        "fields": {
+          "document_type": "P",
+          "issuing_country": "BGD",
+          "surname": "CHOWDHURY",
+          "given_names": "ARIF",
+          "document_number": "SYN000142",
+          "nationality": "BGD",
+          "date_of_birth": {
+            "raw_yymmdd": "000115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1900,
+              2000
+            ]
+          },
+          "sex": "M",
+          "date_of_expiry": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "personal_number": "0123456789"
+        },
+        "validations": [
+          {
+            "check": "document_number",
+            "status": "valid",
+            "expected_digit": "2",
+            "actual_digit": "2"
+          },
+          {
+            "check": "date_of_birth",
+            "status": "invalid",
+            "expected_digit": "5",
+            "actual_digit": "8"
+          },
+          {
+            "check": "date_of_expiry",
+            "status": "valid",
+            "expected_digit": "1",
+            "actual_digit": "1"
+          },
+          {
+            "check": "personal_number",
+            "status": "valid",
+            "expected_digit": "7",
+            "actual_digit": "7"
+          },
+          {
+            "check": "composite",
+            "status": "invalid",
+            "expected_digit": "1",
+            "actual_digit": "8"
+          }
+        ],
+        "failures": [
+          "date_of_birth_check_digit_invalid",
+          "composite_check_digit_invalid"
+        ],
+        "review_flags": [
+          "date_of_birth_century_ambiguity:YY=00 could be 1900 or 2000",
+          "date_of_expiry_century_ambiguity:YY=32 could be 1932 or 2032",
+          "mrz_validation_failed_needs_review"
+        ],
+        "authenticity_note": "Checksum validity is not proof of document authenticity.",
+        "checksum_all_valid": false
+      },
+      "consistency_checks": [
+        {
+          "field": "surname",
+          "status": "match",
+          "mrz_value": "CHOWDHURY",
+          "visual_value": "CHOWDHURY"
+        },
+        {
+          "field": "given_names",
+          "status": "match",
+          "mrz_value": "ARIF",
+          "visual_value": "ARIF"
+        },
+        {
+          "field": "document_number",
+          "status": "conflict",
+          "mrz_value": "SYN000142",
+          "visual_value": "SYNO00142"
+        },
+        {
+          "field": "nationality",
+          "status": "match",
+          "mrz_value": "BGD",
+          "visual_value": "BGD"
+        },
+        {
+          "field": "sex",
+          "status": "match",
+          "mrz_value": "M",
+          "visual_value": "M"
+        },
+        {
+          "field": "date_of_birth",
+          "status": "conflict",
+          "mrz_value": {
+            "raw_yymmdd": "000115",
+            "month": 1,
+            "day": 15,
+            "candidate_years": [
+              1900,
+              2000
+            ]
+          },
+          "visual_value": "1990-01-15"
+        },
+        {
+          "field": "date_of_expiry",
+          "status": "match_with_century_note",
+          "detail": "visual year 2032 resolves MRZ century ambiguity",
+          "mrz_value": {
+            "raw_yymmdd": "320114",
+            "month": 1,
+            "day": 14,
+            "candidate_years": [
+              1932,
+              2032
+            ]
+          },
+          "visual_value": "2032-01-14"
+        }
+      ],
+      "flags": [
+        "checksum_invalid",
+        "mrz_line1_filler_padded",
+        "mrz_validation_failed",
+        "visual_mrz_conflict"
+      ],
+      "expected_flags": [
+        "mrz_validation_failed"
+      ],
+      "processing_seconds": 1.187,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "702ce673c5854ef57b06da9e6575b17970e98021c0bdbf3f5ad8744ed83a846c",
+      "sha256_after": "702ce673c5854ef57b06da9e6575b17970e98021c0bdbf3f5ad8744ed83a846c",
+      "source_unchanged": true
+    },
+    {
+      "id": "07_nid_english_clean",
+      "kind": "nid_en",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 95.5,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "word_count": 34,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "Arif Chowdhury",
+          "normalized_value": "Arif Chowdhury",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 261,
+              "y": 300,
+              "width": 74,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 95.9,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": "Abdul Karim",
+          "normalized_value": "Abdul Karim",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 269,
+              "y": 386,
+              "width": 117,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.4,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "Fatema Begum",
+          "normalized_value": "Fatema Begum",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 289,
+              "y": 473,
+              "width": 147,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 90.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 Jan 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 411,
+              "y": 559,
+              "width": 45,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.7,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "0123456789",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 287,
+              "y": 644,
+              "width": 262,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "House 12, Road 5, Dhaka",
+          "normalized_value": "House 12, Road 5, Dhaka",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 309,
+              "y": 731,
+              "width": 126,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [],
+      "expected_flags": [],
+      "processing_seconds": 0.477,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "ce469a1a46f30cc5177623f6618facc0101f543145962a493196a00160aa72e4",
+      "sha256_after": "ce469a1a46f30cc5177623f6618facc0101f543145962a493196a00160aa72e4",
+      "source_unchanged": true
+    },
+    {
+      "id": "08_nid_bangla_clean",
+      "kind": "nid_bn",
+      "variant": "clean",
+      "ocr_config": "ben+eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 94.7,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nনাম: আরিফ চৌধুরী\nপিতা: আব্দুল করিম\nমাতা: ফাতেমা বেগম\nজন্ম তারিখ: ১৫ জানুয়ারি ১৯৯০\nএনআইডি নম্বর: ০১২৩৪৫৬৭৮৯\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nFictitious synthetic content",
+      "word_count": 33,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "আরিফ চৌধুরী",
+          "normalized_value": "আরিফ চৌধুরী",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 196,
+              "y": 294,
+              "width": 121,
+              "height": 39,
+              "page": 1
+            }
+          },
+          "confidence": 95.4,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": "আব্দুল করিম",
+          "normalized_value": "আব্দুল করিম",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 226,
+              "y": 376,
+              "width": 108,
+              "height": 58,
+              "page": 1
+            }
+          },
+          "confidence": 93.7,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "ফাতেমা বেগম",
+          "normalized_value": "ফাতেমা বেগম",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 211,
+              "y": 475,
+              "width": 129,
+              "height": 29,
+              "page": 1
+            }
+          },
+          "confidence": 94.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "১৫ জানুয়ারি ১৯৯০",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 328,
+              "y": 564,
+              "width": 43,
+              "height": 26,
+              "page": 1
+            }
+          },
+          "confidence": 95.9,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "০১২৩৪৫৬৭৮৯",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 393,
+              "y": 650,
+              "width": 243,
+              "height": 27,
+              "page": 1
+            }
+          },
+          "confidence": 92.5,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 251,
+              "y": 724,
+              "width": 77,
+              "height": 45,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [],
+      "expected_flags": [],
+      "processing_seconds": 0.566,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "c936642a6f73cb436961d15595dbf6b1fb1166d602fd8db47b451bc4cf62bd4d",
+      "sha256_after": "c936642a6f73cb436961d15595dbf6b1fb1166d602fd8db47b451bc4cf62bd4d",
+      "source_unchanged": true
+    },
+    {
+      "id": "09_nid_bangla_degraded",
+      "kind": "nid_bn",
+      "variant": "jpeg_blur",
+      "ocr_config": "ben+eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 95.3,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nনাম: আরিফ চৌধুরী\nপিতা: আব্দুল করিম\nমাতা: ফাতেমা বেগম\nজন্ম তারিখ: ১৫ জানুয়ারি ১৯৯০\nএনআইডি নম্বর: ০১২৩৪৫৬৭৮৯\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nFictitious synthetic content",
+      "word_count": 33,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "আরিফ চৌধুরী",
+          "normalized_value": "আরিফ চৌধুরী",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 195,
+              "y": 294,
+              "width": 122,
+              "height": 39,
+              "page": 1
+            }
+          },
+          "confidence": 96.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": "আব্দুল করিম",
+          "normalized_value": "আব্দুল করিম",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 214,
+              "y": 389,
+              "width": 118,
+              "height": 40,
+              "page": 1
+            }
+          },
+          "confidence": 95.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "ফাতেমা বেগম",
+          "normalized_value": "ফাতেমা বেগম",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 210,
+              "y": 475,
+              "width": 130,
+              "height": 29,
+              "page": 1
+            }
+          },
+          "confidence": 94.7,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "১৫ জানুয়ারি ১৯৯০",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 328,
+              "y": 564,
+              "width": 43,
+              "height": 26,
+              "page": 1
+            }
+          },
+          "confidence": 96.8,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "০১২৩৪৫৬৭৮৯",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 393,
+              "y": 650,
+              "width": 244,
+              "height": 26,
+              "page": 1
+            }
+          },
+          "confidence": 92.1,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "ben+eng",
+            "region": {
+              "x": 250,
+              "y": 724,
+              "width": 79,
+              "height": 45,
+              "page": 1
+            }
+          },
+          "confidence": 96.3,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [],
+      "expected_flags": [],
+      "processing_seconds": 0.645,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "a166b4c20cdf06f634ca8c125da0d0e6117641617354a1b10db3a17e358ac8eb",
+      "sha256_after": "a166b4c20cdf06f634ca8c125da0d0e6117641617354a1b10db3a17e358ac8eb",
+      "source_unchanged": true
+    },
+    {
+      "id": "10_nid_english_missing_field",
+      "kind": "nid_en",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 95.4,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "word_count": 31,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "Arif Chowdhury",
+          "normalized_value": "Arif Chowdhury",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 261,
+              "y": 300,
+              "width": 74,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 95.9,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": null,
+          "normalized_value": null,
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": null
+          },
+          "confidence": null,
+          "validation": [
+            {
+              "rule": "presence",
+              "status": "invalid",
+              "detail": "label/value not found in OCR text"
+            }
+          ],
+          "review_status": "missing"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "Fatema Begum",
+          "normalized_value": "Fatema Begum",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 289,
+              "y": 387,
+              "width": 147,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 90.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 Jan 1990",
+          "normalized_value": "1990-01-15",
+          "value_type": "date",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 411,
+              "y": 473,
+              "width": 45,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.7,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "0123456789",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 287,
+              "y": 558,
+              "width": 262,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "House 12, Road 5, Dhaka",
+          "normalized_value": "House 12, Road 5, Dhaka",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 309,
+              "y": 645,
+              "width": 126,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [
+        "father_missing"
+      ],
+      "expected_flags": [
+        "field_missing"
+      ],
+      "processing_seconds": 0.439,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "2fdf5fd3a8099e3928c66cf7e78548ac2d5ca8bbdb9646402fed59d0bd0d9241",
+      "sha256_after": "2fdf5fd3a8099e3928c66cf7e78548ac2d5ca8bbdb9646402fed59d0bd0d9241",
+      "source_unchanged": true
+    },
+    {
+      "id": "11_nid_english_conflict",
+      "kind": "nid_en",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 95.7,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 15 Jan 1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nDate of Birth: 16 Jan 1990\nFictitious synthetic content",
+      "word_count": 40,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "Arif Chowdhury",
+          "normalized_value": "Arif Chowdhury",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 261,
+              "y": 300,
+              "width": 74,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 95.9,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": "Abdul Karim",
+          "normalized_value": "Abdul Karim",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 269,
+              "y": 386,
+              "width": 117,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "Fatema Begum",
+          "normalized_value": "Fatema Begum",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 289,
+              "y": 473,
+              "width": 147,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 90.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "15 Jan 1990 | 16 Jan 1990",
+          "normalized_value": null,
+          "value_type": "string",
+          "alternatives": [
+            "15 Jan 1990",
+            "16 Jan 1990"
+          ],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 411,
+              "y": 559,
+              "width": 45,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.7,
+          "validation": [
+            {
+              "rule": "uniqueness",
+              "status": "invalid",
+              "detail": "multiple conflicting values"
+            }
+          ],
+          "review_status": "conflict"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "0123456789",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 287,
+              "y": 644,
+              "width": 262,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.8,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "House 12, Road 5, Dhaka",
+          "normalized_value": "House 12, Road 5, Dhaka",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 309,
+              "y": 731,
+              "width": 126,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 95.7,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": null,
+          "exact": false
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": null,
+          "exact": false
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 5,
+      "fields_exact": 5,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [
+        "date_of_birth_conflict"
+      ],
+      "expected_flags": [
+        "field_conflict"
+      ],
+      "processing_seconds": 0.504,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "821af1766959f0c6e610ff447944dc5a888b88fa1295a9605e1406be1e960e82",
+      "sha256_after": "821af1766959f0c6e610ff447944dc5a888b88fa1295a9605e1406be1e960e82",
+      "source_unchanged": true
+    },
+    {
+      "id": "12_nid_ambiguous_date",
+      "kind": "nid_en",
+      "variant": "clean",
+      "ocr_config": "eng",
+      "ocr_cer": 0.0,
+      "ocr_wer": 0.0,
+      "ocr_mean_confidence": 95.4,
+      "ocr_text": "SYNTHETIC TEST DOCUMENT\nGENERIC NID-LIKE LAYOUT (NON-REPLICA)\nName: Arif Chowdhury\nFather: Abdul Karim\nMother: Fatema Begum\nDate of Birth: 03/04/1990\nNID No: 0123456789\nAddress: House 12, Road 5, Dhaka\nFictitious synthetic content",
+      "word_count": 32,
+      "fields": {
+        "name": {
+          "field_id": "name",
+          "label": null,
+          "raw_text": "Arif Chowdhury",
+          "normalized_value": "Arif Chowdhury",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 261,
+              "y": 300,
+              "width": 74,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 95.9,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "father": {
+          "field_id": "father",
+          "label": null,
+          "raw_text": "Abdul Karim",
+          "normalized_value": "Abdul Karim",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 269,
+              "y": 386,
+              "width": 117,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.4,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "mother": {
+          "field_id": "mother",
+          "label": null,
+          "raw_text": "Fatema Begum",
+          "normalized_value": "Fatema Begum",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 289,
+              "y": 473,
+              "width": 147,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 90.6,
+          "validation": [],
+          "review_status": "accepted"
+        },
+        "date_of_birth": {
+          "field_id": "date_of_birth",
+          "label": null,
+          "raw_text": "03/04/1990",
+          "normalized_value": null,
+          "value_type": "date",
+          "alternatives": [
+            "1990-04-03 (DD/MM/YYYY)",
+            "1990-03-04 (MM/DD/YYYY)"
+          ],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 409,
+              "y": 558,
+              "width": 236,
+              "height": 36,
+              "page": 1
+            }
+          },
+          "confidence": 96.0,
+          "validation": [
+            {
+              "rule": "date_parse",
+              "status": "warning",
+              "detail": "date status: ambiguous"
+            }
+          ],
+          "review_status": "ambiguous"
+        },
+        "nid_number": {
+          "field_id": "nid_number",
+          "label": null,
+          "raw_text": "0123456789",
+          "normalized_value": "0123456789",
+          "value_type": "identifier",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 287,
+              "y": 644,
+              "width": 262,
+              "height": 32,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [
+            {
+              "rule": "leading_zeros_preserved",
+              "status": "valid",
+              "detail": "identifier kept as string"
+            }
+          ],
+          "review_status": "accepted"
+        },
+        "address": {
+          "field_id": "address",
+          "label": null,
+          "raw_text": "House 12, Road 5, Dhaka",
+          "normalized_value": "House 12, Road 5, Dhaka",
+          "value_type": "string",
+          "alternatives": [],
+          "source": {
+            "document_type": "nid_like",
+            "extraction_method": "ocr_label",
+            "ocr_config": "eng",
+            "region": {
+              "x": 309,
+              "y": 731,
+              "width": 126,
+              "height": 31,
+              "page": 1
+            }
+          },
+          "confidence": 96.1,
+          "validation": [],
+          "review_status": "accepted"
+        }
+      },
+      "field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_field_results": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      },
+      "visual_fields_exact": 6,
+      "fields_exact": 6,
+      "fields_total": 6,
+      "mrz_ocr": null,
+      "mrz_parse": null,
+      "consistency_checks": [],
+      "flags": [
+        "date_of_birth_ambiguous"
+      ],
+      "expected_flags": [
+        "date_ambiguous"
+      ],
+      "processing_seconds": 0.486,
+      "peak_rss_mb": 198.5,
+      "sha256_before": "1df5984775e1267c2e83ed2abc3bc93c8ddfd609d025f9cd9eb8f53778dea948",
+      "sha256_after": "1df5984775e1267c2e83ed2abc3bc93c8ddfd609d025f9cd9eb8f53778dea948",
+      "source_unchanged": true
+    }
+  ],
+  "field_schema_file": "results/identity/field_schema.json"
+}

@@ -1,0 +1,37 @@
+id,language,variant,config,primary,cer,wer,fields_found,fields_total,seconds,peak_rss_mb,mean_confidence,word_count,missing_fields
+01_eng_clean,english,clean,eng,True,0.0,0.0,6,6,0.628,217.2,95.2,39,
+01_eng_clean,english,clean,ben,False,0.838,0.8974,0,6,0.507,217.2,37.8,32,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; 01000-000000; Pending Review"
+01_eng_clean,english,clean,ben+eng,False,0.0,0.0,6,6,0.655,217.2,95.2,39,
+02_eng_degraded_blur_noise,english,blur_noise,eng,True,0.0,0.0,6,6,0.732,217.2,95.2,39,
+02_eng_degraded_blur_noise,english,blur_noise,ben,False,0.8239,0.8974,0,6,0.654,217.2,30.4,31,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; 01000-000000; Pending Review"
+02_eng_degraded_blur_noise,english,blur_noise,ben+eng,False,0.0,0.0,6,6,0.791,217.2,95.2,39,
+03_ben_clean,bangla,clean,eng,False,0.5465,0.7179,1,6,0.595,217.2,51.1,40,"আরিফ চৌধুরী; ১২ জানুয়ারি ২০২৭; ১২,৫০০ টাকা; ০১০০০-০০০০০০; পর্যালোচনা বাকি"
+03_ben_clean,bangla,clean,ben,True,0.3123,0.3077,5,6,0.428,217.2,75.9,37,SCN-2027-00142
+03_ben_clean,bangla,clean,ben+eng,False,0.0,0.0,6,6,0.74,217.2,94.4,39,
+04_ben_degraded_blur_noise,bangla,blur_noise,eng,False,0.5465,0.7179,1,6,0.74,217.2,53.5,40,"আরিফ চৌধুরী; ১২ জানুয়ারি ২০২৭; ১২,৫০০ টাকা; ০১০০০-০০০০০০; পর্যালোচনা বাকি"
+04_ben_degraded_blur_noise,bangla,blur_noise,ben,True,0.2751,0.3077,5,6,0.588,217.2,79.5,36,SCN-2027-00142
+04_ben_degraded_blur_noise,bangla,blur_noise,ben+eng,False,0.0,0.0,6,6,0.928,217.2,94.4,39,
+05_mixed_clean,mixed,clean,eng,False,0.1695,0.2083,5,6,0.615,217.2,81.6,48,আরিফ চৌধুরী
+05_mixed_clean,mixed,clean,ben,False,0.6136,0.6458,1,6,0.492,217.2,51.7,44,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; Pending"
+05_mixed_clean,mixed,clean,ben+eng,True,0.0305,0.0417,6,6,0.785,217.2,92.2,48,
+06_mixed_degraded_jpeg_blur,mixed,jpeg_blur,eng,False,0.1695,0.2083,5,6,0.609,217.2,83.3,48,আরিফ চৌধুরী
+06_mixed_degraded_jpeg_blur,mixed,jpeg_blur,ben,False,0.6102,0.625,1,6,0.561,217.2,56.7,43,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; Pending"
+06_mixed_degraded_jpeg_blur,mixed,jpeg_blur,ben+eng,True,0.0203,0.0208,6,6,0.972,217.2,92.8,48,
+07_eng_clean_paragraph,english,clean,eng,True,0.0,0.0,4,4,0.584,217.2,95.6,43,
+07_eng_clean_paragraph,english,clean,ben,False,0.8972,0.9302,0,4,0.497,217.2,35.3,35,Sunday to Thursday; original receipt; SCN-2027-00317; 3 February 2027
+07_eng_clean_paragraph,english,clean,ben+eng,False,0.0,0.0,4,4,0.625,217.2,95.6,43,
+08_ben_clean_conjuncts,bangla,clean,eng,False,0.6353,0.7727,1,5,0.638,217.2,48.7,46,শিক্ষার্থীরা; বিশ্ববিদ্যালয়ের; সচেতনতাই; ২৫ ডিসেম্বর ২০২৭
+08_ben_clean_conjuncts,bangla,clean,ben,True,0.2492,0.2727,4,5,0.467,217.2,75.1,42,SCN-2027-00210
+08_ben_clean_conjuncts,bangla,clean,ben+eng,False,0.0,0.0,5,5,0.873,217.2,92.0,44,
+09_mixed_clean_table,mixed,clean,eng,False,0.1883,0.2558,5,6,0.52,217.2,74.9,42,ঢাকা
+09_mixed_clean_table,mixed,clean,ben,False,0.6109,0.6512,1,6,0.445,217.2,55.1,36,"Arif Chowdhury; Dhaka; 12,500 BDT; 12 January 2027; SCN-2027-00142"
+09_mixed_clean_table,mixed,clean,ben+eng,True,0.0628,0.093,5,6,0.747,217.2,86.0,42,Dhaka
+10_eng_degraded_rotated_shadow,english,rotated_shadow,eng,True,0.0,0.0,6,6,0.594,217.2,95.5,39,
+10_eng_degraded_rotated_shadow,english,rotated_shadow,ben,False,0.7958,0.8974,0,6,0.567,217.2,38.6,34,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; 01000-000000; Pending Review"
+10_eng_degraded_rotated_shadow,english,rotated_shadow,ben+eng,False,0.0,0.0,6,6,0.661,217.2,95.5,39,
+11_ben_degraded_low_res,bangla,low_res,eng,False,0.539,0.6923,1,6,0.597,217.2,50.9,39,"আরিফ চৌধুরী; ১২ জানুয়ারি ২০২৭; ১২,৫০০ টাকা; ০১০০০-০০০০০০; পর্যালোচনা বাকি"
+11_ben_degraded_low_res,bangla,low_res,ben,True,0.2714,0.2821,5,6,0.472,217.2,75.0,37,SCN-2027-00142
+11_ben_degraded_low_res,bangla,low_res,ben+eng,False,0.0,0.0,6,6,0.88,217.2,91.9,39,
+12_mixed_degraded_low_contrast,mixed,low_contrast,eng,False,0.1729,0.2083,5,6,0.645,217.2,82.8,48,আরিফ চৌধুরী
+12_mixed_degraded_low_contrast,mixed,low_contrast,ben,False,0.6136,0.625,1,6,0.522,217.2,54.9,43,"Arif Chowdhury; 12 January 2027; SCN-2027-00142; 12,500 BDT; Pending"
+12_mixed_degraded_low_contrast,mixed,low_contrast,ben+eng,True,0.0237,0.0208,6,6,0.881,217.2,92.6,48,

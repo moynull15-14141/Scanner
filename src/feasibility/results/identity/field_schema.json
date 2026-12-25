@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SCANER structured field v2 (proposed, document-agnostic; PH-02.04A candidate/resolved separation)",
+  "type": "object",
+  "description": "Raw extraction candidates are separate from the final resolved field. Conflicting, invalid, or century-ambiguous identity values are never auto-resolved: resolved value is null with alternatives preserved. Machine validation is distinct from explicit human verification; critical identity fields are not autofill-eligible until human-verified.",
+  "required": [
+    "field_id",
+    "candidates",
+    "resolved"
+  ],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "description": "Raw extraction candidates (visual OCR, MRZ parser, manual), each with raw_text, normalized_value, alternatives, source, region_status, confidence, validation, review_status."
+    },
+    "resolved": {
+      "type": "object",
+      "required": [
+        "normalized_value",
+        "review_status",
+        "machine_validation",
+        "human_verified",
+        "autofill_eligible",
+        "alternatives"
+      ],
+      "properties": {
+        "normalized_value": {
+          "description": "Final value or null when abstaining."
+        },
+        "review_status": {
+          "enum": [
+            "accepted",
+            "needs_review",
+            "missing",
+            "conflict",
+            "invalid",
+            "ambiguous"
+          ]
+        },
+        "machine_validation": {
+          "type": "object"
+        },
+        "human_verified": {
+          "type": "boolean"
+        },
+        "autofill_eligible": {
+          "type": "boolean"
+        },
+        "alternatives": {
+          "type": "array"
+        },
+        "resolution_basis": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "candidate_properties": {
+    "field_id": {
+      "type": "string",
+      "examples": [
+        "person.surname",
+        "document.number",
+        "person.date_of_birth"
+      ]
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "raw_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Exactly as read; never silently corrected."
+    },
+    "normalized_value": {
+      "description": "Typed normalized value or null when missing/ambiguous/conflicting. Identifiers stay strings to preserve leading zeros."
+    },
+    "value_type": {
+      "enum": [
+        "string",
+        "identifier",
+        "date",
+        "name",
+        "code",
+        "address",
+        "sex"
+      ]
+    },
+    "alternatives": {
+      "type": "array",
+      "description": "Conflicting/ambiguous candidate values."
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "document_type": {
+          "type": "string"
+        },
+        "extraction_method": {
+          "enum": [
+            "mrz_parser",
+            "ocr_label",
+            "manual",
+            "derived"
+          ]
+        },
+        "ocr_config": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "page": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "validation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "warning",
+              "unverifiable"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "accepted",
+        "needs_review",
+        "missing",
+        "conflict",
+        "invalid",
+        "ambiguous"
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+SYNTHETIC TEST DOCUMENT
+Application / আবেদন
+Name / নাম: Arif Chowdhury
+নাম (Bangla): আরিফ চৌধুরী
+Date / তারিখ: 12 January 2027
+Reference: SCN-2027-00142
+Amount / পরিমাণ: 12,500 BDT
+fS=prat: House 12, Road 5, Dhaka
+Status / অবস্থা: Pending / বাকি
+Fictitious synthetic content - not a real document

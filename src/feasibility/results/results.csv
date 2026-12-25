@@ -1,0 +1,11 @@
+id,expectation,status,iou,retention_geometric,marker_retention,processing_ms,warnings,source_unchanged
+01_clean_small_a4,auto_detect,auto_detected,0.9964,1.0,1.0,258.3,,True
+02_rotated_18deg,auto_detect,auto_detected,0.9954,1.0,1.0,85.9,,True
+03_perspective,auto_detect,auto_detected,0.9968,0.9993,1.0,83.8,,True
+04_low_contrast,challenge,no_detection,,,1.0,70.6,possibly_blurred;low_contrast,True
+05_blurred,challenge,auto_detected,0.9489,0.9489,1.0,71.9,possibly_blurred,True
+06_cluttered,challenge,auto_detected,0.9612,0.9612,1.0,71.9,,True
+07_multiple_documents,ambiguous_manual_required,ambiguous_multiple_documents,,,1.0,94.9,,True
+08_partially_clipped,partial_manual_required,no_detection,,,1.0,64.1,,True
+09_invalid_no_document,no_detection_expected,no_detection,,,,91.7,possibly_blurred;low_contrast,True
+10_clean_shadow,auto_detect,auto_detected,0.9954,0.9996,1.0,72.9,,True

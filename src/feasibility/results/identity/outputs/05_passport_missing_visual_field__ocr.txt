@@ -1,0 +1,11 @@
+SYNTHETIC TEST DOCUMENT
+GENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)
+Surname: CHOWDHURY
+Given Names: ARIF
+Passport No: SYNO00142
+Date of Birth: 15 JAN 1990
+Nationality: Bangladeshi
+Sex: Male
+P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeceeececc<
+SYN0001422BGD9001158M32011410123456789<<<<78
+Fictitious synthetic content

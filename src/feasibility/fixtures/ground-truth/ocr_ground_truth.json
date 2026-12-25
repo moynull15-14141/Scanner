@@ -1,0 +1,205 @@
+{
+  "fixtures": [
+    {
+      "id": "01_eng_clean",
+      "language": "english",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/01_eng_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication Form\nName: Arif Chowdhury\nDate: 12 January 2027\nReference: SCN-2027-00142\nAmount: 12,500 BDT\nPhone: 01000-000000\nAddress: House 12, Road 5, Dhaka\nService: Document Processing\nStatus: Pending Review\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "01000-000000",
+        "Pending Review"
+      ],
+      "primary_config": "eng",
+      "sha256": "27290cd8d3e7789c7cc6dbec411b7ad63dd673c36d94c196873a25cc45994abe"
+    },
+    {
+      "id": "02_eng_degraded_blur_noise",
+      "language": "english",
+      "variant": "blur_noise",
+      "file": "fixtures/ocr-synthetic/02_eng_degraded_blur_noise.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication Form\nName: Arif Chowdhury\nDate: 12 January 2027\nReference: SCN-2027-00142\nAmount: 12,500 BDT\nPhone: 01000-000000\nAddress: House 12, Road 5, Dhaka\nService: Document Processing\nStatus: Pending Review\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "01000-000000",
+        "Pending Review"
+      ],
+      "primary_config": "eng",
+      "sha256": "df070e5f4e7516f8ef5ab862c684eebf5b2c0c0098efec2d2be17ecc74f4522c"
+    },
+    {
+      "id": "03_ben_clean",
+      "language": "bangla",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/03_ben_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nআবেদন ফরম\nনাম: আরিফ চৌধুরী\nতারিখ: ১২ জানুয়ারি ২০২৭\nরেফারেন্স: SCN-2027-00142\nপরিমাণ: ১২,৫০০ টাকা\nফোন: ০১০০০-০০০০০০\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nসেবা: নথি প্রক্রিয়াকরণ\nঅবস্থা: পর্যালোচনা বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "আরিফ চৌধুরী",
+        "১২ জানুয়ারি ২০২৭",
+        "SCN-2027-00142",
+        "১২,৫০০ টাকা",
+        "০১০০০-০০০০০০",
+        "পর্যালোচনা বাকি"
+      ],
+      "primary_config": "ben",
+      "sha256": "6d97c9a4c8052128e1481afc0be18ce733eacb05918db010e7e1e3287390cc8b"
+    },
+    {
+      "id": "04_ben_degraded_blur_noise",
+      "language": "bangla",
+      "variant": "blur_noise",
+      "file": "fixtures/ocr-synthetic/04_ben_degraded_blur_noise.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nআবেদন ফরম\nনাম: আরিফ চৌধুরী\nতারিখ: ১২ জানুয়ারি ২০২৭\nরেফারেন্স: SCN-2027-00142\nপরিমাণ: ১২,৫০০ টাকা\nফোন: ০১০০০-০০০০০০\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nসেবা: নথি প্রক্রিয়াকরণ\nঅবস্থা: পর্যালোচনা বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "আরিফ চৌধুরী",
+        "১২ জানুয়ারি ২০২৭",
+        "SCN-2027-00142",
+        "১২,৫০০ টাকা",
+        "০১০০০-০০০০০০",
+        "পর্যালোচনা বাকি"
+      ],
+      "primary_config": "ben",
+      "sha256": "077adcf5fea13331cf1b0650c2e075a2b84bea3243ab388dcde4e3f6bd919685"
+    },
+    {
+      "id": "05_mixed_clean",
+      "language": "mixed",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/05_mixed_clean.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication / আবেদন\nName / নাম: Arif Chowdhury\nনাম (Bangla): আরিফ চৌধুরী\nDate / তারিখ: 12 January 2027\nReference: SCN-2027-00142\nAmount / পরিমাণ: 12,500 BDT\nঠিকানা: House 12, Road 5, Dhaka\nStatus / অবস্থা: Pending / বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "আরিফ চৌধুরী",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "Pending"
+      ],
+      "primary_config": "ben+eng",
+      "sha256": "1842f75bfa36737fd86109898793a8cd6bf5db0b2765886ac8b6cbef62b5f81b"
+    },
+    {
+      "id": "06_mixed_degraded_jpeg_blur",
+      "language": "mixed",
+      "variant": "jpeg_blur",
+      "file": "fixtures/ocr-synthetic/06_mixed_degraded_jpeg_blur.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication / আবেদন\nName / নাম: Arif Chowdhury\nনাম (Bangla): আরিফ চৌধুরী\nDate / তারিখ: 12 January 2027\nReference: SCN-2027-00142\nAmount / পরিমাণ: 12,500 BDT\nঠিকানা: House 12, Road 5, Dhaka\nStatus / অবস্থা: Pending / বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "আরিফ চৌধুরী",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "Pending"
+      ],
+      "primary_config": "ben+eng",
+      "sha256": "7956f6eb9ebd246b382b12daf7ebe53cf7f333833f493ecc8a9c3d85d1eca4bc"
+    },
+    {
+      "id": "07_eng_clean_paragraph",
+      "language": "english",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/07_eng_clean_paragraph.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nService Notice\nThe office will remain open\nfrom Sunday to Thursday.\nApplicants must bring the\noriginal receipt and one copy\nof the application form.\nReference: SCN-2027-00317\nDate: 3 February 2027\nCounter: 4\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Sunday to Thursday",
+        "original receipt",
+        "SCN-2027-00317",
+        "3 February 2027"
+      ],
+      "primary_config": "eng",
+      "sha256": "431ac862a71e7416bea35d950dcdb5897640fc477a535d514bfae8ae379ed0e6"
+    },
+    {
+      "id": "08_ben_clean_conjuncts",
+      "language": "bangla",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/08_ben_clean_conjuncts.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nশিক্ষা ও স্বাস্থ্য\nশিক্ষার্থীরা প্রতিদিন বিদ্যালয়ে যায়।\nজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়ের শক্তি।\nক্ষমতা নয়, সচেতনতাই প্রধান।\nস্ত্রী ও স্বামী একসঙ্গে আবেদন করেছেন।\nপ্রক্রিয়াকরণ সম্পন্ন হলে জানানো হবে।\nরেফারেন্স: SCN-2027-00210\nতারিখ: ২৫ ডিসেম্বর ২০২৭\nFictitious synthetic content - not a real document",
+      "fields": [
+        "শিক্ষার্থীরা",
+        "বিশ্ববিদ্যালয়ের",
+        "সচেতনতাই",
+        "SCN-2027-00210",
+        "২৫ ডিসেম্বর ২০২৭"
+      ],
+      "primary_config": "ben",
+      "sha256": "466abc241d392320bc8e24ead520eea266aa825717706dd3cce9e1eefacf3faa"
+    },
+    {
+      "id": "09_mixed_clean_table",
+      "language": "mixed",
+      "variant": "clean",
+      "file": "fixtures/ocr-synthetic/09_mixed_clean_table.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nField / ক্ষেত্র    Value / মান\nName / নাম        Arif Chowdhury\nCity / শহর        Dhaka / ঢাকা\nAmount / পরিমাণ   12,500 BDT\nDate / তারিখ      12 January 2027\nRef / রেফারেন্স    SCN-2027-00142\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "Dhaka",
+        "ঢাকা",
+        "12,500 BDT",
+        "12 January 2027",
+        "SCN-2027-00142"
+      ],
+      "primary_config": "ben+eng",
+      "sha256": "8281ce080b624f5f9e9bce5e62356f704a59e1a54c720d813d373938e690e58e"
+    },
+    {
+      "id": "10_eng_degraded_rotated_shadow",
+      "language": "english",
+      "variant": "rotated_shadow",
+      "file": "fixtures/ocr-synthetic/10_eng_degraded_rotated_shadow.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication Form\nName: Arif Chowdhury\nDate: 12 January 2027\nReference: SCN-2027-00142\nAmount: 12,500 BDT\nPhone: 01000-000000\nAddress: House 12, Road 5, Dhaka\nService: Document Processing\nStatus: Pending Review\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "01000-000000",
+        "Pending Review"
+      ],
+      "primary_config": "eng",
+      "sha256": "824d9d24a77bcef737c5db964fa6851d4b3f995351cd656ca055abd9633b3e35"
+    },
+    {
+      "id": "11_ben_degraded_low_res",
+      "language": "bangla",
+      "variant": "low_res",
+      "file": "fixtures/ocr-synthetic/11_ben_degraded_low_res.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nআবেদন ফরম\nনাম: আরিফ চৌধুরী\nতারিখ: ১২ জানুয়ারি ২০২৭\nরেফারেন্স: SCN-2027-00142\nপরিমাণ: ১২,৫০০ টাকা\nফোন: ০১০০০-০০০০০০\nঠিকানা: বাড়ি ১২, সড়ক ৫, ঢাকা\nসেবা: নথি প্রক্রিয়াকরণ\nঅবস্থা: পর্যালোচনা বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "আরিফ চৌধুরী",
+        "১২ জানুয়ারি ২০২৭",
+        "SCN-2027-00142",
+        "১২,৫০০ টাকা",
+        "০১০০০-০০০০০০",
+        "পর্যালোচনা বাকি"
+      ],
+      "primary_config": "ben",
+      "sha256": "b5bb5ea9cb6cd2a040f0e6fc2745963b3db14619fae1902eedafa9eed139b21c"
+    },
+    {
+      "id": "12_mixed_degraded_low_contrast",
+      "language": "mixed",
+      "variant": "low_contrast",
+      "file": "fixtures/ocr-synthetic/12_mixed_degraded_low_contrast.png",
+      "ground_truth_text": "SYNTHETIC TEST DOCUMENT\nApplication / আবেদন\nName / নাম: Arif Chowdhury\nনাম (Bangla): আরিফ চৌধুরী\nDate / তারিখ: 12 January 2027\nReference: SCN-2027-00142\nAmount / পরিমাণ: 12,500 BDT\nঠিকানা: House 12, Road 5, Dhaka\nStatus / অবস্থা: Pending / বাকি\nFictitious synthetic content - not a real document",
+      "fields": [
+        "Arif Chowdhury",
+        "আরিফ চৌধুরী",
+        "12 January 2027",
+        "SCN-2027-00142",
+        "12,500 BDT",
+        "Pending"
+      ],
+      "primary_config": "ben+eng",
+      "sha256": "db0a1760c2d1b7556ade9486b34f4a21efe27c45a568f187ec615c877ab55e0f"
+    }
+  ]
+}

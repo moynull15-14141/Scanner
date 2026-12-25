@@ -1,0 +1,12 @@
+SYNTHETIC TEST DOCUMENT
+GENERIC PASSPORT-LIKE LAYOUT (NON-REPLICA)
+Surname: CHOWDHURI
+Given Names: ARIF
+Passport No: SYNO00142
+Date of Birth: 16 JAN 1990
+Date of Expiry: 14 JAN 2032
+Nationality: Bangladeshi
+Sex: Male
+P<BGDCHOWDHURY<<ARIF<<<<<<<<<<<<cceeeeeeccc<
+SYN0001422BGD9001158M32011410123456789<<<<78
+Fictitious synthetic content

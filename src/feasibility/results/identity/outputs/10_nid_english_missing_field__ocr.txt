@@ -1,0 +1,8 @@
+SYNTHETIC TEST DOCUMENT
+GENERIC NID-LIKE LAYOUT (NON-REPLICA)
+Name: Arif Chowdhury
+Mother: Fatema Begum
+Date of Birth: 15 Jan 1990
+NID No: 0123456789
+Address: House 12, Road 5, Dhaka
+Fictitious synthetic content

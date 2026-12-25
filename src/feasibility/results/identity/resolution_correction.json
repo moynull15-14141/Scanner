@@ -1,0 +1,5396 @@
+{
+  "batch": "SCANER-PH-02.04A",
+  "method": "Existing PH-02.04 results/captured OCR only; no OCR rerun, no full benchmark repeat.",
+  "summary": {
+    "fields": 78,
+    "candidate_any_exact": 77,
+    "resolved_exact": 55,
+    "incorrect_resolved": 0,
+    "should_abstain": 23,
+    "correct_abstention": 23,
+    "safe_resolution_correct": 78,
+    "candidate_extraction_accuracy": 0.9872,
+    "safe_resolution_accuracy": 1.0,
+    "correct_abstention_rate": 1.0,
+    "assertions_passed": 13,
+    "assertions_total": 13
+  },
+  "assertions": [
+    {
+      "assertion": "06 corrupted MRZ DOB not resolved to 1900-01-15",
+      "passed": true,
+      "detail": "{'normalized_value': None, 'review_status': 'invalid', 'machine_validation': {'status': 'invalid', 'basis': 'invalid MRZ checksum: no accepted final field'}, 'human_verified': False, 'autofill_eligible': False, 'alternatives': [{'source': 'visual_ocr', 'value': '1990-01-15'}, {'source': 'mrz_parser', 'value': '1900-01-15'}, {'source': 'mrz_parser', 'value': '2000-01-15'}], 'resolution_basis': 'invalid MRZ checksum: no accepted final field'}"
+    },
+    {
+      "assertion": "06 DOB alternatives preserve visual and MRZ candidates",
+      "passed": true,
+      "detail": "[{'source': 'visual_ocr', 'value': '1990-01-15'}, {'source': 'mrz_parser', 'value': '1900-01-15'}, {'source': 'mrz_parser', 'value': '2000-01-15'}]"
+    },
+    {
+      "assertion": "03 invalid checksum: no accepted passport field",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "06 invalid checksum: no accepted passport field",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "01 visual/MRZ doc-number conflict abstains, other fields resolve",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "04 surname/DOB conflicts abstain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "05 missing visual expiry / century ambiguity abstains",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "02 degraded passport machine-accepted but critical fields not autofill-eligible",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "10/11/12 NID missing/conflict/ambiguous abstain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "08 NID critical fields not autofill-eligible without human verification",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "assertion": "No incorrect resolved values anywhere",
+      "passed": true,
+      "detail": "{'fields': 78, 'candidate_any_exact': 77, 'resolved_exact': 55, 'incorrect_resolved': 0, 'should_abstain': 23, 'correct_abstention': 23, 'safe_resolution_correct': 78}"
+    },
+    {
+      "assertion": "All should-abstain fields abstained",
+      "passed": true,
+      "detail": "{'fields': 78, 'candidate_any_exact': 77, 'resolved_exact': 55, 'incorrect_resolved': 0, 'should_abstain': 23, 'correct_abstention': 23, 'safe_resolution_correct': 78}"
+    },
+    {
+      "assertion": "Misleading partial regions nullified and labelled",
+      "passed": true,
+      "detail": "76 partial regions"
+    }
+  ],
+  "results": [
+    {
+      "id": "01_passport_clean",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 331,
+                "width": 294,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "CHOWDHURY",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURY"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 433,
+                "y": 424,
+                "width": 97,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ARIF",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYNO00142",
+              "normalized_value": "SYNO00142",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "conflict",
+              "basis": "visual/MRZ conflict: not auto-resolved"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYNO00142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "visual/MRZ conflict: not auto-resolved"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 JAN 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 97.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 425,
+                "y": 608,
+                "width": 47,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "900115",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-01-15",
+                "2090-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2090-01-15"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "14 JAN 2032",
+              "normalized_value": "2032-01-14",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "2032-01-14",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "2032-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 378,
+                "y": 791,
+                "width": 262,
+                "height": 42,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "BGD",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 223,
+                "y": 883,
+                "width": 98,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "M",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "02_passport_degraded",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 330,
+                "width": 293,
+                "height": 35,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "CHOWDHURY",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURY"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 434,
+                "y": 423,
+                "width": 96,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ARIF",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": 44.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 514,
+                "width": 249,
+                "height": 35,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "SYN000142",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYN000142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 JAN 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 424,
+                "y": 607,
+                "width": 49,
+                "height": 34,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "900115",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-01-15",
+                "2090-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2090-01-15"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "14 JAN 2032",
+              "normalized_value": "2032-01-14",
+              "alternatives": [],
+              "confidence": 44.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 514,
+                "width": 249,
+                "height": 35,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "2032-01-14",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "2032-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 95.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 377,
+                "y": 790,
+                "width": 264,
+                "height": 44,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "BGD",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 222,
+                "y": 883,
+                "width": 99,
+                "height": 34,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1112,
+                "height": 232,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "M",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "03_passport_bad_checksum",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 331,
+                "width": 294,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURY"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 433,
+                "y": 424,
+                "width": 97,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYNO00142",
+              "normalized_value": "SYNO00142",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYNO00142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 JAN 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 97.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 425,
+                "y": 608,
+                "width": 47,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "900115",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-01-15",
+                "2090-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2090-01-15"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "14 JAN 2032",
+              "normalized_value": "2032-01-14",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "2032-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 378,
+                "y": 791,
+                "width": 262,
+                "height": 42,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 223,
+                "y": 883,
+                "width": 98,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['document_number_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "04_passport_conflict",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURI",
+              "normalized_value": "CHOWDHURI",
+              "alternatives": [],
+              "confidence": 90.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 331,
+                "width": 278,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "conflict",
+              "basis": "visual/MRZ conflict: not auto-resolved"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURI"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "visual/MRZ conflict: not auto-resolved"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 433,
+                "y": 424,
+                "width": 97,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ARIF",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYNO00142",
+              "normalized_value": "SYNO00142",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "conflict",
+              "basis": "visual/MRZ conflict: not auto-resolved"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYNO00142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "visual/MRZ conflict: not auto-resolved"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "16 JAN 1990",
+              "normalized_value": "1990-01-16",
+              "alternatives": [],
+              "confidence": 97.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 425,
+                "y": 607,
+                "width": 48,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "900115",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-01-15",
+                "2090-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "conflict",
+              "basis": "visual/MRZ conflict: not auto-resolved"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-16"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2090-01-15"
+              }
+            ],
+            "resolution_basis": "visual/MRZ conflict: not auto-resolved"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "14 JAN 2032",
+              "normalized_value": "2032-01-14",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "2032-01-14",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "2032-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 378,
+                "y": 791,
+                "width": 262,
+                "height": 42,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "BGD",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 223,
+                "y": 883,
+                "width": 98,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "M",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "05_passport_missing_visual_field",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": 94.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 331,
+                "width": 294,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "CHOWDHURY",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURY"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 433,
+                "y": 424,
+                "width": 97,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ARIF",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYNO00142",
+              "normalized_value": "SYNO00142",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "conflict",
+              "basis": "visual/MRZ conflict: not auto-resolved"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYNO00142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "visual/MRZ conflict: not auto-resolved"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 JAN 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 97.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 425,
+                "y": 608,
+                "width": 47,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "900115",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-01-15",
+                "2090-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2090-01-15"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": null,
+              "normalized_value": null,
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "none",
+              "region_first_token_only": null,
+              "validation": [
+                {
+                  "rule": "presence",
+                  "status": "invalid",
+                  "detail": "label/value not found in OCR text"
+                }
+              ],
+              "review_status": "missing"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "ambiguous",
+            "machine_validation": {
+              "status": "unverifiable",
+              "basis": "missing visual corroboration / unresolved century ambiguity"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "missing visual corroboration / unresolved century ambiguity"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 378,
+                "y": 699,
+                "width": 262,
+                "height": 42,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "BGD",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 223,
+                "y": 791,
+                "width": 98,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "valid",
+                  "detail": "all TD3 check digits"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "M",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "visual and checksum-valid MRZ agree"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "visual and checksum-valid MRZ agree"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "06_passport_mrz_corrupt_char",
+      "kind": "passport",
+      "fields": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 339,
+                "y": 331,
+                "width": 294,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "CHOWDHURY",
+              "normalized_value": "CHOWDHURY",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "CHOWDHURY"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "CHOWDHURY"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": 96.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 433,
+                "y": 424,
+                "width": 97,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "ARIF",
+              "normalized_value": "ARIF",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ARIF"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "ARIF"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "SYNO00142",
+              "normalized_value": "SYNO00142",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "SYN000142",
+              "normalized_value": "SYN000142",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "SYNO00142"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "SYN000142"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 JAN 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 97.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 425,
+                "y": 608,
+                "width": 47,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "000115",
+              "normalized_value": null,
+              "alternatives": [
+                "1900-01-15",
+                "2000-01-15"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1900-01-15"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2000-01-15"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "14 JAN 2032",
+              "normalized_value": "2032-01-14",
+              "alternatives": [],
+              "confidence": 27.2,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 403,
+                "y": 515,
+                "width": 249,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "320114",
+              "normalized_value": null,
+              "alternatives": [
+                "1932-01-14",
+                "2032-01-14"
+              ],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "2032-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "1932-01-14"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "2032-01-14"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Bangladeshi",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 378,
+                "y": 791,
+                "width": 262,
+                "height": 42,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "BGD",
+              "normalized_value": "BGD",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "BGD"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "BGD"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "sex": {
+          "expected": "M",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Male",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 223,
+                "y": 883,
+                "width": 98,
+                "height": 33,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            },
+            {
+              "source": "mrz_parser",
+              "raw_text": "M",
+              "normalized_value": "M",
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "mrz_zone_only",
+              "mrz_zone_region": {
+                "x": 52,
+                "y": 1351,
+                "width": 1111,
+                "height": 231,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "mrz_checksum",
+                  "status": "invalid",
+                  "detail": "failures: ['date_of_birth_check_digit_invalid', 'composite_check_digit_invalid']"
+                }
+              ],
+              "review_status": "invalid"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "invalid",
+            "machine_validation": {
+              "status": "invalid",
+              "basis": "invalid MRZ checksum: no accepted final field"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "M"
+              },
+              {
+                "source": "mrz_parser",
+                "value": "M"
+              }
+            ],
+            "resolution_basis": "invalid MRZ checksum: no accepted final field"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "surname": {
+          "expected": "CHOWDHURY",
+          "extracted": "CHOWDHURY",
+          "exact": true
+        },
+        "given_names": {
+          "expected": "ARIF",
+          "extracted": "ARIF",
+          "exact": true
+        },
+        "document_number": {
+          "expected": "SYN000142",
+          "extracted": "SYN000142",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1900-01-15",
+          "exact": false
+        },
+        "date_of_expiry": {
+          "expected": "2032-01-14",
+          "extracted": "2032-01-14",
+          "exact": true
+        },
+        "nationality": {
+          "expected": "BGD",
+          "extracted": "BGD",
+          "exact": true
+        },
+        "sex": {
+          "expected": "M",
+          "extracted": "M",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "07_nid_english_clean",
+      "kind": "nid_en",
+      "fields": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Arif Chowdhury",
+              "normalized_value": "Arif Chowdhury",
+              "alternatives": [],
+              "confidence": 95.9,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 261,
+                "y": 300,
+                "width": 74,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Arif Chowdhury",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Arif Chowdhury"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Abdul Karim",
+              "normalized_value": "Abdul Karim",
+              "alternatives": [],
+              "confidence": 96.4,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 269,
+                "y": 386,
+                "width": 117,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Abdul Karim",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Abdul Karim"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Fatema Begum",
+              "normalized_value": "Fatema Begum",
+              "alternatives": [],
+              "confidence": 90.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 289,
+                "y": 473,
+                "width": 147,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Fatema Begum",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Fatema Begum"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 Jan 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 96.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 411,
+                "y": 559,
+                "width": 45,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "0123456789",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 287,
+                "y": 644,
+                "width": 262,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "House 12, Road 5, Dhaka",
+              "normalized_value": "House 12, Road 5, Dhaka",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 309,
+                "y": 731,
+                "width": 126,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "House 12, Road 5, Dhaka",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "House 12, Road 5, Dhaka"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "08_nid_bangla_clean",
+      "kind": "nid_bn",
+      "fields": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "আরিফ চৌধুরী",
+              "normalized_value": "আরিফ চৌধুরী",
+              "alternatives": [],
+              "confidence": 95.4,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 196,
+                "y": 294,
+                "width": 121,
+                "height": 39,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "আরিফ চৌধুরী",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "আরিফ চৌধুরী"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "আব্দুল করিম",
+              "normalized_value": "আব্দুল করিম",
+              "alternatives": [],
+              "confidence": 93.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 226,
+                "y": 376,
+                "width": 108,
+                "height": 58,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "আব্দুল করিম",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "আব্দুল করিম"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ফাতেমা বেগম",
+              "normalized_value": "ফাতেমা বেগম",
+              "alternatives": [],
+              "confidence": 94.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 211,
+                "y": 475,
+                "width": 129,
+                "height": 29,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ফাতেমা বেগম",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ফাতেমা বেগম"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "১৫ জানুয়ারি ১৯৯০",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 95.9,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 328,
+                "y": 564,
+                "width": 43,
+                "height": 26,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "০১২৩৪৫৬৭৮৯",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 92.5,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 393,
+                "y": 650,
+                "width": 243,
+                "height": 27,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+              "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 251,
+                "y": 724,
+                "width": 77,
+                "height": 45,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "বাড়ি ১২, সড়ক ৫, ঢাকা"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "09_nid_bangla_degraded",
+      "kind": "nid_bn",
+      "fields": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "আরিফ চৌধুরী",
+              "normalized_value": "আরিফ চৌধুরী",
+              "alternatives": [],
+              "confidence": 96.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 195,
+                "y": 294,
+                "width": 122,
+                "height": 39,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "আরিফ চৌধুরী",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "আরিফ চৌধুরী"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "আব্দুল করিম",
+              "normalized_value": "আব্দুল করিম",
+              "alternatives": [],
+              "confidence": 95.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 214,
+                "y": 389,
+                "width": 118,
+                "height": 40,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "আব্দুল করিম",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "আব্দুল করিম"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "ফাতেমা বেগম",
+              "normalized_value": "ফাতেমা বেগম",
+              "alternatives": [],
+              "confidence": 94.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 210,
+                "y": 475,
+                "width": 130,
+                "height": 29,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "ফাতেমা বেগম",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "ফাতেমা বেগম"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "১৫ জানুয়ারি ১৯৯০",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 96.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 328,
+                "y": 564,
+                "width": 43,
+                "height": 26,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "০১২৩৪৫৬৭৮৯",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 92.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 393,
+                "y": 650,
+                "width": 244,
+                "height": 26,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+              "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+              "alternatives": [],
+              "confidence": 96.3,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 250,
+                "y": 724,
+                "width": 79,
+                "height": 45,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "বাড়ি ১২, সড়ক ৫, ঢাকা"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "আরিফ চৌধুরী",
+          "extracted": "আরিফ চৌধুরী",
+          "exact": true
+        },
+        "father": {
+          "expected": "আব্দুল করিম",
+          "extracted": "আব্দুল করিম",
+          "exact": true
+        },
+        "mother": {
+          "expected": "ফাতেমা বেগম",
+          "extracted": "ফাতেমা বেগম",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "extracted": "বাড়ি ১২, সড়ক ৫, ঢাকা",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "10_nid_english_missing_field",
+      "kind": "nid_en",
+      "fields": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Arif Chowdhury",
+              "normalized_value": "Arif Chowdhury",
+              "alternatives": [],
+              "confidence": 95.9,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 261,
+                "y": 300,
+                "width": 74,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Arif Chowdhury",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Arif Chowdhury"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": null,
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": null,
+              "normalized_value": null,
+              "alternatives": [],
+              "confidence": null,
+              "region": null,
+              "region_status": "none",
+              "region_first_token_only": null,
+              "validation": [
+                {
+                  "rule": "presence",
+                  "status": "invalid",
+                  "detail": "label/value not found in OCR text"
+                }
+              ],
+              "review_status": "missing"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "missing",
+            "machine_validation": {
+              "status": "unverifiable",
+              "basis": "candidate status missing: abstaining"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [],
+            "resolution_basis": "candidate status missing: abstaining"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Fatema Begum",
+              "normalized_value": "Fatema Begum",
+              "alternatives": [],
+              "confidence": 90.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 289,
+                "y": 387,
+                "width": 147,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Fatema Begum",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Fatema Begum"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 Jan 1990",
+              "normalized_value": "1990-01-15",
+              "alternatives": [],
+              "confidence": 96.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 411,
+                "y": 473,
+                "width": 45,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "1990-01-15",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-01-15"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "0123456789",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 287,
+                "y": 558,
+                "width": 262,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "House 12, Road 5, Dhaka",
+              "normalized_value": "House 12, Road 5, Dhaka",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 309,
+                "y": 645,
+                "width": 126,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "House 12, Road 5, Dhaka",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "House 12, Road 5, Dhaka"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": "1990-01-15",
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "11_nid_english_conflict",
+      "kind": "nid_en",
+      "fields": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Arif Chowdhury",
+              "normalized_value": "Arif Chowdhury",
+              "alternatives": [],
+              "confidence": 95.9,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 261,
+                "y": 300,
+                "width": 74,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Arif Chowdhury",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Arif Chowdhury"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Abdul Karim",
+              "normalized_value": "Abdul Karim",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 269,
+                "y": 386,
+                "width": 117,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Abdul Karim",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Abdul Karim"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Fatema Begum",
+              "normalized_value": "Fatema Begum",
+              "alternatives": [],
+              "confidence": 90.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 289,
+                "y": 473,
+                "width": 147,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Fatema Begum",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Fatema Begum"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "15 Jan 1990 | 16 Jan 1990",
+              "normalized_value": null,
+              "alternatives": [
+                "15 Jan 1990",
+                "16 Jan 1990"
+              ],
+              "confidence": 96.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 411,
+                "y": 559,
+                "width": 45,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "uniqueness",
+                  "status": "invalid",
+                  "detail": "multiple conflicting values"
+                }
+              ],
+              "review_status": "conflict"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "conflict",
+            "machine_validation": {
+              "status": "unverifiable",
+              "basis": "candidate status conflict: abstaining"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "15 Jan 1990"
+              },
+              {
+                "source": "visual_ocr",
+                "value": "16 Jan 1990"
+              }
+            ],
+            "resolution_basis": "candidate status conflict: abstaining"
+          },
+          "candidate_any_exact": false,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "0123456789",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 96.8,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 287,
+                "y": 644,
+                "width": 262,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "House 12, Road 5, Dhaka",
+              "normalized_value": "House 12, Road 5, Dhaka",
+              "alternatives": [],
+              "confidence": 95.7,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 309,
+                "y": 731,
+                "width": 126,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "House 12, Road 5, Dhaka",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "House 12, Road 5, Dhaka"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": "1990-01-15",
+          "extracted": null,
+          "exact": false
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      }
+    },
+    {
+      "id": "12_nid_ambiguous_date",
+      "kind": "nid_en",
+      "fields": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Arif Chowdhury",
+              "normalized_value": "Arif Chowdhury",
+              "alternatives": [],
+              "confidence": 95.9,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 261,
+                "y": 300,
+                "width": 74,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Arif Chowdhury",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Arif Chowdhury"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Abdul Karim",
+              "normalized_value": "Abdul Karim",
+              "alternatives": [],
+              "confidence": 96.4,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 269,
+                "y": 386,
+                "width": 117,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Abdul Karim",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Abdul Karim"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "Fatema Begum",
+              "normalized_value": "Fatema Begum",
+              "alternatives": [],
+              "confidence": 90.6,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 289,
+                "y": 473,
+                "width": 147,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "Fatema Begum",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "Fatema Begum"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "date_of_birth": {
+          "expected": null,
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "03/04/1990",
+              "normalized_value": null,
+              "alternatives": [
+                "1990-04-03 (DD/MM/YYYY)",
+                "1990-03-04 (MM/DD/YYYY)"
+              ],
+              "confidence": 96.0,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 409,
+                "y": 558,
+                "width": 236,
+                "height": 36,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "date_parse",
+                  "status": "warning",
+                  "detail": "date status: ambiguous"
+                }
+              ],
+              "review_status": "ambiguous"
+            }
+          ],
+          "resolved": {
+            "normalized_value": null,
+            "review_status": "ambiguous",
+            "machine_validation": {
+              "status": "unverifiable",
+              "basis": "candidate status ambiguous: abstaining"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "1990-04-03 (DD/MM/YYYY)"
+              },
+              {
+                "source": "visual_ocr",
+                "value": "1990-03-04 (MM/DD/YYYY)"
+              }
+            ],
+            "resolution_basis": "candidate status ambiguous: abstaining"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": true,
+          "abstained": true,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "0123456789",
+              "normalized_value": "0123456789",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 287,
+                "y": 644,
+                "width": 262,
+                "height": 32,
+                "page": 1
+              },
+              "validation": [
+                {
+                  "rule": "leading_zeros_preserved",
+                  "status": "valid",
+                  "detail": "identifier kept as string"
+                }
+              ],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "0123456789",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": false,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "0123456789"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "candidates": [
+            {
+              "source": "visual_ocr",
+              "raw_text": "House 12, Road 5, Dhaka",
+              "normalized_value": "House 12, Road 5, Dhaka",
+              "alternatives": [],
+              "confidence": 96.1,
+              "region": null,
+              "region_status": "unverified_partial_first_token_only",
+              "region_first_token_only": {
+                "x": 309,
+                "y": 731,
+                "width": 126,
+                "height": 31,
+                "page": 1
+              },
+              "validation": [],
+              "review_status": "accepted"
+            }
+          ],
+          "resolved": {
+            "normalized_value": "House 12, Road 5, Dhaka",
+            "review_status": "accepted",
+            "machine_validation": {
+              "status": "valid",
+              "basis": "single visual candidate, machine-validated only"
+            },
+            "human_verified": false,
+            "autofill_eligible": true,
+            "alternatives": [
+              {
+                "source": "visual_ocr",
+                "value": "House 12, Road 5, Dhaka"
+              }
+            ],
+            "resolution_basis": "single visual candidate, machine-validated only"
+          },
+          "candidate_any_exact": true,
+          "should_abstain": false,
+          "abstained": false,
+          "incorrect_resolved": false,
+          "safe_resolution_correct": true
+        }
+      },
+      "old_end_to_end": {
+        "name": {
+          "expected": "Arif Chowdhury",
+          "extracted": "Arif Chowdhury",
+          "exact": true
+        },
+        "father": {
+          "expected": "Abdul Karim",
+          "extracted": "Abdul Karim",
+          "exact": true
+        },
+        "mother": {
+          "expected": "Fatema Begum",
+          "extracted": "Fatema Begum",
+          "exact": true
+        },
+        "date_of_birth": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        },
+        "nid_number": {
+          "expected": "0123456789",
+          "extracted": "0123456789",
+          "exact": true
+        },
+        "address": {
+          "expected": "House 12, Road 5, Dhaka",
+          "extracted": "House 12, Road 5, Dhaka",
+          "exact": true
+        }
+      }
+    }
+  ]
+}
