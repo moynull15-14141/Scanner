@@ -1,4 +1,6 @@
 import hashlib
+from datetime import UTC as _UTC
+from datetime import datetime as _datetime
 import secrets as _secrets
 import time as _time
 import io
@@ -15,13 +17,19 @@ from scaner.core.errors import ApiError
 from scaner.db.models import FormTemplate, ProfileField
 from scaner.db.session import get_db
 from scaner.modules.documents import service as doc_service
+from scaner.modules.forms import field_policy
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.identity_access.service import audit
 from scaner.modules.pdf.router import inspect_pdf
 from scaner.modules.profiles.router import _dec, _get_profile, _readiness
 
 router = APIRouter(prefix="/api/v1/forms", tags=["forms"])
-BLOCKED = re.compile(r"password|otp|captcha|signature|pin", re.I)
+# The field policy is shared with the integration boundary so the PDF,
+# browser and desktop surfaces cannot drift apart (REC-03 section 7).
+# The previous expression here -- password|otp|captcha|signature|pin -- did not
+# match consent, declaration, agreement or acceptance, so legally binding
+# fields were proposed and filled (F-SEC-007).
+BLOCKED = field_policy.BLOCKED
 
 
 class TemplateBody(BaseModel):
@@ -56,11 +64,18 @@ def create_template(body: TemplateBody, request: Request,
                     db: DbSession = Depends(get_db),
                     session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    for mapping in body.mappings:
-        if BLOCKED.search(mapping.get("target", "")):
-            raise ApiError(422, "forms.blocked_field",
-                           "Password/OTP/CAPTCHA/signature fields "
-                           "cannot be mapped")
+    # Refuse a forbidden mapping at authoring time, not only at fill time, so
+    # a template cannot carry an instruction that would always be blocked.
+    refused = [r for r in (field_policy.block_record(
+        mapping.get("target", ""), label=str(mapping.get("label", "")),
+        field_type=str(mapping.get("field_type", "")))
+        for mapping in body.mappings) if r is not None]
+    if refused:
+        raise ApiError(
+            422, "forms.blocked_field",
+            "These targets cannot be mapped: "
+            + "; ".join(f"{r['target']} ({r['category']}) - {r['explanation']}"
+                        for r in refused))
     existing = db.scalars(select(FormTemplate).where(
         FormTemplate.workspace_id == session.workspace_id,
         FormTemplate.name == body.name)).all()
@@ -102,7 +117,10 @@ def discover(document_id: str, db: DbSession = Depends(get_db),
     for name, field in (reader.get_fields() or {}).items():
         fields.append({"name": name, "type": str(field.get("/FT", "")),
                        "options": field.get("/Opt", []),
-                       "blocked": bool(BLOCKED.search(name)),
+                       "blocked": field_policy.is_blocked(
+                           name, field_type=str(field.get("/FT", ""))),
+                       "blocked_reason": field_policy.block_record(
+                           name, field_type=str(field.get("/FT", ""))),
                        "suggested_source": name})
     return {"document_id": document.id, "version_id": version.id,
             "protected": info["protected"], "signed": info["signed"],
@@ -128,8 +146,11 @@ def _propose(db, session, body: PreviewBody):
     proposed, blocked, missing = {}, [], []
     for mapping in json.loads(template.mappings_json):
         target = mapping["target"]
-        if BLOCKED.search(target):
-            blocked.append({"target": target, "reason": "blocked_field_type"})
+        policy_block = field_policy.block_record(
+            target, label=str(mapping.get("label", "")),
+            field_type=str(mapping.get("field_type", "")))
+        if policy_block is not None:
+            blocked.append(policy_block)
             continue
         candidates = [f for f in fields
                       if f.field_key == mapping["source_key"]]
@@ -213,9 +234,6 @@ def confirm(body: ConfirmBody, request: Request,
 
 # --- Browser extension autofill (PH-09.02) ---
 
-_pending_extension: dict = {}
-
-
 class ExtensionPreviewBody(BaseModel):
     profile_id: str
     mappings: list[dict]
@@ -226,19 +244,31 @@ class ExtensionPreviewBody(BaseModel):
     document_link_id: str = ""
 
 
-def _check_bearer(request, session, scope):
+def _check_bearer(db, request, session, scope):
+    """Require a valid scoped token. Fails closed.
+
+    Resolves F-SEC-001. The previous implementation returned immediately when
+    no Authorization header was present, so the scope check never ran and any
+    cookie-authenticated session could drive these endpoints with no token at
+    all. It failed open.
+
+    Tokens are now the persistent integration credentials, so they survive a
+    restart and revocation is auditable (F-SEC-004).
+    """
+    from scaner.modules.integration import tokens as integration_tokens
     header = request.headers.get("authorization", "")
     if not header:
-        return
-    if not header.startswith("Bearer "):
-        raise ApiError(401, "forms.invalid_token", "Invalid extension token")
-    digest = hashlib.sha256(header[7:].encode()).hexdigest()
-    record = _extension_tokens.get(digest)
-    if record is None or record["expires"] < _time.time() or \
-            record["user"] != session.user_id or \
-            scope not in record["scope"].split(","):
+        raise ApiError(401, "forms.token_required",
+                       "A scoped extension token is required for this endpoint")
+    if not header.lower().startswith("bearer "):
         raise ApiError(401, "forms.invalid_token",
-                       "Extension token invalid, expired or out of scope")
+                       "Authorization header must be 'Bearer <token>'")
+    record = integration_tokens.authenticate(db, header[7:].strip(), scope)
+    if record.user_id != session.user_id or \
+            record.workspace_id != session.workspace_id:
+        raise ApiError(403, "forms.token_subject_mismatch",
+                       "Token belongs to a different user or workspace")
+    return record
 
 
 @router.post("/extension/preview")
@@ -246,7 +276,7 @@ def extension_preview(body: ExtensionPreviewBody, request: Request,
                       db: DbSession = Depends(get_db),
                       session=Depends(require_permission("documents.read"))):
     check_csrf(request, session)
-    _check_bearer(request, session, "extension:preview")
+    _check_bearer(db, request, session, "autofill:preview")
     profile = _get_profile(db, body.profile_id, session.workspace_id)
     readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
     fields = db.scalars(select(ProfileField).where(
@@ -254,8 +284,11 @@ def extension_preview(body: ExtensionPreviewBody, request: Request,
     proposed, blocked, missing = {}, [], []
     for mapping in body.mappings:
         target = mapping["target"]
-        if BLOCKED.search(target):
-            blocked.append({"target": target, "reason": "blocked_field_type"})
+        policy_block = field_policy.block_record(
+            target, label=str(mapping.get("label", "")),
+            field_type=str(mapping.get("field_type", "")))
+        if policy_block is not None:
+            blocked.append(policy_block)
             continue
         candidates = [f for f in fields
                       if f.field_key == mapping["source_key"]]
@@ -271,16 +304,25 @@ def extension_preview(body: ExtensionPreviewBody, request: Request,
                 _dec(eligible[0].value_encrypted),
                 mapping.get("transform", "text"),
                 mapping.get("option_map", {}))
-    nonce = _secrets.token_urlsafe(24)
-    _pending_extension[nonce] = {
-        "user": session.user_id, "origin": body.origin,
-        "tab_id": body.tab_id, "fingerprint": body.fingerprint,
-        "profile_id": body.profile_id,
+    # Persisted, encrypted, single-use (F-SEC-004). The binding ties the
+    # preview to this origin, tab and form fingerprint.
+    from scaner.modules.integration import contract as autofill_contract
+    binding = autofill_contract._binding_hash({
+        "profile": profile.id, "profile_version": profile.version,
+        "origin": body.origin, "tab_id": body.tab_id,
+        "fingerprint": body.fingerprint,
         "mapping_version": body.mapping_version,
         "document_link_id": body.document_link_id,
-        "proposed": proposed, "expires": _time.time() + 120}
+        "proposed": proposed})
+    nonce = autofill_contract.create_pending(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        client="browser_extension", profile_id=profile.id,
+        target_kind="browser_dom", binding=binding, proposed=proposed,
+        context={"mappings": body.mappings, "target_kind": "browser_dom",
+                 "context": {"origin": body.origin, "tab_id": body.tab_id,
+                             "fingerprint": body.fingerprint}})
     return {"proposed": proposed, "blocked": blocked, "missing": missing,
-            "nonce": nonce, "origin": body.origin}
+            "nonce": nonce, "origin": body.origin, "binding": binding}
 
 
 class ExtensionConfirmBody(BaseModel):
@@ -288,6 +330,8 @@ class ExtensionConfirmBody(BaseModel):
     origin: str
     tab_id: int
     fingerprint: str
+    profile_id: str
+    binding: str
 
 
 @router.post("/extension/confirm")
@@ -295,25 +339,22 @@ def extension_confirm(body: ExtensionConfirmBody, request: Request,
                       db: DbSession = Depends(get_db),
                       session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    _check_bearer(request, session, "extension:confirm")
-    pending = _pending_extension.pop(body.nonce, None)  # single-use
-    if pending is None or pending["expires"] < _time.time():
-        raise ApiError(409, "forms.stale_preview", "Preview expired or used")
-    if (pending["user"] != session.user_id
-            or pending["origin"] != body.origin
-            or pending["tab_id"] != body.tab_id
-            or pending["fingerprint"] != body.fingerprint):
-        raise ApiError(409, "forms.binding_mismatch",
-                       "Origin/tab/form changed since preview")
+    _check_bearer(db, request, session, "autofill:confirm")
+    from scaner.modules.integration import contract as autofill_contract
+    profile = _get_profile(db, body.profile_id, session.workspace_id)
+    result = autofill_contract.confirm(
+        db, nonce=body.nonce, binding=body.binding,
+        workspace_id=session.workspace_id, user_id=session.user_id,
+        client="browser_extension", profile=profile)
     audit(db, "forms.extension_fill_confirmed", session.workspace_id,
-          session.user_id, "profile", pending["profile_id"])
+          session.user_id, "profile", profile.id)
     db.commit()
-    return {"approved_fields": pending["proposed"]}
+    return result
 
 
-# Scoped, expiring, revocable extension credentials (PH-09.03).
-# Only a hash is stored server-side; scope is extension preview/confirm.
-_extension_tokens: dict = {}
+# Scoped, expiring, revocable extension credentials (PH-09.03), now backed by
+# the persistent integration store so issuance, expiry and revocation survive
+# a restart and are auditable (F-SEC-004).
 
 
 @router.post("/extension/token")
@@ -321,16 +362,17 @@ def issue_extension_token(request: Request,
                           db: DbSession = Depends(get_db),
                           session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    token = _secrets.token_urlsafe(32)
-    _extension_tokens[hashlib.sha256(token.encode()).hexdigest()] = {
-        "user": session.user_id, "workspace": session.workspace_id,
-        "scope": "extension:preview,extension:confirm",
-        "expires": _time.time() + 3600}
-    audit(db, "forms.extension_token_issued", session.workspace_id,
-          session.user_id, "user", session.user_id)
-    db.commit()
-    return {"token": token, "scope": "extension:preview,extension:confirm",
-            "expires_in_seconds": 3600}
+    from scaner.modules.integration import tokens as integration_tokens
+    raw, record = integration_tokens.issue(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        client="browser_extension",
+        scopes=["autofill:discover", "autofill:preview", "autofill:confirm"],
+        label="browser extension")
+    return {"token": raw, "token_id": record.id, "scope": record.scopes,
+            "expires_in_seconds": int(
+                (record.expires_at.replace(tzinfo=_UTC)
+                 - _datetime.now(_UTC)).total_seconds()),
+            "expires_at": record.expires_at.isoformat()}
 
 
 @router.post("/extension/token/revoke")
@@ -338,11 +380,10 @@ def revoke_extension_token(request: Request,
                            db: DbSession = Depends(get_db),
                            session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    removed = [k for k, v in _extension_tokens.items()
-               if v["user"] == session.user_id]
-    for key in removed:
-        del _extension_tokens[key]
-    return {"revoked": len(removed)}
+    from scaner.modules.integration import tokens as integration_tokens
+    return {"revoked": integration_tokens.revoke(
+        db, user_id=session.user_id, workspace_id=session.workspace_id,
+        client="browser_extension")}
 
 
 class OverlayBody(BaseModel):

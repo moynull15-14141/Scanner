@@ -1,0 +1,261 @@
+"""The shared autofill contract.
+
+One proposal/preview/confirmation path is reused by the browser extension, the
+native messaging host, the Windows Desktop Companion, Quick Insert and PDF form
+filling. There is deliberately **no second eligibility engine**: every consumer
+calls the same ``_readiness`` service and the same field policy, so a value
+that is refused in one surface cannot be accepted in another.
+
+Guarantees
+----------
+* **Verified-only.** A value is proposed only when the shared readiness
+  service rates it eligible. Unverified, conflicting, superseded, expired,
+  inaccessible, not-current and wrong-profile values are refused there, not
+  here (DEC-09).
+* **Policy-blocked targets are never proposed.** Credentials, one-time codes,
+  CAPTCHAs, signatures and legal acceptances are refused by
+  :mod:`scaner.modules.forms.field_policy` regardless of how well verified the
+  value is.
+* **Single use.** A confirmation consumes its binding atomically, so a replayed
+  nonce cannot fill twice.
+* **Revalidated at confirmation.** Eligibility is recomputed when the fill is
+  confirmed, not trusted from preview time. A field verified at preview and
+  revoked a moment later is refused.
+* **No value disclosure at rest.** The pending payload is encrypted; audit
+  records name fields, never values.
+* **No automatic submission.** The contract returns approved values; acting on
+  them is the consumer's explicit, user-initiated step.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import secrets
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import select, update
+
+from scaner.core.config import settings
+from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
+from scaner.core.errors import ApiError
+from scaner.db.models import PendingFill, ProfileField
+from scaner.modules.forms import field_policy
+from scaner.modules.identity_access.service import audit
+
+#: A preview is short-lived on purpose: it holds decrypted values.
+PENDING_TTL_SECONDS = 120
+
+TARGET_KINDS = ("pdf_acroform", "pdf_overlay", "browser_dom",
+                "windows_uia", "quick_insert")
+
+
+def _aware(value):
+    if value is None:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def _binding_hash(payload: dict) -> str:
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def propose(db, *, profile, mappings: list[dict], target_kind: str,
+            context: dict | None = None) -> dict:
+    """Decide what may be filled. The single decision point for every surface.
+
+    ``mappings`` is a list of ``{"target", "source_key", ...}``. Nothing is
+    written and nothing is disclosed beyond the proposal itself.
+    """
+    from scaner.modules.profiles.router import _dec, _readiness
+
+    if target_kind not in TARGET_KINDS:
+        raise ApiError(422, "autofill.unknown_target_kind",
+                       f"Unknown target kind: {target_kind}")
+
+    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
+    fields = db.scalars(select(ProfileField).where(
+        ProfileField.profile_id == profile.id)).all()
+
+    proposed: dict[str, str] = {}
+    blocked: list[dict] = []
+    missing: list[str] = []
+
+    for mapping in mappings:
+        target = str(mapping.get("target", ""))
+        if not target:
+            continue
+
+        # 1. Policy first. A forbidden target is refused before any value is
+        #    even looked up, so a blocked field cannot leak through a timing
+        #    or error-shape difference.
+        record = field_policy.block_record(
+            target, label=str(mapping.get("label", "")),
+            field_type=str(mapping.get("field_type", "")))
+        if record is not None:
+            blocked.append(record)
+            continue
+
+        source_key = mapping.get("source_key")
+        candidates = [f for f in fields if f.field_key == source_key]
+        if not candidates:
+            missing.append(target)
+            continue
+
+        # 2. Shared readiness. Verified alone is never sufficient.
+        eligible = [f for f in candidates
+                    if readiness.get(f.id, {}).get("eligible")]
+        if not eligible:
+            blocked.append({
+                "target": target, "reason": "not_eligible",
+                "category": "readiness",
+                "explanation": readiness.get(candidates[0].id, {}).get(
+                    "reasons", ["unverified"]),
+                "policy": "shared_readiness"})
+            continue
+
+        values = {_dec(f.value_encrypted) for f in eligible}
+        if len(values) > 1:
+            blocked.append({"target": target, "reason": "conflicting_values",
+                            "category": "readiness",
+                            "policy": "shared_readiness"})
+            continue
+
+        from scaner.modules.forms.router import transform
+        proposed[target] = transform(
+            _dec(eligible[0].value_encrypted),
+            mapping.get("transform", "text"),
+            mapping.get("option_map", {}))
+
+    binding = _binding_hash({
+        "profile": profile.id,
+        "profile_version": profile.version,
+        "target_kind": target_kind,
+        "context": context or {},
+        "proposed": proposed,
+    })
+    return {"proposed": proposed, "blocked": blocked, "missing": missing,
+            "binding": binding, "target_kind": target_kind,
+            "policy_version": "rec03"}
+
+
+def create_pending(db, *, workspace_id: str, user_id: str, client: str,
+                   profile_id: str, target_kind: str, binding: str,
+                   proposed: dict, context: dict | None = None) -> str:
+    """Record a single-use pending fill and return its nonce.
+
+    The nonce is returned once; only its hash is stored, so a database reader
+    cannot replay a pending fill.
+    """
+    nonce = secrets.token_urlsafe(24)
+    payload = {"proposed": proposed, "context": context or {}}
+    sealed = encrypt_bytes(get_master_key(settings),
+                           json.dumps(payload).encode("utf-8"))
+    db.add(PendingFill(
+        nonce_hash=hashlib.sha256(nonce.encode()).hexdigest(),
+        workspace_id=workspace_id, user_id=user_id, client=client,
+        target_kind=target_kind, profile_id=profile_id,
+        binding_hash=binding, payload_encrypted=json.dumps(sealed),
+        expires_at=datetime.now(UTC) + timedelta(seconds=PENDING_TTL_SECONDS)))
+    db.commit()
+    return nonce
+
+
+def consume_pending(db, *, nonce: str, workspace_id: str, user_id: str,
+                    binding: str, expect_client: str | None = None) -> dict:
+    """Atomically consume a pending fill, or raise.
+
+    The claim is a conditional UPDATE: only the caller whose statement flips
+    ``consumed_at`` from NULL proceeds. Two concurrent confirmations of the
+    same nonce cannot both succeed, and a replay after the first always fails.
+    """
+    digest = hashlib.sha256(nonce.encode()).hexdigest()
+    row = db.scalar(select(PendingFill).where(
+        PendingFill.nonce_hash == digest))
+    if row is None:
+        raise ApiError(409, "autofill.stale_preview",
+                       "Preview not found, already used, or expired")
+    if row.workspace_id != workspace_id or row.user_id != user_id:
+        raise ApiError(409, "autofill.binding_mismatch",
+                       "Preview belongs to a different user or workspace")
+    if expect_client and row.client != expect_client:
+        raise ApiError(409, "autofill.binding_mismatch",
+                       "Preview was created by a different client")
+    if _aware(row.expires_at) <= datetime.now(UTC):
+        raise ApiError(409, "autofill.stale_preview", "Preview expired")
+    if row.binding_hash != binding:
+        # The target, profile or proposal changed between preview and
+        # confirmation.
+        raise ApiError(409, "autofill.binding_mismatch",
+                       "Target or proposal changed since the preview")
+
+    claimed = db.execute(
+        update(PendingFill)
+        .where(PendingFill.id == row.id, PendingFill.consumed_at.is_(None))
+        .values(consumed_at=datetime.now(UTC))).rowcount
+    if not claimed:
+        db.rollback()
+        raise ApiError(409, "autofill.replayed",
+                       "This preview has already been confirmed")
+    db.commit()
+
+    sealed = json.loads(row.payload_encrypted)
+    payload = json.loads(decrypt_bytes(get_master_key(settings), sealed))
+    return payload
+
+
+def confirm(db, *, nonce: str, binding: str, workspace_id: str, user_id: str,
+            client: str, profile) -> dict:
+    """Consume a pending fill and re-validate before releasing values.
+
+    Revalidation matters: a field eligible at preview time may have been
+    unverified, superseded or had its evidence withdrawn in the interval. The
+    preview is not treated as an authorisation that outlives its own premise.
+    """
+    payload = consume_pending(db, nonce=nonce, workspace_id=workspace_id,
+                              user_id=user_id, binding=binding,
+                              expect_client=client)
+    proposed = payload.get("proposed", {})
+    context = payload.get("context", {})
+
+    recomputed = propose(
+        db, profile=profile,
+        mappings=context.get("mappings", []),
+        target_kind=context.get("target_kind", "browser_dom"),
+        context=context.get("context", {}))
+
+    approved, withdrawn = {}, []
+    for target, value in proposed.items():
+        if recomputed["proposed"].get(target) == value:
+            approved[target] = value
+        else:
+            withdrawn.append({
+                "target": target,
+                "reason": "eligibility_changed_since_preview"})
+
+    audit(db, "autofill.confirmed", workspace_id, user_id, "profile",
+          profile.id)
+    db.commit()
+    return {
+        "approved_fields": approved,
+        "withdrawn": withdrawn,
+        "blocked": recomputed["blocked"],
+        "client": client,
+        "automatic_submission": False,
+        "note": ("Values are released for an explicit, user-initiated fill. "
+                 "SCANER never submits a form and never marks a field "
+                 "verified as a side effect of filling."),
+    }
+
+
+def purge_expired(db) -> int:
+    """Remove pending fills past expiry so decrypted-at-rest payloads do not
+    linger beyond their short life."""
+    now = datetime.now(UTC)
+    rows = [r for r in db.scalars(select(PendingFill)).all()
+            if _aware(r.expires_at) <= now]
+    for row in rows:
+        db.delete(row)
+    if rows:
+        db.commit()
+    return len(rows)
