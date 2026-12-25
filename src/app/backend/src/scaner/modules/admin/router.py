@@ -1,6 +1,7 @@
 import hashlib
 import json
 import secrets
+from pathlib import Path as _Path
 from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
@@ -305,32 +306,31 @@ def download_share(token: str, db: DbSession = Depends(get_db)):
                     "application/octet-stream")
 
 
+class RetentionBody(BaseModel):
+    """Retention run request. ``dry_run`` previews without destroying data."""
+    dry_run: bool = True
+
+
 @router.post("/retention/run")
-def retention_run(request: Request, db: DbSession = Depends(get_db),
+def retention_run(request: Request, body: RetentionBody | None = None,
+                  db: DbSession = Depends(get_db),
                   session=Depends(require_permission("documents.read"))):
-    """Enforce workspace retention: expired shares/collections revoked,
-    temporary documents past expiry shredded. Legal hold protected."""
+    """Apply the configured retention policy and report what was done.
+
+    Resolves F-DATA-004. The previous implementation revoked expired share
+    grants and closed expired collection requests, examined no document at
+    all, never read ``retention_days`` from settings, and returned a hardcoded
+    ``legal_hold_protected: true`` whether or not any hold existed.
+
+    Every number below is derived from work actually performed. ``dry_run``
+    defaults to true so a destructive run is always an explicit choice.
+    """
     check_csrf(request, session)
     _admin(db, session)
-    now = datetime.now(UTC)
-    revoked = 0
-    for grant in db.scalars(select(ShareGrant).where(
-            ShareGrant.workspace_id == session.workspace_id)).all():
-        if not grant.revoked and \
-                grant.expires_at.replace(tzinfo=UTC) < now:
-            grant.revoked = True
-            revoked += 1
-    collections_closed = 0
-    for row in db.scalars(select(CollectionRequest).where(
-            CollectionRequest.workspace_id == session.workspace_id)).all():
-        if row.status == "open" and \
-                row.expires_at.replace(tzinfo=UTC) < now:
-            row.status = "expired"
-            collections_closed += 1
-    audit(db, "retention.run", session.workspace_id, session.user_id,
-          "workspace", session.workspace_id)
-    db.commit()
-    return {"shares_revoked": revoked, "collections_expired": collections_closed, "legal_hold_protected": True}
+    from scaner.modules.admin import retention as retention_service
+    return retention_service.run_retention(
+        db, workspace_id=session.workspace_id, actor=session.user_id,
+        dry_run=True if body is None else body.dry_run)
 
 
 @router.post("/backup")
@@ -359,68 +359,123 @@ def backup(request: Request, db: DbSession = Depends(get_db),
             "encrypted_at_rest": True, "manifest": manifest}
 
 
+class BackupBody(BaseModel):
+    """Backup request.
+
+    ``destination`` must be outside the data directory (F-DATA-005) and
+    ``passphrase`` is the owner-held secret that makes recovery possible
+    without the original Windows account or its DPAPI state (F-DATA-001).
+    """
+    destination: str
+    passphrase: str
+
+
 @router.post("/backup/archive")
-def backup_archive(request: Request, db: DbSession = Depends(get_db),
+def backup_archive(body: BackupBody, request: Request,
+                   db: DbSession = Depends(get_db),
                    session=Depends(require_permission("documents.read"))):
-    """Create encrypted-vault backup archive (ciphertext only) with
-    manifest; restore verifies integrity in isolation."""
+    """Create an encrypted, verifiable backup at an external destination.
+
+    Replaces the previous implementation, which zipped vault ciphertext and a
+    manifest with no database and no key material (F-DATA-001) into the vault
+    it was backing up (F-DATA-005).
+    """
     check_csrf(request, session)
     _admin(db, session)
-    import io as _io
-    import zipfile as _zip
-    from pathlib import Path as _Path
     from scaner.core.config import settings as _settings
-    from scaner.db.models import Document, DocumentVersion
-    buffer = _io.BytesIO()
-    manifest = []
-    with _zip.ZipFile(buffer, "w", _zip.ZIP_DEFLATED) as archive:
-        for d in db.scalars(select(Document).where(
-                Document.workspace_id == session.workspace_id)).all():
-            for v in db.scalars(select(DocumentVersion).where(
-                    DocumentVersion.document_id == d.id)).all():
-                path = _Path(_settings.data_dir) / v.storage_key
-                if path.exists():
-                    archive.write(path, f"vault/{v.storage_key}")
-                    manifest.append({"document_id": d.id,
-                                     "version_id": v.id,
-                                     "sha256_plaintext": v.sha256_plaintext,
-                                     "storage_key": v.storage_key})
-        archive.writestr("manifest.json", json.dumps(manifest))
-    data = buffer.getvalue()
-    document = doc_service.create_document(
-        db, workspace_id=session.workspace_id, user_id=session.user_id,
-        data=data, filename="scaner-backup.zip", title="Encrypted backup",
-        document_type="backup", storage_area="persistent",
-        retention_class="standard",
-        metadata_json=json.dumps({"entries": len(manifest)}))
+    from scaner.core.crypto import get_master_key
+    from scaner.modules.admin import backup as backup_service
+    try:
+        result = backup_service.create_backup(
+            db, workspace_id=session.workspace_id,
+            destination=_Path(body.destination), passphrase=body.passphrase,
+            data_dir=_settings.data_dir, db_path=_settings.db_path,
+            db_key=_settings.db_key, master_key=get_master_key(_settings))
+    except backup_service.BackupError as exc:
+        raise ApiError(422, exc.code, exc.message) from None
     audit(db, "backup.archive_created", session.workspace_id,
-          session.user_id, "document", document.id)
+          session.user_id, "workspace", session.workspace_id)
     db.commit()
-    return {"backup_document_id": document.id, "entries": len(manifest),
-            "archive_sha256": hashlib.sha256(data).hexdigest()}
+    return {"destination": str(result.path), "entries": result.entries,
+            "archive_sha256": result.archive_sha256,
+            "bytes_written": result.bytes_written,
+            "skipped": result.skipped,
+            "schema_revision": result.manifest.get("schema_revision", ""),
+            "database_included": True}
 
 
-@router.post("/backup/verify/{document_id}")
-def backup_verify(document_id: str, request: Request,
+class VerifyBody(BaseModel):
+    archive: str
+    passphrase: str | None = None
+
+
+@router.post("/backup/verify")
+def backup_verify(body: VerifyBody, request: Request,
                   db: DbSession = Depends(get_db),
                   session=Depends(require_permission("documents.read"))):
-    """Isolated restore verification: extract to memory, verify
-    manifest + ciphertext presence without touching primary vault."""
+    """Verify an archive by recomputing hashes over its actual bytes.
+
+    The previous implementation compared the manifest with itself and never
+    looked at content, so a corrupted archive still verified (F-DATA-003).
+    """
     check_csrf(request, session)
     _admin(db, session)
-    import io as _io
-    import zipfile as _zip
-    from scaner.db.models import DocumentVersion
-    document = doc_service.get_scoped(db, document_id, session.workspace_id)
-    version = db.get(DocumentVersion, document.current_version_id)
-    data = doc_service.read_version_bytes(document, version)
-    with _zip.ZipFile(_io.BytesIO(data)) as archive:
-        manifest = json.loads(archive.read("manifest.json"))
-        names = set(archive.namelist())
-        missing = [m["storage_key"] for m in manifest
-                   if f"vault/{m['storage_key']}" not in names]
-    return {"entries": len(manifest), "missing": missing,
-            "verified": not missing, "primary_workspace_modified": False}
+    from scaner.modules.admin import backup as backup_service
+    try:
+        return backup_service.verify_backup(
+            _Path(body.archive), passphrase=body.passphrase, db=db,
+            workspace_id=session.workspace_id)
+    except backup_service.BackupError as exc:
+        raise ApiError(422, exc.code, exc.message) from None
+
+
+@router.post("/backup/inspect")
+def backup_inspect(body: VerifyBody, request: Request,
+                   db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.read"))):
+    """Summarise an archive's contents before any restore decision."""
+    check_csrf(request, session)
+    _admin(db, session)
+    from scaner.modules.admin import backup as backup_service
+    try:
+        return backup_service.inspect_backup(_Path(body.archive))
+    except backup_service.BackupError as exc:
+        raise ApiError(422, exc.code, exc.message) from None
+
+
+class RestoreBody(BaseModel):
+    archive: str
+    target_dir: str
+    passphrase: str
+    confirm: bool = False
+
+
+@router.post("/backup/restore")
+def backup_restore(body: RestoreBody, request: Request,
+                   db: DbSession = Depends(get_db),
+                   session=Depends(require_permission("documents.write"))):
+    """Restore into an isolated directory after explicit confirmation.
+
+    No restore operation existed at all before (F-DATA-002). Without
+    ``confirm`` this returns a preview and writes nothing; with it, the archive
+    is restored into an empty directory that is never the active workspace.
+    """
+    check_csrf(request, session)
+    _admin(db, session)
+    from scaner.core.config import settings as _settings
+    from scaner.modules.admin import backup as backup_service
+    try:
+        result = backup_service.restore_backup(
+            _Path(body.archive), target_dir=_Path(body.target_dir),
+            passphrase=body.passphrase, active_data_dir=_settings.data_dir,
+            confirm=body.confirm)
+    except backup_service.BackupError as exc:
+        raise ApiError(422, exc.code, exc.message) from None
+    if result.get("restored"):
+        audit(db, "backup.restored", session.workspace_id, session.user_id,
+              "workspace", session.workspace_id)
+        db.commit()
+    return result
 
 
 @router.post("/collections/{collection_id}/review")

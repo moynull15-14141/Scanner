@@ -80,10 +80,40 @@ def recover_stale(db) -> int:
     return len(stale)
 
 
+#: How often the retention sweep runs, in seconds (F-DATA-006).
+SWEEP_INTERVAL_SECONDS = 300
+_last_sweep = 0.0
+
+
+def maybe_sweep(now: float | None = None) -> dict | None:
+    """Run the expired-temporary sweep when the interval has elapsed.
+
+    Resolves F-DATA-006: ``cleanup_expired_temporary`` existed but was reached
+    only as a side effect of another document operation, so an expired
+    temporary document that nobody touched persisted on disk indefinitely.
+    """
+    global _last_sweep
+    now = time.monotonic() if now is None else now
+    if now - _last_sweep < SWEEP_INTERVAL_SECONDS:
+        return None
+    _last_sweep = now
+    try:
+        from scaner.modules.admin.retention import sweep_expired_temporary
+        with SessionLocal() as db:
+            result = sweep_expired_temporary(db)
+        if result["swept"]:
+            log.info("temporary sweep removed %d document(s)", result["swept"])
+        return result
+    except Exception as exc:  # noqa: BLE001 - a sweep failure must not stop the worker
+        log.warning("temporary sweep failed: %s", type(exc).__name__)
+        return {"swept": 0, "error": type(exc).__name__}
+
+
 def worker_loop() -> None:
     with SessionLocal() as db:
         recover_stale(db)
     while not _stop.is_set():
+        maybe_sweep()
         with SessionLocal() as db:
             job = db.scalar(select(Job).where(Job.status == "queued")
                             .order_by(Job.created_at).limit(1))
