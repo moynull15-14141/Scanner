@@ -43,10 +43,30 @@ def test_carryover(client):
     with TestClient(app) as anon:
         assert anon.get(f"/api/v1/admin/shares/download/{share['token']}").status_code == 403
         assert anon.get(f"/api/v1/admin/shares/access/{share['token']}").status_code == 200
-    # backup archive + isolated verify
-    backup = client.post("/api/v1/admin/backup/archive").json()
-    verify = client.post(f"/api/v1/admin/backup/verify/{backup['backup_document_id']}").json()
-    assert verify["verified"] is True
+    # backup archive + isolated verify (F-DATA-001/003/005, F-DATA-007)
+    import tempfile
+    outside = Path(tempfile.mkdtemp(prefix="scaner-backup-test-"))
+    archive = outside / "carryover.zip"
+    created = client.post("/api/v1/admin/backup/archive", json={
+        "destination": str(archive),
+        "passphrase": "synthetic-recovery-passphrase"})
+    assert created.status_code == 200, created.text
+    created = created.json()
+    assert created["database_included"] is True
+    assert archive.exists()
+
+    verify = client.post("/api/v1/admin/backup/verify", json={
+        "archive": str(archive),
+        "passphrase": "synthetic-recovery-passphrase"}).json()
+    # F-DATA-007: this returned verified=false for every entry on Windows
+    # because storage keys held backslashes while zip names used slashes.
+    assert verify["verified"] is True, verify["problems"]
+    # Completeness is reported separately from integrity, so a partial
+    # backup can never be described simply as "verified".
+    assert "complete" in verify
+    assert verify["manifest_authenticated"] is True
+    assert verify["database_cross_checked"] is True
+    assert verify["entries_hashed"] == verify["entries"]
     assert verify["primary_workspace_modified"] is False
     # collection review
     collection = client.post("/api/v1/admin/collections", json={"title":"req"}).json()

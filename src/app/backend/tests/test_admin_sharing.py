@@ -70,8 +70,13 @@ def test_admin_settings_sharing_collection(client):
             params={"filename": "incoming.png"})
         assert upload.status_code == 200, upload.text
         assert upload.json()["verified"] is False
+    # Select this test's own collection by id. Taking queue[0] made the
+    # assertion depend on module execution order: another module's reviewed
+    # collection could sort first and the status would be its, not ours.
     queue = client.get("/api/v1/admin/collections").json()["collections"]
-    assert queue[0]["status"] == "received_pending_review"
+    mine = next((c for c in queue if c["id"] == collection["id"]), None)
+    assert mine is not None, "the collection just created is not in the queue"
+    assert mine["status"] == "received_pending_review"
     # blanket checklist completion without evidence rejected
     case = client.post("/api/v1/cases", json={
         "title": "Guard case",

@@ -88,7 +88,11 @@ def test_end_to_end(client):
     assert client.get("/api/v1/cases").json()["cases"]
     # scoped extension token issue/revoke
     token = client.post("/api/v1/forms/extension/token").json()
-    assert token["scope"].startswith("extension:")
+    # Scopes are now the shared autofill scopes used by every integration
+    # client, not an extension-private namespace.
+    assert set(token["scope"].split(",")) == {
+        "autofill:confirm", "autofill:discover", "autofill:preview"}
+    assert token["token_id"]
     assert client.post(
         "/api/v1/forms/extension/token/revoke").json()["revoked"] >= 1
     # unauthorized request blocked

@@ -56,9 +56,57 @@ def test_security_hardening(client):
         assert anon.get(
             f"/api/v1/admin/shares/download/{share['token']}"
         ).status_code == 403
-    # retention + backup manifest integrity
-    retention = client.post("/api/v1/admin/retention/run").json()
-    assert retention["legal_hold_protected"] is True
+    # --- retention (F-DATA-004) -------------------------------------
+    # This previously asserted ``legal_hold_protected is True`` against a
+    # hardcoded constant: the response said so whether or not any hold
+    # existed, and no document was ever examined. The assertion could not
+    # fail, so it proved nothing.
+    from datetime import UTC, datetime, timedelta
+
+    from scaner.db.models import Document
+    from scaner.db.session import SessionLocal
+
+    synthetic_pdf = (FIX / "pdf-synthetic/native_english.pdf").read_bytes()
+    held_id = client.post(
+        "/api/v1/documents", content=synthetic_pdf,
+        params={"filename": "held.pdf", "title": "Held"}).json()["id"]
+    doomed_id = client.post(
+        "/api/v1/documents", content=synthetic_pdf,
+        params={"filename": "doomed.pdf", "title": "Doomed"}).json()["id"]
+
+    past = datetime.now(UTC) - timedelta(days=1)
+    with SessionLocal() as db:
+        held = db.get(Document, held_id)
+        held.legal_hold = True
+        held.retain_until = past
+        doomed = db.get(Document, doomed_id)
+        doomed.retain_until = past
+        db.commit()
+
+    # A dry run must report accurately and destroy nothing.
+    preview = client.post("/api/v1/admin/retention/run",
+                          json={"dry_run": True}).json()
+    assert preview["dry_run"] is True
+    assert preview["legal_hold_protected"] is True
+    assert held_id in [p["document_id"] for p in preview["protected"]]
+    assert doomed_id in [r["document_id"] for r in preview["removed"]]
+    assert all(r["applied"] is False for r in preview["removed"])
+    assert client.get(f"/api/v1/documents/{doomed_id}").status_code == 200, \
+        "dry run must not remove anything"
+
+    applied = client.post("/api/v1/admin/retention/run",
+                          json={"dry_run": False}).json()
+    assert applied["dry_run"] is False
+    assert applied["documents_protected_by_legal_hold"] >= 1
+    assert held_id in [p["document_id"] for p in applied["protected"]]
+    assert doomed_id in [r["document_id"] for r in applied["removed"]]
+    # The held document survives; the expired one does not.
+    assert client.get(f"/api/v1/documents/{held_id}").status_code == 200
+    assert client.get(f"/api/v1/documents/{doomed_id}").status_code == 404
+    # Physical-erasure limits are stated rather than implied.
+    assert any("not guaranteed" in limit.lower()
+               for limit in applied["limitations"])
+
     backup = client.post("/api/v1/admin/backup").json()
     assert backup["documents"] >= 1
     assert len(backup["manifest_sha256"]) == 64

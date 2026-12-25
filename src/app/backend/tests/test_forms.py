@@ -54,6 +54,20 @@ def test_form_fill(client):
     discovered = client.get(f"/api/v1/forms/discover/{form['id']}").json()
     assert {f["name"] for f in discovered["fields"]} >= {
         "full_name", "date_of_birth", "service", "consent"}
+    # A consent mapping must be refused at authoring time. This test used to
+    # include it and assert the fill succeeded, which made the suite enforce
+    # the policy violation registered as F-SEC-007.
+    refused = client.post("/api/v1/forms/templates", json={
+        "name": "Form with consent mapping",
+        "mappings": [
+            {"target": "full_name", "source_key": "full_name"},
+            {"target": "consent", "source_key": "consent_given",
+             "transform": "checkbox"},
+        ]})
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["code"] == "forms.blocked_field"
+    assert "consent" in refused.json()["title"]
+
     template = client.post("/api/v1/forms/templates", json={
         "name": "Synthetic service form",
         "mappings": [
@@ -62,8 +76,6 @@ def test_form_fill(client):
              "transform": "date_dmy"},
             {"target": "service", "source_key": "service_choice",
              "transform": "option"},
-            {"target": "consent", "source_key": "consent_given",
-             "transform": "checkbox"},
             {"target": "notes", "source_key": "unverified_note"},
         ]}).json()
     body = {"profile_id": profile["id"], "template_id": template["id"],
@@ -73,6 +85,8 @@ def test_form_fill(client):
     assert preview["proposed"]["date_of_birth"] == "15/01/1990"
     assert preview["proposed"]["service"] == "Travel Support"
     assert any(b["target"] == "notes" for b in preview["blocked"])
+    # A legally binding field is never proposed, however verified its source.
+    assert "consent" not in preview["proposed"]
     # stale binding rejected
     r = client.post("/api/v1/forms/confirm",
                     json={**body, "binding": "stale"})
@@ -86,8 +100,29 @@ def test_form_fill(client):
     assert fields["full_name"]["/V"] == "ARIF CHOWDHURY"
     assert fields["date_of_birth"]["/V"] == "15/01/1990"
     assert "should not fill" not in data.decode("latin-1")
-    # blocked field mapping refused
-    r = client.post("/api/v1/forms/templates", json={
-        "name": "bad", "mappings": [
-            {"target": "password", "source_key": "full_name"}]})
-    assert r.status_code == 422
+    # The consent checkbox in the real PDF must remain unset: nothing
+    # asserted it on the person's behalf.
+    consent_value = str(fields.get("consent", {}).get("/V", ""))
+    assert consent_value in ("", "/Off", "None"), (
+        f"consent field was filled with {consent_value!r}")
+
+    # Every forbidden category is refused at authoring time.
+    for target, category in [("password", "credential"),
+                             ("otp_code", "one_time_code"),
+                             ("captcha", "captcha"),
+                             ("signature", "signature"),
+                             ("declaration", "legal_acceptance"),
+                             ("i_agree", "legal_acceptance")]:
+        r = client.post("/api/v1/forms/templates", json={
+            "name": f"bad-{target}", "mappings": [
+                {"target": target, "source_key": "full_name"}]})
+        assert r.status_code == 422, f"{target} was accepted"
+        assert category in r.json()["title"], (
+            f"{target} refused but not categorised as {category}")
+
+    # Ordinary non-sensitive controls remain supported.
+    ok = client.post("/api/v1/forms/templates", json={
+        "name": "ordinary", "mappings": [
+            {"target": "service", "source_key": "service_choice",
+             "transform": "option"}]})
+    assert ok.status_code == 201, ok.text
