@@ -20,10 +20,49 @@ class CreateJobBody(BaseModel):
     type: str = "demo_progress"
 
 
+#: Keys of ``Job.result_json`` that may be published, and nothing else.
+#:
+#: F-API-001: workers record the artefact they produced -- ocr_result_id,
+#: identity_result_id, extraction_result_id -- but the serializer omitted
+#: result_json and no module exposed it, so a client had to list every result
+#: and guess which one belonged to its job. That pushed every caller towards
+#: picking an item out of an unrelated list, the exact pattern that made the
+#: REC-02 verification script unreliable.
+#:
+#: An allow-list rather than a deny-list, because result_json also carries
+#: things that must never be published: ``pending_storage_key`` and
+#: ``pending_encryption_json`` would hand out the location and the unwrapping
+#: payload of an output awaiting confirmation. A key not named here is not
+#: returned, so a future worker cannot leak by default.
+RESULT_PUBLIC_KEYS = (
+    # Artefact identifiers -- the point of the fix.
+    "ocr_result_id", "identity_result_id", "extraction_result_id",
+    "classification_id", "document_id", "version_id", "profile_id",
+    # Descriptive, non-sensitive.
+    "operation", "format", "page_count", "page_numbers", "word_count",
+    "mean_confidence", "language", "engine", "sources", "title",
+    "storage_area", "pending", "output_sha256",
+)
+
+
+def job_result_view(job: Job) -> dict:
+    """The publishable part of a job's result. See RESULT_PUBLIC_KEYS."""
+    import json as _json
+    try:
+        raw = _json.loads(job.result_json or "{}")
+    except ValueError:
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {key: raw[key] for key in RESULT_PUBLIC_KEYS if key in raw}
+
+
 def serialize(job: Job) -> dict:
     return {"id": job.id, "type": job.type, "status": job.status,
             "progress": job.progress, "attempts": job.attempts,
             "error_code": job.error_code,
+            # The artefact this job produced, reachable from the job itself.
+            "result": job_result_view(job),
             "created_at": job.created_at.isoformat() if job.created_at else None}
 
 

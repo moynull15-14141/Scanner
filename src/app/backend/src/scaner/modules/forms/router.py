@@ -86,8 +86,9 @@ def create_template(body: TemplateBody, request: Request,
         created_by=session.user_id)
     db.add(template)
     db.commit()
-    return {"id": template.id, "name": template.name,
-            "version": template.version}
+    # Return the mappings as stored, so a caller can confirm what was saved
+    # without a second request, and the create and fetch views agree.
+    return _template_view(template)
 
 
 @router.get("/templates")
@@ -95,9 +96,30 @@ def list_templates(db: DbSession = Depends(get_db),
                    session=Depends(require_permission("documents.read"))):
     rows = db.scalars(select(FormTemplate).where(
         FormTemplate.workspace_id == session.workspace_id)).all()
-    return {"templates": [{"id": t.id, "name": t.name, "version": t.version,
-                           "mappings": json.loads(t.mappings_json)}
-                          for t in rows]}
+    return {"templates": [_template_view(t) for t in rows]}
+
+
+def _template_view(template: FormTemplate) -> dict:
+    return {"id": template.id, "name": template.name,
+            "version": template.version,
+            "mappings": json.loads(template.mappings_json)}
+
+
+@router.get("/templates/{template_id}")
+def get_template(template_id: str, db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    """Fetch one mapping template by id. Resolves F-API-003.
+
+    Only the list endpoint existed, so every caller filtered client-side --
+    and the REC-03 scripts had to carry a helper that selected by exact id and
+    errored on anything else, precisely to avoid taking the first row of a
+    list. Scoped to the caller's workspace: an id from another workspace is a
+    404, not a 403, so the endpoint does not confirm that it exists.
+    """
+    template = db.get(FormTemplate, template_id)
+    if template is None or template.workspace_id != session.workspace_id:
+        raise ApiError(404, "forms.template_not_found", "Template not found")
+    return _template_view(template)
 
 
 @router.get("/discover/{document_id}")

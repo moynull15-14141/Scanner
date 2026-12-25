@@ -1,0 +1,33 @@
+SCANER REC-04 - core workflow verification, recorded run
+date: 2026-12-25T21:20:52Z
+target: http://127.0.0.1:8765 (loopback, enforced)
+interpreter: src/app/backend/.venv/Scripts/python.exe
+
+--- refusal without the synthetic flag ---
+REFUSED: this script writes documents, profiles and filled PDFs into the target workspace.
+         Re-run with --i-understand-this-is-synthetic, and only against a disposable
+         synthetic data directory. Never point it at a workspace holding real records.
+exit=2
+
+--- refusal for a non-loopback target ---
+REFUSED: 192.168.1.50 is not a loopback address. A verification run must target only this machine: pointing it elsewhere can send synthetic identity data off the machine and can report PASS against a build that is not the one under test.
+exit=2
+
+--- full run ---
+SCANER core workflow verification against http://127.0.0.1:8765
+Fixture : 01_passport_clean.png  (sha256 2a6f770cbb24cfb7...)
+Expected: {'surname': 'CHOWDHURY', 'given_names': 'ARIF', 'document_number': 'SYN000142', 'date_of_birth': '1990-01-15', 'date_of_expiry': '2032-01-14', 'nationality': 'BGD', 'sex': 'M'}
+
+PASS  0. authenticate (synthetic workspace only)  (0.1s) role=admin workspace='REC-04 Synthetic Verification Workspace'
+PASS  1. import (immutable original, hash recorded)  (0.1s) document=e34e42b1 version=34a6c1df sha256=2a6f770cbb24... verified byte-identical
+PASS  2. scan correction (derivative, original untouched)  (1.1s) corrected_version=91b421ea corners=4 original immutable (hash re-verified)
+PASS  3. OCR of the CORRECTED version (ben+eng)  (1.7s) ocr_result=fe916df1 words=36 mean_confidence=91.6 ground-truth values present
+PASS  4. classification and region-based extraction  (0.4s) extraction=122232ef type=passport_like confidence=0.95 candidates=7 with_coordinates=7 bound to the corrected version
+PASS  5. field review (SIMULATED human verification)  (0.7s) identity=ac142ef8 SIMULATED-verified=3 left_unverified(uncertain)=4
+PASS  6. subject profile BUILT FROM the verified identity result  (0.3s) profile=f81b949d built via /profiles/from-identity; 3 reviewed field(s) carried through unchanged (date_of_birth, expiry_date, surname); linked to document e34e42b1; 1 document-scoped field(s) became reusable only after explicit current selection; eligible=3/4 (unverified correctly excluded)
+PASS  7. PDF operation (image_to_pdf, confirmed output)  (0.9s) pdf_document=f6f32ecb bytes=112329 pending confirmed once, replay refused
+PASS  8. form filling (read-back verified)  (0.8s) output=c1f3e533 date_of_birth read back and matches ground truth; full_name reported missing and left empty; notes blocked; consent unset; ordinary choice field not eligible; proposed=1 blocked=1 missing=2
+PASS  9. lifecycle changes revoke affected eligibility  (0.4s) superseding the source document revoked 1 document-scoped field(s); revoked fields are not proposed for filling; archiving the profile revoked all 4 field(s) while destroying none; an archived profile proposes nothing for filling
+
+10/10 steps passed (10 attempted)
+exit=0

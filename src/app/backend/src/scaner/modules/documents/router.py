@@ -95,18 +95,31 @@ async def add_derivative(document_id: str, request: Request,
             "operation": version.operation, "sha256": version.sha256_plaintext}
 
 
+def _resolve_version(db, document, version_id: str):
+    """Return the requested version, or raise. Never substitutes.
+
+    F-API-002: ``download`` used to ignore ``version_id`` entirely and serve
+    ``current_version`` instead, so a caller that asked for the original was
+    handed a derivative with no error at all -- which is how the REC-03
+    verification script first produced a false immutability failure. Both
+    endpoints now resolve through here, and an unknown or foreign version id
+    is a 404, never a silent fallback to the latest.
+    """
+    if not version_id:
+        return service.current_version(db, document)
+    version = db.get(DocumentVersion, version_id)
+    if version is None or version.document_id != document.id:
+        raise ApiError(404, "document.version_not_found",
+                       "Selected version not found for this document")
+    return version
+
+
 @router.get("/{document_id}/preview")
 def preview(document_id: str, version_id: str = "",
             db: DbSession = Depends(get_db),
             session=Depends(require_permission("documents.read"))):
     document = service.get_scoped(db, document_id, session.workspace_id)
-    if version_id:
-        version = db.get(DocumentVersion, version_id)
-        if version is None or version.document_id != document.id:
-            raise ApiError(404, "document.version_not_found",
-                           "Selected version not found for this document")
-    else:
-        version = service.current_version(db, document)
+    version = _resolve_version(db, document, version_id)
     data = service.read_version_bytes(document, version)
     audit(db, "document.previewed", session.workspace_id, session.user_id,
           "document", document.id)
@@ -118,10 +131,17 @@ def preview(document_id: str, version_id: str = "",
 
 
 @router.get("/{document_id}/download")
-def download(document_id: str, db: DbSession = Depends(get_db),
+def download(document_id: str, version_id: str = "",
+             db: DbSession = Depends(get_db),
              session=Depends(require_permission("documents.download"))):
+    """Download a version. Resolves F-API-002.
+
+    ``version_id`` is honoured; omitted, the current version is served. The
+    response states which version it actually is, so a caller never has to
+    infer it.
+    """
     document = service.get_scoped(db, document_id, session.workspace_id)
-    version = service.current_version(db, document)
+    version = _resolve_version(db, document, version_id)
     data = service.read_version_bytes(document, version)
     audit(db, "document.downloaded", session.workspace_id, session.user_id,
           "document", document.id)
@@ -130,6 +150,11 @@ def download(document_id: str, db: DbSession = Depends(get_db),
         content=data, media_type=version.mime_type,
         headers={"content-disposition":
                  f'attachment; filename="{version.original_filename}"',
+                 # Name the version served, so "did I get the one I asked
+                 # for?" is answerable from the response itself.
+                 "x-scaner-version-id": version.id,
+                 "x-scaner-version-no": str(version.version_no),
+                 "x-scaner-sha256": version.sha256_plaintext or "",
                  "x-content-type-options": "nosniff",
                  "cache-control": "no-store"})
 

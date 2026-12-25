@@ -488,6 +488,48 @@ def set_lifecycle(profile_id: str, link_id: str, body: LifecycleBody,
     return _detail(db, profile)
 
 
+class ProfileLifecycleBody(BaseModel):
+    status: str   # active | archived
+
+
+@router.post("/{profile_id}/lifecycle")
+def set_profile_lifecycle(profile_id: str, body: ProfileLifecycleBody,
+                          request: Request, db: DbSession = Depends(get_db),
+                          session=Depends(require_permission("documents.write"))):
+    """Activate or archive a subject profile.
+
+    Added in REC-04. The readiness engine has always refused reuse from a
+    profile whose status is not ``active`` -- but nothing could change that
+    status, so the rule was unreachable and untestable through the API. A
+    subject who withdraws, or a profile created in error, had no way to be
+    taken out of reuse short of editing the database.
+
+    Archiving revokes reuse; it destroys nothing. The fields, their evidence
+    and their provenance all remain, and reactivating restores exactly the
+    eligibility the readiness rules give them at that moment -- it does not
+    re-verify anything.
+    """
+    check_csrf(request, session)
+    if body.status not in ("active", "archived"):
+        raise ApiError(422, "profile.invalid_status",
+                       "Status must be active or archived")
+    profile = db.get(Profile, profile_id)
+    if profile is None or profile.workspace_id != session.workspace_id:
+        raise ApiError(404, "profiles.not_found", "Profile not found")
+    previous = profile.status
+    profile.status = body.status
+    audit(db, f"profile.{body.status}", session.workspace_id, session.user_id,
+          "profile", profile.id)
+    db.commit()
+    readiness = _readiness(db, profile)
+    return {"id": profile.id, "status": profile.status,
+            "previous_status": previous,
+            "reusable_count": readiness["reusable_count"],
+            "total_fields": readiness["total_fields"],
+            "note": ("Archiving revokes reuse and destroys nothing. Fields, "
+                     "evidence and provenance are retained.")}
+
+
 @router.post("/{profile_id}/documents/{link_id}/select-current")
 def select_current(profile_id: str, link_id: str, request: Request,
                    db: DbSession = Depends(get_db),
