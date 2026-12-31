@@ -1,10 +1,28 @@
 {
   "manifest_version": 3,
   "name": "SCANER Autofill",
-  "version": "0.1.0",
-  "description": "Preview-first verified autofill from local SCANER",
-  "permissions": ["activeTab", "scripting", "storage", "nativeMessaging"],
-  "optional_host_permissions": ["http://127.0.0.1/*"],
-  "action": { "default_popup": "popup.html" },
-  "background": { "service_worker": "background.js" }
+  "version": "0.5.0",
+  "description": "Preview-first autofill of human-verified fields from a local SCANER workspace.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [],
+  "optional_host_permissions": [],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SCANER Autofill"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  },
+  "icons": {},
+  "web_accessible_resources": []
 }

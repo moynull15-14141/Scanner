@@ -1,15 +1,75 @@
-<!doctype html><html><head><meta charset="utf-8"></head><body style="width:360px;font-family:sans-serif">
-<h3>SCANER Autofill</h3>
-<p id="origin"></p>
-<label>Profile ID <input id="profile" style="width:100%"></label>
-<button id="detect">Detect fields</button>
-<div id="fields"></div>
-<button id="preview">Preview values</button>
-<div id="proposed"></div>
-<button id="confirm" disabled>Confirm fill</button>
-<button id="fill-all">Fill All Matched Fields</button>
-<label>Search profile <input id="profile-search"></label>
-<label>Document instance <input id="document-instance"></label>
-<div id="report"></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SCANER Autofill</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1>SCANER Autofill</h1>
+  <p id="connection" class="status status-unknown">Checking the local SCANER service…</p>
+  <p id="connection-hint" class="hint" hidden></p>
+</header>
+
+<section id="person-section" hidden>
+  <h2>1 · Person</h2>
+  <label for="profile-search">Search people</label>
+  <input id="profile-search" type="search" autocomplete="off"
+         placeholder="Name of the person in this workspace">
+  <ul id="profile-list" class="choices" role="listbox" aria-label="People"></ul>
+  <p id="profile-chosen" class="chosen" hidden></p>
+</section>
+
+<section id="document-section" hidden>
+  <h2>2 · Document instance</h2>
+  <p class="hint">Document-scoped fields come from one specific document.
+     Only the instance marked current in SCANER is eligible.</p>
+  <ul id="document-list" class="choices"></ul>
+</section>
+
+<section id="detect-section" hidden>
+  <h2>3 · Fields on this page</h2>
+  <button id="detect" class="primary">Detect fields on this page</button>
+  <p id="page-origin" class="hint"></p>
+  <p id="policy-warning" class="warn" hidden></p>
+  <div id="field-table"></div>
+  <div id="bulk-actions" hidden>
+    <button id="select-matched">Select all confident matches</button>
+    <button id="select-none">Clear selection</button>
+    <label class="inline">
+      <input type="checkbox" id="allow-overwrite">
+      Allow replacing values already in the form
+    </label>
+  </div>
+</section>
+
+<section id="preview-section" hidden>
+  <h2>4 · Preview</h2>
+  <div class="row">
+    <button id="preview-selected" class="primary">Preview selected fields</button>
+    <button id="preview-all">Preview all matched fields</button>
+  </div>
+  <p id="preview-countdown" class="hint" hidden></p>
+  <div id="preview-table"></div>
+  <div class="row" id="confirm-row" hidden>
+    <button id="confirm" class="primary danger">Confirm and fill</button>
+    <button id="discard">Discard preview</button>
+  </div>
+</section>
+
+<section id="result-section" hidden>
+  <h2>5 · Result</h2>
+  <div id="result-table"></div>
+</section>
+
+<footer>
+  <p class="hint">SCANER never submits a form, never fills a password, one-time
+     code, CAPTCHA, signature or consent field, and never marks a field
+     verified because it was filled.</p>
+</footer>
+
+<script src="fields.js"></script>
 <script src="popup.js"></script>
-</body></html>
+</body>
+</html>

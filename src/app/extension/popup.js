@@ -1,48 +1,571 @@
-let detected = null, nonce = null, tabId = null;
-async function activeTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
+/**
+ * SCANER Autofill popup.
+ *
+ * The operator journey, in the order section 6 asks for it to be demonstrated:
+ * connect, choose a person, choose a document instance, detect fields, inspect
+ * matches, preview, confirm, see what actually happened.
+ *
+ * Two rules shape this file.
+ *
+ * It never holds authority. The nonce stays in the service worker; the popup
+ * asks the worker to confirm. A popup is closed by clicking outside it, and a
+ * preview whose validity depended on a window staying open would be a preview
+ * nobody could account for.
+ *
+ * It never builds DOM from strings. Field labels and option text come from a
+ * webpage, and a page that puts markup in a label would otherwise have its
+ * markup rendered inside the extension's own privileged page. Everything goes
+ * in through textContent. The CSP forbids inline script regardless, but a page
+ * should not get to decide what the extension's interface contains.
+ */
+"use strict";
+
+const ui = (id) => document.getElementById(id);
+
+const state = {
+  connected: false,
+  policy: null,
+  profiles: [],
+  profile: null,
+  profileDetail: null,
+  detection: null,
+  tabId: null,
+  frameId: 0,
+  selected: new Set(),
+  previewed: null,
+};
+
+/* ------------------------------------------------------------------ utils */
+
+function send(message) {
+  return chrome.runtime.sendMessage(message);
 }
-document.getElementById("detect").onclick = async () => {
-  const tab = await activeTab(); tabId = tab.id;
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
-  detected = await chrome.tabs.sendMessage(tabId, { type: "detect" });
-  document.getElementById("origin").textContent = detected.origin;
-  const fieldsEl = document.getElementById("fields");
-  fieldsEl.textContent = "";
-  for (const f of detected.fields) {
-    const row = document.createElement("p");
-    row.textContent = `${f.target} → ${f.source_key || "unmapped"} ` +
-      `(${f.confidence})${f.blocked ? " BLOCKED" : ""}`;
-    fieldsEl.appendChild(row);
+
+function show(id, visible = true) { ui(id).hidden = !visible; }
+
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  if (className) node.className = className;
+  return node;
+}
+
+function confidenceBadge(field) {
+  if (field.blocked) {
+    return el("span", field.blockedCategory || "blocked", "badge badge-blocked");
   }
-};
-document.getElementById("preview").onclick = async () => {
-  const mappings = detected.fields.filter((f) => f.source_key && !f.blocked)
-    .map((f) => ({ target: f.target, source_key: f.source_key }));
-  const response = await chrome.runtime.sendMessage({ type: "native", payload: {
-    action: "extension_preview",
-    profile_id: document.getElementById("profile").value,
-    mappings, origin: detected.origin, tab_id: tabId,
-    fingerprint: detected.fingerprint } });
-  nonce = response.nonce;
-  const proposedEl = document.getElementById("proposed");
-  proposedEl.textContent = "";
-  for (const [k, v] of Object.entries(response.proposed || {})) {
-    const row = document.createElement("p");
-    row.textContent = `${k}: `;
-    const bold = document.createElement("b");
-    bold.textContent = String(v);
-    row.appendChild(bold);
-    proposedEl.appendChild(row);
+  if (field.ambiguous) return el("span", "ambiguous", "badge badge-ambig");
+  if (!field.sourceKey) return el("span", "no match", "badge badge-low");
+  const c = field.confidence;
+  const kind = c >= 0.9 ? "high" : c >= 0.8 ? "medium" : "low";
+  return el("span", `${kind} ${c.toFixed(2)}`, `badge badge-${kind}`);
+}
+
+function activeTab() {
+  return chrome.tabs.query({ active: true, currentWindow: true })
+    .then(([tab]) => tab);
+}
+
+/* ------------------------------------------------------------- connection */
+
+async function refreshConnection() {
+  const result = await send({ type: "status" });
+  const node = ui("connection");
+  const hint = ui("connection-hint");
+  state.connected = Boolean(result.connected);
+  state.policy = result.policy || null;
+
+  if (!state.connected) {
+    node.textContent = result.error === "native_host_unavailable"
+      ? "Not connected: the SCANER browser host is not reachable."
+      : `Not connected: ${result.error || result.policyError || "unknown"}`;
+    node.className = "status status-bad";
+    const text = result.hint || result.policyHint || "";
+    hint.textContent = text;
+    hint.hidden = !text;
+    return;
   }
-  document.getElementById("confirm").disabled = !nonce;
+
+  node.textContent = "Connected to SCANER on this machine.";
+  node.className = "status status-ok";
+  hint.hidden = true;
+  show("person-section", true);
+  show("detect-section", true);
+  await loadProfiles();
+}
+
+/* ---------------------------------------------------------------- people */
+
+async function loadProfiles() {
+  const result = await send({ type: "profiles" });
+  if (result.error) {
+    ui("profile-list").replaceChildren(
+      el("li", `Could not list people: ${result.hint || result.error}`, "empty"));
+    return;
+  }
+  state.profiles = result.profiles || [];
+  renderProfiles();
+}
+
+function renderProfiles() {
+  const query = ui("profile-search").value.trim().toLowerCase();
+  const list = ui("profile-list");
+  clear(list);
+
+  const matches = state.profiles.filter((p) =>
+    !query || p.display_name.toLowerCase().includes(query));
+
+  if (matches.length === 0) {
+    list.appendChild(el("li", state.profiles.length
+      ? "No person matches that search."
+      : "This workspace has no active people yet.", "empty"));
+    return;
+  }
+
+  for (const profile of matches) {
+    const item = document.createElement("li");
+    const button = el("button", profile.display_name);
+    button.type = "button";
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected",
+      String(state.profile?.id === profile.id));
+    button.appendChild(el("span", `version ${profile.version}`, "meta"));
+    button.onclick = () => chooseProfile(profile);
+    item.appendChild(button);
+    list.appendChild(item);
+  }
+}
+
+async function chooseProfile(profile) {
+  state.profile = profile;
+  state.profileDetail = null;
+  state.selected.clear();
+  await discardPreview("person_changed");
+  renderProfiles();
+
+  const chosen = ui("profile-chosen");
+  chosen.textContent = `Filling from: ${profile.display_name}`;
+  chosen.hidden = false;
+
+  const detail = await send({ type: "profile-fields", profileId: profile.id });
+  if (detail.error) {
+    ui("document-list").replaceChildren(
+      el("li", `Could not read this person's fields: ` +
+        `${detail.hint || detail.error}`, "empty"));
+    show("document-section", true);
+    return;
+  }
+  state.profileDetail = detail;
+  renderDocuments();
+  if (state.detection) renderFields();
+}
+
+/* ----------------------------------------------------- document instances */
+
+function renderDocuments() {
+  const list = ui("document-list");
+  clear(list);
+  const instances = state.profileDetail?.document_instances || [];
+  show("document-section", true);
+
+  if (instances.length === 0) {
+    list.appendChild(el("li",
+      "No documents are linked to this person. Person-scoped fields can " +
+      "still be filled.", "empty"));
+    return;
+  }
+
+  for (const instance of instances) {
+    const item = document.createElement("li");
+    const label = [instance.document_title || "Untitled document",
+      instance.document_type, instance.role].filter(Boolean).join(" · ");
+    const line = el("div", label);
+    const meta = el("span", instance.is_current
+      ? `current · ${instance.status}`
+      : `not current · ${instance.status} · fields from this document are ` +
+        "not eligible until it is made current in SCANER", "meta");
+    line.appendChild(meta);
+    item.appendChild(line);
+    list.appendChild(item);
+  }
+}
+
+/* ---------------------------------------------------------------- fields */
+
+async function detect() {
+  const tab = await activeTab();
+  state.tabId = tab.id;
+  await discardPreview("re_detected");
+
+  // F-BRW-007: the content script guards against double installation, so
+  // injecting again is harmless -- but it is still only done when the
+  // existing copy does not answer, so the usual path injects nothing.
+  let alive = false;
+  try {
+    const pong = await chrome.tabs.sendMessage(tab.id, { type: "ping" });
+    alive = Boolean(pong?.ok);
+  } catch (err) { alive = false; }
+
+  if (!alive) {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["fields.js", "content.js"],
+      });
+    } catch (err) {
+      ui("field-table").replaceChildren(el("p",
+        "This page does not allow extensions to read it. Browser settings " +
+        "pages and the Chrome Web Store are protected by the browser.",
+        "empty"));
+      return;
+    }
+  }
+
+  let detection;
+  try {
+    detection = await chrome.tabs.sendMessage(tab.id,
+      { type: "detect", policy: state.policy });
+  } catch (err) {
+    ui("field-table").replaceChildren(
+      el("p", "The page did not respond. Reload it and try again.", "empty"));
+    return;
+  }
+
+  state.detection = detection;
+  state.selected.clear();
+  ui("page-origin").textContent = `${detection.origin} · ` +
+    `${detection.controlCount} control(s) on the page`;
+
+  const warning = ui("policy-warning");
+  if (!detection.policyLoaded) {
+    warning.textContent =
+      "The field-safety policy could not be loaded from SCANER, so blocked " +
+      "fields cannot be marked here. Bulk actions are disabled; the server " +
+      "still refuses every blocked field.";
+    warning.hidden = false;
+  } else {
+    warning.hidden = true;
+  }
+
+  renderFields();
+  show("preview-section", true);
+}
+
+/** Fields that can take part in a bulk action. */
+function bulkEligible(field) {
+  return Boolean(field.sourceKey) && !field.blocked && !field.ambiguous &&
+    field.supported && field.confidence >= 0.8 &&
+    sourceKeyState(field.sourceKey)?.eligible;
+}
+
+function sourceKeyState(key) {
+  return (state.profileDetail?.fields || []).find((f) => f.field_key === key);
+}
+
+function renderFields() {
+  const host = ui("field-table");
+  clear(host);
+  const fields = state.detection?.fields || [];
+  if (fields.length === 0) {
+    host.appendChild(el("p", "No form controls found on this page.", "empty"));
+    show("bulk-actions", false);
+    return;
+  }
+
+  const table = document.createElement("table");
+  const head = document.createElement("tr");
+  for (const title of ["", "Field on page", "SCANER field", "Match", "Source"]) {
+    head.appendChild(el("th", title));
+  }
+  table.appendChild(head);
+
+  for (const field of fields) {
+    const row = document.createElement("tr");
+
+    // Selection
+    const pick = document.createElement("td");
+    if (field.sourceKey && !field.blocked && field.supported) {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = state.selected.has(field.key);
+      box.onchange = () => {
+        if (box.checked) state.selected.add(field.key);
+        else state.selected.delete(field.key);
+      };
+      pick.appendChild(box);
+    } else if (field.ambiguous) {
+      // Ambiguous fields are selectable only after a person resolves them.
+      const choose = document.createElement("select");
+      choose.appendChild(el("option", "choose…", ""));
+      for (const candidate of field.candidates) {
+        const option = el("option", candidate);
+        option.value = candidate;
+        choose.appendChild(option);
+      }
+      choose.onchange = () => {
+        field.sourceKey = choose.value || null;
+        field.ambiguous = Boolean(!choose.value);
+        field.confidence = choose.value ? 0.9 : 0.4;
+        field.basis = "chosen by the operator";
+        renderFields();
+      };
+      pick.appendChild(choose);
+    }
+    row.appendChild(pick);
+
+    // Page field
+    const target = document.createElement("td");
+    target.className = "target";
+    target.appendChild(el("div", field.label || field.target));
+    target.appendChild(el("div",
+      `${field.target} · ${field.fieldType}` +
+      (field.hasValue ? " · already has a value" : "") +
+      (field.supported ? "" : " · not fillable"), "provenance"));
+    row.appendChild(target);
+
+    // SCANER field
+    row.appendChild(el("td", field.sourceKey || "—"));
+
+    // Match
+    const match = document.createElement("td");
+    match.appendChild(confidenceBadge(field));
+    match.appendChild(el("div",
+      field.blocked ? field.blockedExplanation : field.basis, "provenance"));
+    row.appendChild(match);
+
+    // Provenance from the profile
+    const source = document.createElement("td");
+    const known = field.sourceKey ? sourceKeyState(field.sourceKey) : null;
+    if (!field.sourceKey) {
+      source.appendChild(el("span", "—"));
+    } else if (!known) {
+      source.appendChild(el("span", "not held for this person", "provenance"));
+    } else {
+      const instance = known.document_instance;
+      source.appendChild(el("div", instance
+        ? (instance.document_title || instance.document_type || "document")
+        : "person-level field"));
+      source.appendChild(el("div", known.eligible
+        ? (known.human_verified ? "verified · eligible" : "eligible")
+        : `not eligible: ${(known.reasons || []).join(", ") || "unknown"}`,
+        "provenance"));
+    }
+    row.appendChild(source);
+
+    table.appendChild(row);
+  }
+
+  host.appendChild(table);
+  show("bulk-actions", true);
+}
+
+/* --------------------------------------------------------------- preview */
+
+function planFor(fields) {
+  const overwrite = ui("allow-overwrite").checked;
+  return fields.map((field) => ({
+    key: field.key,
+    target: field.target,
+    source_key: field.sourceKey,
+    label: field.label,
+    field_type: field.fieldType,
+    overwrite: overwrite || !field.hasValue,
+  }));
+}
+
+async function doPreview(which) {
+  const all = state.detection?.fields || [];
+  let chosen;
+
+  if (which === "all") {
+    chosen = all.filter(bulkEligible);
+    if (!state.detection.policyLoaded) {
+      return showPreviewMessage(
+        "Bulk fill is disabled while the field-safety policy is unavailable.");
+    }
+  } else {
+    chosen = all.filter((f) => state.selected.has(f.key) &&
+      f.sourceKey && !f.blocked && f.supported);
+  }
+
+  if (chosen.length === 0) {
+    return showPreviewMessage(which === "all"
+      ? "No field on this page has a confident, eligible match."
+      : "No fields are selected.");
+  }
+
+  const plan = planFor(chosen);
+  const mappings = plan.map((p) => ({
+    target: p.target,
+    source_key: p.source_key,
+    label: p.label,
+    field_type: p.field_type,
+  }));
+
+  const result = await send({
+    type: "preview",
+    profileId: state.profile.id,
+    profileVersion: state.profile.version,
+    mappings,
+    plan,
+    origin: state.detection.origin,
+    href: state.detection.href,
+    fingerprint: state.detection.fingerprint,
+    tabId: state.tabId,
+    frameId: state.frameId,
+  });
+
+  if (result.error) {
+    return showPreviewMessage(`${result.error}: ${result.hint ||
+      result.detail || ""}`);
+  }
+
+  state.previewed = { plan, result };
+  renderPreview(result, plan);
+}
+
+function showPreviewMessage(text) {
+  const host = ui("preview-table");
+  clear(host);
+  host.appendChild(el("p", text, "empty"));
+  show("confirm-row", false);
+}
+
+function renderPreview(result, plan) {
+  const host = ui("preview-table");
+  clear(host);
+
+  const proposed = Object.entries(result.proposed || {});
+  if (proposed.length) {
+    const table = document.createElement("table");
+    const head = document.createElement("tr");
+    for (const t of ["Field", "Value to be filled", "Existing value"]) {
+      head.appendChild(el("th", t));
+    }
+    table.appendChild(head);
+    for (const [target, value] of proposed) {
+      const decision = plan.find((p) => p.target === target);
+      const field = (state.detection.fields || [])
+        .find((f) => f.key === decision?.key);
+      const row = document.createElement("tr");
+      row.appendChild(el("td", decision?.label || target, "target"));
+      row.appendChild(el("td", value));
+      row.appendChild(el("td", field?.hasValue
+        ? (decision?.overwrite ? "will be replaced" : "kept — will skip")
+        : "empty", "provenance"));
+      table.appendChild(row);
+    }
+    host.appendChild(table);
+  } else {
+    host.appendChild(el("p", "Nothing is eligible to fill.", "empty"));
+  }
+
+  for (const [title, rows] of [
+    ["Blocked", (result.blocked || []).map((b) =>
+      `${b.target}: ${b.category || b.reason} — ${
+        Array.isArray(b.explanation) ? b.explanation.join(", ")
+          : (b.explanation || "")}`)],
+    ["No value held", result.missing || []],
+  ]) {
+    if (!rows.length) continue;
+    host.appendChild(el("h2", title));
+    const list = document.createElement("ul");
+    for (const line of rows) list.appendChild(el("li", line));
+    host.appendChild(list);
+  }
+
+  const seconds = result.expires_in_seconds;
+  if (seconds) {
+    const note = ui("preview-countdown");
+    note.textContent = `This preview expires in ${seconds} seconds and can be ` +
+      "used once.";
+    note.hidden = false;
+  }
+  show("confirm-row", proposed.length > 0);
+}
+
+async function discardPreview(reason) {
+  if (!state.previewed) return;
+  state.previewed = null;
+  show("confirm-row", false);
+  ui("preview-countdown").hidden = true;
+  await send({ type: "discard-preview", reason });
+}
+
+/* --------------------------------------------------------------- confirm */
+
+async function confirm() {
+  ui("confirm").disabled = true;
+  const response = await send({
+    type: "confirm",
+    tabId: state.tabId,
+    origin: state.detection.origin,
+  });
+  ui("confirm").disabled = false;
+  state.previewed = null;
+  show("confirm-row", false);
+  show("result-section", true);
+
+  const host = ui("result-table");
+  clear(host);
+
+  if (response.error) {
+    host.appendChild(el("p",
+      `Nothing was filled — ${response.error}. ${response.hint ||
+        response.detail || ""}`, "warn"));
+    return;
+  }
+
+  const report = response.report || {};
+  if (report.refused) {
+    host.appendChild(el("p",
+      `Nothing was filled — the page refused: ${report.refused}.`, "warn"));
+    return;
+  }
+
+  const groups = [
+    ["Filled", report.filled || []],
+    ["Skipped", report.skipped || []],
+    ["Blocked", (report.blocked || []).concat(response.blocked || [])],
+    ["Failed", report.failed || []],
+  ];
+  for (const [title, rows] of groups) {
+    host.appendChild(el("h2", `${title} (${rows.length})`));
+    if (!rows.length) { host.appendChild(el("p", "none", "empty")); continue; }
+    const list = document.createElement("ul");
+    for (const row of rows) {
+      const name = row.target || row;
+      const why = row.reason || row.category || "";
+      list.appendChild(el("li", why ? `${name} — ${why}` : String(name)));
+    }
+    host.appendChild(list);
+  }
+  host.appendChild(el("p",
+    response.note || "SCANER never submits a form.", "hint"));
+
+  // The page changed, so the detection everybody holds is stale.
+  await detect();
+}
+
+/* ------------------------------------------------------------------ wire */
+
+ui("profile-search").oninput = renderProfiles;
+ui("detect").onclick = detect;
+ui("select-matched").onclick = () => {
+  for (const field of state.detection?.fields || []) {
+    if (bulkEligible(field)) state.selected.add(field.key);
+  }
+  renderFields();
 };
-document.getElementById("confirm").onclick = async () => {
-  const response = await chrome.runtime.sendMessage({ type: "native", payload: {
-    action: "extension_confirm", nonce, origin: detected.origin,
-    tab_id: tabId, fingerprint: detected.fingerprint } });
-  const report = await chrome.tabs.sendMessage(tabId,
-    { type: "fill", approved: response.approved_fields || {} });
-  document.getElementById("report").textContent = JSON.stringify(report);
+ui("select-none").onclick = () => { state.selected.clear(); renderFields(); };
+ui("preview-selected").onclick = () => doPreview("selected");
+ui("preview-all").onclick = () => doPreview("all");
+ui("confirm").onclick = confirm;
+ui("discard").onclick = () => {
+  discardPreview("user_cancelled");
+  showPreviewMessage("Preview discarded.");
 };
+
+refreshConnection();
