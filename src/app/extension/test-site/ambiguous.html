@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SCANER synthetic test form — repeated and ambiguous labels</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px;
+         margin: 24px auto; padding: 0 16px; color: #10223a; }
+  fieldset { border: 1px solid #d7dee8; border-radius: 8px; margin: 16px 0;
+             padding: 12px 16px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: block; margin: 10px 0 2px; font-size: 13px; color: #5b6b80; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid #d7dee8;
+          border-radius: 6px; font: inherit; }
+  .note { background: #fff6e5; border-left: 3px solid #9a5b00;
+          padding: 8px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Repeated sections and ambiguous labels</h1>
+<p class="note"><strong>Synthetic data only.</strong> This page is built to make
+autofill guess wrong. Every control here is a case where filling the obvious
+answer puts one person's data in another person's field.</p>
+
+<form>
+  <fieldset>
+    <legend>Applicant</legend>
+    <label for="a_name">Name</label>
+    <input id="a_name" name="name" type="text">
+    <label for="a_dob">Date of birth</label>
+    <input id="a_dob" name="dob" type="text">
+  </fieldset>
+
+  <fieldset>
+    <legend>Spouse — same field names, different person</legend>
+    <label for="s_name">Name</label>
+    <input id="s_name" name="name" type="text">
+    <label for="s_dob">Date of birth</label>
+    <input id="s_dob" name="dob" type="text">
+  </fieldset>
+
+  <fieldset>
+    <legend>Parents — "name" means somebody else again</legend>
+    <label for="f_name">Father's name</label>
+    <input id="f_name" name="father_name" type="text">
+    <label for="m_name">Mother's name</label>
+    <input id="m_name" name="mother_name" type="text">
+  </fieldset>
+
+  <fieldset>
+    <legend>Genuinely ambiguous single labels</legend>
+    <label for="amb_number">Number</label>
+    <input id="amb_number" name="number" type="text">
+    <label for="amb_date">Date</label>
+    <input id="amb_date" name="date" type="text">
+    <label for="amb_id">ID</label>
+    <input id="amb_id" name="id_value" type="text">
+  </fieldset>
+
+  <fieldset>
+    <legend>Lookalike names that must NOT match</legend>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text">
+    <label for="nickname">Nickname</label>
+    <input id="nickname" name="nickname" type="text">
+    <label for="notesig">Note signature style</label>
+    <input id="notesignature" name="notesignature" type="text">
+    <label for="company">Company name</label>
+    <input id="company" name="company_name" type="text">
+  </fieldset>
+</form>
+</body>
+</html>

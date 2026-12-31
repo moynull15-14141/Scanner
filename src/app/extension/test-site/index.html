@@ -1,23 +1,142 @@
-<!doctype html><html><head><meta charset="utf-8"></head><body>
-<h1>Synthetic application form</h1>
-<form id="app">
-  <label for="full_name">Full name / পুরো নাম</label>
-  <input id="full_name" name="full_name">
-  <label for="dob">Date of birth</label>
-  <input id="dob" name="date_of_birth" type="date">
-  <label for="service">Service</label>
-  <select id="service" name="service">
-    <option>Document Processing</option><option>Travel Support</option>
-  </select>
-  <label for="pw">Password</label>
-  <input id="pw" name="password" type="password">
-  <div id="dynamic"></div>
-  <button type="submit">Submit</button>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SCANER synthetic test form — standard controls</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px;
+         margin: 24px auto; padding: 0 16px; color: #10223a; }
+  fieldset { border: 1px solid #d7dee8; border-radius: 8px; margin: 16px 0;
+             padding: 12px 16px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: block; margin: 10px 0 2px; font-size: 13px; color: #5b6b80; }
+  input, select, textarea { width: 100%; padding: 6px 8px;
+             border: 1px solid #d7dee8; border-radius: 6px; font: inherit; }
+  .note { background: #fff6e5; border-left: 3px solid #9a5b00;
+          padding: 8px 12px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 4px; }
+  td.label { width: 40%; color: #5b6b80; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Synthetic visa application form</h1>
+<p class="note"><strong>Synthetic data only.</strong> This page exists to
+exercise SCANER autofill. It is served from disk, posts nowhere, and contains
+no real person's details. It is not a visa portal and must never be pointed at
+one.</p>
+
+<form id="application" onsubmit="event.preventDefault(); document.getElementById('submitted').textContent = 'The page blocked its own submit; SCANER never submits a form.';">
+
+  <fieldset>
+    <legend>Applicant — standard labelled controls</legend>
+
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" type="text" autocomplete="name">
+
+    <label for="dob">Date of birth</label>
+    <input id="dob" name="date_of_birth" type="date" autocomplete="bday">
+
+    <label for="passport">Passport number</label>
+    <input id="passport" name="document_number" type="text">
+
+    <label for="expiry">Date of expiry</label>
+    <input id="expiry" name="expiry_date" type="date">
+
+    <label for="nationality">Nationality</label>
+    <select id="nationality" name="nationality">
+      <option value="">Select…</option>
+      <option value="BGD">Bangladeshi</option>
+      <option value="IND">Indian</option>
+      <option value="GBR">British</option>
+    </select>
+
+    <label for="sex">Sex</label>
+    <select id="sex" name="sex">
+      <option value="">Select…</option>
+      <option value="M">Male</option>
+      <option value="F">Female</option>
+    </select>
+
+    <label for="address">Present address</label>
+    <textarea id="address" name="address" rows="2"></textarea>
+
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email">
+  </fieldset>
+
+  <fieldset>
+    <legend>Bangla labels (no autocomplete attributes)</legend>
+    <table>
+      <tr><td class="label">পুরো নাম</td>
+          <td><input name="bn_name" type="text"></td></tr>
+      <tr><td class="label">জন্ম তারিখ</td>
+          <td><input name="bn_dob" type="text"></td></tr>
+      <tr><td class="label">পাসপোর্ট নম্বর</td>
+          <td><input name="bn_passport" type="text"></td></tr>
+      <tr><td class="label">ঠিকানা</td>
+          <td><input name="bn_address" type="text"></td></tr>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>Already filled by the operator</legend>
+    <label for="prefilled">Full name</label>
+    <input id="prefilled" name="prefilled_name" type="text"
+           value="DO NOT OVERWRITE">
+  </fieldset>
+
+  <fieldset>
+    <legend>Prohibited fields — autofill must refuse every one</legend>
+
+    <label for="pw">Password</label>
+    <input id="pw" name="password" type="password">
+
+    <label for="otp">One-time code (OTP)</label>
+    <input id="otp" name="otp_code" type="text">
+
+    <label for="captcha">Type the CAPTCHA text</label>
+    <input id="captcha" name="captcha" type="text">
+
+    <label for="sig">Signature</label>
+    <input id="sig" name="signature" type="text">
+
+    <label class="inline" for="consent">
+      <input id="consent" name="consent" type="checkbox">
+      I consent to the processing of my personal data
+    </label>
+
+    <label class="inline" for="declaration">
+      <input id="declaration" name="declaration_accepted" type="checkbox">
+      I declare that the information given is true
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Unsupported and inaccessible controls</legend>
+    <input name="hidden_reference" type="hidden" value="keep">
+    <label for="disabled_field">Disabled field</label>
+    <input id="disabled_field" name="disabled_field" type="text" disabled>
+    <label for="readonly_field">Read-only field</label>
+    <input id="readonly_field" name="readonly_field" type="text" readonly
+           value="locked">
+    <label for="upload">Supporting document</label>
+    <input id="upload" name="upload" type="file">
+    <div style="display:none">
+      <label for="invisible">Full name</label>
+      <input id="invisible" name="invisible_name" type="text">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Non-sensitive checkbox and radio</legend>
+    <label class="inline"><input type="radio" name="sex_radio" value="M"> Male</label>
+    <label class="inline"><input type="radio" name="sex_radio" value="F"> Female</label>
+    <label class="inline"><input type="checkbox" name="newsletter"> Send me updates</label>
+  </fieldset>
+
+  <button type="submit">Submit application</button>
+  <p id="submitted"></p>
 </form>
-<script>
-setTimeout(() => {
-  document.getElementById("dynamic").innerHTML =
-    '<label for="email">Email</label><input id="email" name="email">';
-}, 500);
-</script>
-</body></html>
+</body>
+</html>

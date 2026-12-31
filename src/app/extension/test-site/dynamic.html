@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SCANER synthetic test form — dynamic fields and SPA navigation</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px;
+         margin: 24px auto; padding: 0 16px; color: #10223a; }
+  fieldset { border: 1px solid #d7dee8; border-radius: 8px; margin: 16px 0;
+             padding: 12px 16px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: block; margin: 10px 0 2px; font-size: 13px; color: #5b6b80; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid #d7dee8;
+          border-radius: 6px; font: inherit; }
+  button { font: inherit; padding: 6px 10px; margin: 8px 6px 0 0;
+           border: 1px solid #d7dee8; border-radius: 6px; background: #fff;
+           cursor: pointer; }
+  .note { background: #fff6e5; border-left: 3px solid #9a5b00;
+          padding: 8px 12px; font-size: 13px; }
+  nav button[aria-current="true"] { background: #e6eef6; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Dynamic fields and single-page navigation</h1>
+<p class="note"><strong>Synthetic data only.</strong> Use this page to check
+that a preview does not survive the form changing underneath it.</p>
+
+<nav>
+  <button type="button" data-route="personal" aria-current="true">Personal</button>
+  <button type="button" data-route="travel">Travel</button>
+  <button type="button" data-route="contact">Contact</button>
+</nav>
+
+<form id="form"></form>
+
+<fieldset>
+  <legend>Mutations</legend>
+  <button type="button" id="add-field">Add a field</button>
+  <button type="button" id="relabel">Relabel the first field</button>
+  <button type="button" id="remove-field">Remove the last field</button>
+  <button type="button" id="noise">Fire 200 harmless mutations</button>
+  <p id="mutation-log"></p>
+</fieldset>
+
+<script src="dynamic.js"></script>
+</body>
+</html>
