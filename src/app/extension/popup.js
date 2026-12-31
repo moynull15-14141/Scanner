@@ -63,9 +63,45 @@ function confidenceBadge(field) {
   return el("span", `${kind} ${c.toFixed(2)}`, `badge badge-${kind}`);
 }
 
-function activeTab() {
-  return chrome.tabs.query({ active: true, currentWindow: true })
-    .then(([tab]) => tab);
+/* Which page is the operator actually looking at?
+ *
+ * An action popup has no tab of its own, so { currentWindow: true } resolves
+ * to the page behind it. But the same panel is reachable as an ordinary tab --
+ * that is how it is opened from the extensions page, and how the REC-05
+ * verification harness drives it -- and there the identical query returns the
+ * panel itself. SCANER would then detect fields in its own interface and offer
+ * to fill them, which is both useless and a way to get the panel to describe
+ * its own DOM back to itself.
+ *
+ * So resolve the target explicitly rather than by proximity: the active tab of
+ * an ordinary browser window that is not an extension page. */
+async function activeTab() {
+  const isPage = (tab) => tab && typeof tab.url === "string"
+    && !tab.url.startsWith("chrome-extension://")
+    && !tab.url.startsWith("chrome://")
+    && !tab.url.startsWith("edge://");
+
+  const [here] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (isPage(here)) return here;
+
+  // The panel is in a window of its own. Prefer the window the operator last
+  // had in front, then any other ordinary window, so a second monitor or a
+  // detached panel still targets something predictable.
+  const ordered = [];
+  try {
+    const focused = await chrome.windows.getLastFocused({ populate: true });
+    if (focused && focused.type === "normal") ordered.push(focused);
+  } catch (ignored) { /* no focused window; fall through to the full list */ }
+  const all = await chrome.windows.getAll({ populate: true });
+  for (const win of all) {
+    if (win.type !== "normal") continue;
+    if (!ordered.some((seen) => seen.id === win.id)) ordered.push(win);
+  }
+  for (const win of ordered) {
+    const active = (win.tabs || []).find((tab) => tab.active && isPage(tab));
+    if (active) return active;
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------- connection */
@@ -192,12 +228,75 @@ function renderDocuments() {
   }
 }
 
+/* Permission for one site, asked for at the moment it is needed.
+ *
+ * Returns { granted, message }. A refusal is a normal outcome, not an error:
+ * the operator is entitled to decide that SCANER should not read this page,
+ * and the panel has to say what happened rather than appear broken. */
+async function ensureSiteAccess(tab) {
+  let origin;
+  try {
+    const url = new URL(tab.url);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return { granted: false, message:
+        `SCANER can only fill ordinary web pages. This tab is ${url.protocol}` };
+    }
+    origin = `${url.protocol}//${url.host}/*`;
+  } catch (err) {
+    return { granted: false, message:
+      "This tab has no address SCANER can ask permission for. Open the form "
+      + "in a normal browser tab." };
+  }
+
+  if (await chrome.permissions.contains({ origins: [origin] })) {
+    return { granted: true, message: "" };
+  }
+  let granted = false;
+  try {
+    granted = await chrome.permissions.request({ origins: [origin] });
+  } catch (err) {
+    // Chrome requires a user gesture for this. Reaching here means detect was
+    // triggered some other way, which is worth saying plainly.
+    return { granted: false, message:
+      `SCANER needs your permission to read ${origin}. Click "Detect fields `
+      + `on this page" to be asked.` };
+  }
+  return granted
+    ? { granted: true, message: "" }
+    : { granted: false, message:
+        `Permission to read ${origin} was declined, so SCANER cannot see this `
+        + `page's fields. Nothing was read. Click detect again to be asked `
+        + `once more.` };
+}
+
 /* ---------------------------------------------------------------- fields */
 
 async function detect() {
   const tab = await activeTab();
+  if (!tab) {
+    const note = ui("policy-warning");
+    note.textContent = "No ordinary web page is open to fill. Open the form in "
+      + "a browser tab, then detect fields again.";
+    show("policy-warning", true);
+    return;
+  }
   state.tabId = tab.id;
   await discardPreview("re_detected");
+
+  // SCANER holds no access to any website until a person grants it, one site
+  // at a time. `activeTab` covers the case where the panel was opened from the
+  // toolbar button, but it lasts only for that invocation and does not exist
+  // at all when the panel is opened as a tab. Asking explicitly is both more
+  // honest and more durable: the grant is per origin, visible on the browser's
+  // own extension page, and revocable there without uninstalling anything.
+  const access = await ensureSiteAccess(tab);
+  if (!access.granted) {
+    const note = ui("policy-warning");
+    note.textContent = access.message;
+    show("policy-warning", true);
+    return;
+  }
+  show("policy-warning", false);
 
   // F-BRW-007: the content script guards against double installation, so
   // injecting again is harmless -- but it is still only done when the

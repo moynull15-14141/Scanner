@@ -21,17 +21,26 @@ That is what makes it fail closed (F-SEC-001).
 """
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from scaner.core import paths
 from scaner.core.errors import ApiError
 from scaner.db.models import (Document, Profile, ProfileDocumentLink,
                               ProfileField)
 from scaner.db.session import get_db
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.forms import field_policy
+from scaner.modules.identity_access.service import audit
 from scaner.modules.integration import contract, tokens
 
 router = APIRouter(prefix="/api/v1/integration", tags=["integration"])
@@ -83,6 +92,157 @@ def issue_token(body: IssueBody, request: Request,
             "scopes": record.scopes.split(","),
             "expires_at": record.expires_at.isoformat(),
             "note": "Store this value now; it is not recoverable."}
+
+
+def _restrict_to_owner(path: Path) -> str:
+    """Narrow a credential file to the signed-in user, and say what happened.
+
+    ``chmod(0o600)`` is close to meaningless on Windows -- it toggles the
+    read-only attribute and nothing else -- so a mode set at creation does not
+    by itself keep another account on the machine out of this file. The real
+    mechanism is an ACL.
+
+    The outcome is returned rather than swallowed. A credential file that
+    silently stayed world-readable is exactly the kind of thing that should
+    appear in the operator's connection report instead of a log nobody opens.
+    """
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+    if sys.platform != "win32":
+        return "posix_mode_0600"
+    account = os.environ.get("USERNAME", "")
+    if not account:
+        return "unrestricted_no_account_name"
+    try:
+        completed = subprocess.run(
+            ["icacls", str(path), "/inheritance:r",
+             "/grant:r", f"{account}:(R,W)"],
+            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"unrestricted_{type(exc).__name__}"
+    if completed.returncode != 0:
+        return "unrestricted_icacls_failed"
+    return "acl_owner_only"
+
+
+class ConnectBody(BaseModel):
+    ttl_seconds: int = tokens.DEFAULT_TTL_SECONDS
+    browser: str = ""
+
+
+@router.post("/session/browser", status_code=201)
+def connect_browser_extension(
+        body: ConnectBody, request: Request,
+        db: DbSession = Depends(get_db),
+        session=Depends(require_permission(tokens.ISSUE_PERMISSION))):
+    """Connect browser extension: mint the token and hand it to the host.
+
+    This is the only place the browser side gets a credential, and the point
+    of it is that the browser never sees one. The token is written to a file
+    in the workspace directory, which the native messaging host reads per
+    request. The extension cannot read that file; it can only ask the host to
+    act, and the host decides what the request is allowed to be.
+
+    The alternative -- returning the token to the extension to keep in
+    chrome.storage -- is what section 5 rules out. Extension storage is
+    readable by anything that compromises the extension, survives restarts,
+    and is not covered by the workspace's encryption, so a token there outlives
+    both the session it was minted in and any sign of the breach.
+
+    The raw token is deliberately NOT in the response. A caller that wanted it
+    could mint its own through /token; this route exists to put a credential
+    somewhere the browser cannot reach, so returning it here would defeat the
+    one thing it does.
+    """
+    check_csrf(request, session)
+    raw, record = tokens.issue(
+        db, workspace_id=session.workspace_id, user_id=session.user_id,
+        client="browser_extension",
+        scopes=["autofill:discover", "autofill:preview", "autofill:confirm"],
+        ttl_seconds=body.ttl_seconds,
+        label=f"browser extension{(' - ' + body.browser) if body.browser else ''}",
+        session_id=session.id)
+
+    target = Path(paths.resolve_data_dir()) / "session.json"
+    payload = {
+        "extension_token": raw,
+        "token_id": record.id,
+        "base_url": f"http://127.0.0.1:{os.environ.get('SCANER_PORT', '8765')}",
+        "client": "browser_extension",
+        "scopes": record.scopes.split(","),
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "expires_at": record.expires_at.isoformat(),
+        "note": ("Written by SCANER for the native messaging host. Deleting "
+                 "this file disconnects the browser extension."),
+    }
+
+    # Write beside the target and replace it, so a reader never sees a
+    # half-written file and an interrupted write cannot leave the previous
+    # token readable alongside a broken one.
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(".json.partial")
+    try:
+        handle = os.open(str(temporary),
+                         os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2)
+        os.replace(temporary, target)
+        protection = _restrict_to_owner(target)
+    except OSError as exc:
+        temporary.unlink(missing_ok=True)
+        raise ApiError(500, "integration.session_not_written",
+                       "The browser session file could not be written. The "
+                       "extension cannot connect until it is.",
+                       detail={"error": type(exc).__name__}) from None
+
+    audit(db, "integration.browser_connected", session.workspace_id,
+          session.user_id, "integration_token", record.id)
+    db.commit()
+
+    return {
+        "connected": True,
+        "token_id": record.id,
+        "scopes": payload["scopes"],
+        "expires_at": payload["expires_at"],
+        "session_file": str(target),
+        "file_protection": protection,
+        "note": ("The token was written for the native messaging host. It is "
+                 "not returned here and never reaches the browser."),
+    }
+
+
+@router.post("/session/browser/disconnect")
+def disconnect_browser_extension(
+        request: Request, db: DbSession = Depends(get_db),
+        session=Depends(require_permission(tokens.ISSUE_PERMISSION))):
+    """Disconnect: revoke the credential and remove the file.
+
+    Both, in that order. Removing the file alone would leave a live token that
+    a copy of the file could still use; revoking alone would leave the host
+    presenting a credential that is refused, which reads to the operator as a
+    broken installation rather than a disconnected one.
+    """
+    check_csrf(request, session)
+    revoked = tokens.revoke(db, user_id=session.user_id,
+                            workspace_id=session.workspace_id,
+                            client="browser_extension")
+    target = Path(paths.resolve_data_dir()) / "session.json"
+    existed = target.exists()
+    try:
+        target.unlink(missing_ok=True)
+    except OSError as exc:
+        raise ApiError(500, "integration.session_not_removed",
+                       "The credential was revoked but its file could not be "
+                       "removed. Delete it manually.",
+                       detail={"session_file": str(target),
+                               "error": type(exc).__name__}) from None
+    audit(db, "integration.browser_disconnected", session.workspace_id,
+          session.user_id, "integration_token", "browser_extension")
+    db.commit()
+    return {"connected": False, "tokens_revoked": revoked,
+            "session_file_removed": existed}
 
 
 @router.get("/tokens")

@@ -23,6 +23,7 @@ operational (see `register-native-host`).
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -333,26 +334,87 @@ def stop(timeout: float = 10.0) -> int:
     return 0
 
 
-def register_native_host(extension_id: str) -> dict:
-    """Not operational - see F-PKG-004 (REC-05).
+def register_native_host(extension_id: str, browser: str = "Both",
+                         dry_run: bool = False,
+                         data_dir: str = "") -> dict:
+    """Register the native messaging host for a browser extension.
 
-    Deliberately refuses rather than writing a manifest that cannot work:
-    the checked-in manifest still carries REPLACE_WITH placeholders, the
-    installer registers that placeholder file rather than any manifest this
-    command writes, and Chrome on Windows cannot launch a .py file as a
-    native messaging host. Browser autofill additionally cannot authenticate
-    at all (F-BRW-001). Presenting registration as succeeding would be false.
+    REC-04 left this refusing on purpose: the checked-in manifest carried
+    REPLACE_WITH placeholders, the installer registered that placeholder file,
+    and the host could not authenticate to the backend at all. Registering
+    would have produced a host that failed at the moment somebody tried to use
+    it, which is worse than declining.
+
+    REC-05 fixed all three (F-PKG-004, F-BRW-001), so this now does the work --
+    by delegating to install-host.ps1 rather than reimplementing it, because
+    two copies of a registration procedure drift and only one of them is the
+    one tested.
+
+    The extension id is checked here as well as in the script. It becomes the
+    single origin the host will accept messages from, so a wrong value does not
+    fail loudly: it produces a host that quietly refuses the real extension, or
+    accepts a different one.
     """
+    extension_id = (extension_id or "").strip()
+    if not re.fullmatch(r"[a-p]{32}", extension_id):
+        return {
+            "registered": False,
+            "status": "invalid_extension_id",
+            "reason": ("An extension id is 32 characters, each from a to p. "
+                       "Find it on the browser's extensions page with "
+                       "developer mode on. It becomes the only origin this "
+                       "host will accept, so it cannot be guessed."),
+            "extension_id_supplied": bool(extension_id),
+        }
+    if browser not in ("Chrome", "Edge", "Both"):
+        return {"registered": False, "status": "unknown_browser",
+                "reason": f"browser must be Chrome, Edge or Both, not {browser!r}"}
+
+    script = Path(__file__).resolve().parents[1] / "extension" / \
+        "native-host" / "install-host.ps1"
+    if not script.is_file():
+        return {"registered": False, "status": "installer_missing",
+                "reason": f"{script} is not present in this build"}
+
+    command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+               "-File", str(script), "-ExtensionId", extension_id,
+               "-Browser", browser]
+    # Pin the host to the workspace this launcher is itself configured for,
+    # so an operator with more than one cannot end up with a host serving a
+    # workspace other than the one their application has open.
+    pinned = data_dir or os.environ.get("SCANER_DATA_DIR", "").strip()
+    if pinned:
+        command += ["-DataDir", pinned]
+    if dry_run:
+        command.append("-WhatIf")
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True,
+                                   timeout=180)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"registered": False, "status": "installer_failed",
+                "reason": f"{type(exc).__name__}: {exc}"}
+
+    # The script verifies its own work -- it reads back the registry key, the
+    # manifest and the launcher, and runs the host's selftest -- so its exit
+    # code is the outcome, not an assumption about it (F-PKG-008).
+    output = (completed.stdout or "") + (completed.stderr or "")
+    # Registered and verified are different claims. The host can be correctly
+    # registered and still never have reached the backend, which is the case
+    # before SCANER has issued a browser token.
+    verified = "Host registered and verified." in output
     return {
-        "registered": False,
-        "status": "not_operational",
-        "findings": ["F-PKG-004", "F-BRW-001"],
-        "batch": "REC-05",
-        "reason": ("Native-host registration is incomplete and browser "
-                   "autofill cannot authenticate; registration is disabled "
-                   "until REC-05 rebuilds the host authentication path, "
-                   "the manifest and the installer registration together."),
-        "extension_id_supplied": bool(extension_id),
+        "registered": completed.returncode == 0 and not dry_run,
+        "verified": verified,
+        "status": "registered" if completed.returncode == 0 else "incomplete",
+        "verified_by": ("launcher .bat --selftest reached every route"
+                        if verified else
+                        "registration read back; routes NOT exercised "
+                        "(no browser token yet)"),
+        "browser": browser,
+        "extension_id": extension_id,
+        "dry_run": dry_run,
+        "exit_code": completed.returncode,
+        "output": output.strip().splitlines()[-40:],
     }
 
 
@@ -389,6 +451,12 @@ if __name__ == "__main__":
     parser.add_argument("--allow-no-frontend", action="store_true",
                         help="start without a built frontend (API only)")
     parser.add_argument("--extension-id", default="")
+    parser.add_argument("--browser", default="Both",
+                        choices=["Chrome", "Edge", "Both"])
+    parser.add_argument("--data-dir", default="",
+                        help="pin the host to one SCANER workspace")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="show what registration would change, change nothing")
     args = parser.parse_args()
     if args.command == "start":
         raise SystemExit(start(args.production, args.allow_no_frontend))
@@ -400,7 +468,11 @@ if __name__ == "__main__":
             raise SystemExit(code)
         raise SystemExit(start(args.production, args.allow_no_frontend))
     if args.command == "register-native-host":
-        print(json.dumps(register_native_host(args.extension_id), indent=2))
-        raise SystemExit(1)
+        report = register_native_host(args.extension_id, args.browser,
+                                      args.dry_run, args.data_dir)
+        print(json.dumps(report, indent=2))
+        raise SystemExit(0 if report["status"] in ("registered",) or
+                         (args.dry_run and report.get("exit_code") == 0)
+                         else 1)
     print(json.dumps(diagnostics() if args.command == "diagnostics"
                      else health(), indent=2))

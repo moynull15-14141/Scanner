@@ -50,6 +50,7 @@ import struct
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -84,9 +85,18 @@ PATH_KEYS: dict[str, tuple[str, ...]] = {"profile_fields": ("profile_id",)}
 
 
 def _log_path() -> Path:
-    override = os.environ.get("SCANER_HOST_LOG")
+    """Where diagnostics go.
+
+    Beside the workspace, so the log belongs to the same workspace as the
+    session file and is removed with it, rather than accumulating in the home
+    directory across every workspace the operator ever opens.
+    """
+    override = os.environ.get("SCANER_HOST_LOG", "").strip()
     if override:
         return Path(override)
+    data_dir = os.environ.get("SCANER_DATA_DIR", "").strip()
+    if data_dir:
+        return Path(data_dir) / "native-host.log"
     return Path.home() / ".scaner" / "native-host.log"
 
 
@@ -126,10 +136,18 @@ def send_message(message) -> None:
 
 
 def allowed_origins() -> list[str]:
-    """Origins from this host's own manifest, beside this file."""
+    """Origins from this host's own manifest, beside this file.
+
+    Read as utf-8-sig, so a byte-order mark is tolerated. The manifest is a
+    file administrators and installers edit with Windows tools, several of
+    which add a BOM; refusing it would make the host decline every request
+    with no visible cause but a cosmetic byte. The checks that matter -- that
+    the file exists, names specific extension ids, and names this caller --
+    all still apply below.
+    """
     manifest = Path(__file__).resolve().parent / f"{HOST_NAME}.json"
     try:
-        return list(json.loads(manifest.read_text("utf-8"))
+        return list(json.loads(manifest.read_text("utf-8-sig"))
                     .get("allowed_origins", []))
     except Exception:                                      # noqa: BLE001
         return []
@@ -161,20 +179,59 @@ def check_caller(argv: list[str]) -> str | None:
     return None
 
 
-def session_token() -> tuple[str | None, str | None]:
-    """The scoped extension token, or a reason it is unavailable."""
-    token_file = Path(os.environ.get(
-        "SCANER_SESSION_FILE", Path.home() / ".scaner" / "session.json"))
+def session_file() -> Path:
+    """Where the desktop application leaves the browser session.
+
+    The browser launches this process, so it inherits nothing from whoever
+    started SCANER: no port, no workspace, no token. All three have to be
+    discoverable from disk, and from the same place the application writes
+    them, or the host serves a different workspace than the one the operator
+    is looking at.
+
+    Resolution order, most specific first:
+
+    1. ``SCANER_SESSION_FILE`` -- a complete path, for a verification run.
+    2. ``SCANER_DATA_DIR``/session.json -- what the installer bakes into the
+       launcher when SCANER is installed against a chosen workspace.
+    3. The application's own resolver, so an ordinary install needs no
+       configuration at all. Imported lazily: the host must still work when
+       the backend package is not importable, reporting "not connected"
+       rather than crashing on an import.
+    4. ``~/.scaner/session.json``, the documented fallback.
+    """
+    explicit = os.environ.get("SCANER_SESSION_FILE", "").strip()
+    if explicit:
+        return Path(explicit)
+    data_dir = os.environ.get("SCANER_DATA_DIR", "").strip()
+    if data_dir:
+        return Path(data_dir) / "session.json"
+    try:
+        from scaner.core import paths                      # noqa: PLC0415
+        return Path(paths.resolve_data_dir()) / "session.json"
+    except Exception:                                      # noqa: BLE001
+        return Path.home() / ".scaner" / "session.json"
+
+
+def session() -> tuple[dict | None, str | None]:
+    """The browser session the application wrote, or why there is none."""
+    token_file = session_file()
     if not token_file.exists():
         return None, "not_connected"
     try:
-        session = json.loads(token_file.read_text("utf-8"))
+        record = json.loads(token_file.read_text("utf-8"))
     except Exception:                                      # noqa: BLE001
         return None, "session_file_unreadable"
-    token = session.get("extension_token")
-    if not token:
+    if not isinstance(record, dict) or not record.get("extension_token"):
         return None, "not_connected"
-    return token, None
+    return record, None
+
+
+def session_token() -> tuple[str | None, str | None]:
+    """The scoped extension token, or a reason it is unavailable."""
+    record, problem = session()
+    if problem:
+        return None, problem
+    return record["extension_token"], None
 
 
 HINTS = {
@@ -287,7 +344,9 @@ def selftest(base: str) -> int:
     """
     os.environ["SCANER_HOST_ALLOW_NO_CALLER"] = "1"
     print(f"native host self-test against {base}")
+    print(f"session file: {session_file()}")
     ok = True
+    unauthenticated = []
     for action in ACTIONS:
         message = {"profile_id": "selftest", "nonce": "selftest",
                    "binding": "selftest", "mappings": []}
@@ -297,15 +356,56 @@ def selftest(base: str) -> int:
         # answer proves the route exists and the host addressed it; only
         # unknown_action and service_unreachable are host failures.
         bad = error in ("unknown_action", "service_unreachable", "host_error")
+        # not_connected is different from both. The host never left the
+        # process: there was no token to send, so nothing about the route was
+        # tested. Counting it as a pass is how a self-test comes to report
+        # success for a bridge that has never spoken to the backend -- which is
+        # the exact shape of F-BRW-001, the defect this self-test exists to
+        # catch.
+        if error == "not_connected":
+            unauthenticated.append(action)
         ok = ok and not bad
         print(f"  {'FAIL' if bad else 'ok  '}  {action:18} "
               f"-> {error or 'response received'}")
+
+    if unauthenticated:
+        print("\nNOT VERIFIED: no browser token was available, so these "
+              "actions were never sent:")
+        print("  " + ", ".join(unauthenticated))
+        print("The routing above is unproven. Open SCANER, choose Connect "
+              "browser extension,\nthen run this self-test again.")
+        return 2
+
     print("self-test:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
 
+def resolve_base() -> str:
+    """Which local SCANER to talk to.
+
+    The port is the application's to choose, not this process's to assume, so
+    the session file carries it. An explicit environment variable still wins,
+    for a verification run; the constant is only the last resort.
+
+    Whatever the source, the result must address this machine. A session file
+    is a plain file in the user's profile: if a tampered one could redirect
+    the host, it would redirect every verified value the operator approves to
+    somebody else's server.
+    """
+    for candidate in (os.environ.get("SCANER_BASE_URL", "").strip(),
+                      (session()[0] or {}).get("base_url", ""),
+                      DEFAULT_BASE):
+        if not candidate:
+            continue
+        host = urllib.parse.urlparse(candidate).hostname or ""
+        if host in ("127.0.0.1", "::1", "localhost"):
+            return candidate.rstrip("/")
+        log("base_url_refused", reason="not_loopback")
+    return DEFAULT_BASE
+
+
 def main() -> int:
-    base = os.environ.get("SCANER_BASE_URL", DEFAULT_BASE)
+    base = resolve_base()
     if "--selftest" in sys.argv:
         return selftest(base)
 
