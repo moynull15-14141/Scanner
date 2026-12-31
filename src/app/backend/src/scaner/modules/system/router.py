@@ -202,3 +202,35 @@ def jobs_list(db: DbSession = Depends(get_db),
                       "progress": j.progress,
                       "created_at": j.created_at.isoformat()}
                      for j in rows]}
+
+
+@router.get("/system/inventory")
+def dependency_inventory(
+        db: DbSession = Depends(get_db),
+        session=Depends(require_permission("jobs.read"))):
+    """C40 — dependency, licence and processing-engine inventory.
+
+    Administrator-only: it describes the machine the product is running on.
+    Everything in it is measured at request time rather than declared in a
+    static list that could drift from what is actually installed.
+    """
+    from scaner.modules.admin.router import _admin
+    from scaner.modules.system.inventory import build_inventory
+
+    _admin(db, session)
+    return build_inventory()
+
+
+@router.get("/system/metrics")
+def processing_metrics_view(
+        window: str = "7d",
+        db: DbSession = Depends(get_db),
+        session=Depends(require_permission("jobs.read"))):
+    """C37 — processing metrics: failure rates, timings and what is failing.
+
+    Scoped to the caller's workspace. Reads job structure only: no payload,
+    filename, field value or document content.
+    """
+    from scaner.modules.system.metrics import processing_metrics
+
+    return processing_metrics(db, session.workspace_id, window)

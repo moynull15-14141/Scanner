@@ -114,10 +114,13 @@ export default function ScanStudio({ t }: { t: Strings }) {
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      const item = Array.from(e.clipboardData?.items || [])
-        .find((i) => i.type.startsWith("image/"));
-      const file = item?.getAsFile();
-      if (file) importFile(file);
+      // Every pasted image, not only the first: a clipboard can carry more
+      // than one page and dropping the rest without a word is data loss.
+      const files = Array.from(e.clipboardData?.items || [])
+        .filter((i) => i.type.startsWith("image/"))
+        .map((i) => i.getAsFile())
+        .filter((f): f is File => f !== null);
+      files.forEach((file) => importFile(file));
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
