@@ -1,0 +1,51 @@
+SCANER REC-04 - user-facing interface: what was verified, and what is BLOCKED
+generated 2026-12-31 21:00 UTC
+
+## 1. The application a user opens actually loads
+
+Started through the ordinary path, with NO --allow-no-frontend, so the
+backend had to find and serve the built interface rather than skip it.
+
+  launcher start (no --allow-no-frontend)  -> started, pid recorded
+  GET /                                    -> 200 text/html, 357 bytes
+  GET /index.html                          -> 200 text/html, 357 bytes
+  asset referenced by index.html           -> /assets/index-DzMzWt0f.js
+  GET that asset                           -> 200 application/javascript, 233113 bytes
+
+The hashed bundle name is the one Vite emitted in this build, so the server is
+serving THIS build and not a stale copy.
+
+## 2. Frontend build and type checking
+  npm run typecheck  -> clean
+  npm run build      -> 46 modules transformed, built in 2.40s
+
+## 3. BLOCKED: manual user-facing workflow checks through the running UI
+
+Section 8 requires manual checks through the actual running interface with
+genuine interaction evidence. This is NOT claimed as done.
+
+  No browser automation is available in this environment:
+    playwright        absent
+    @playwright/test  absent
+    puppeteer         absent
+
+  Installing Playwright downloads browser binaries, which is an environment
+  change requiring the owner's explicit approval under the standing
+  constraints. It was not made. Per those constraints the item is recorded
+  as BLOCKED rather than worked around, and rather than substituted with
+  screenshots of an empty workspace or source-level assertions, both of
+  which section 8 names and rejects.
+
+  What this means for the batch's claims: every workflow claim in these
+  deliverables rests on the API as exercised by verify_core_workflow.py
+  against the running application, plus the build and typecheck above.
+  Nobody has clicked through the interface. A rendering fault, a control
+  that does not fire, a state that does not update, or a message that
+  never appears would not have been caught -- and three of this batch's
+  own findings (F-MOB-001, F-MOB-002, F-MOB-009) were frontend defects
+  that an API test could not have found on its own. They were found by
+  reading the frontend against the backend contract; that is a weaker
+  method than using the product, and it is the method that was available.
+
+  Outstanding: a person, or an approved browser-automation install,
+  driving capture, review, profile build, fill and export through the UI.

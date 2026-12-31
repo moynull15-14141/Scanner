@@ -11,6 +11,7 @@ the page never checked the response it reported
 These tests pin the contract the frontend has to meet, so the two cannot
 drift apart again without a test failing.
 """
+import pathlib
 import io
 import os
 import uuid
@@ -185,3 +186,22 @@ def test_the_original_bytes_are_preserved_exactly(client, confirmed_pairing):
     assert download.status_code == 200
     assert download.content == data, \
         "the original did not come back byte-for-byte"
+
+
+def test_the_capture_page_does_not_approve_its_own_pairing():
+    """F-MOB-002: pair() called confirm one line after telling the operator
+    to confirm on the desktop, so the backend's approval gate was decorative
+    -- it was satisfied by code, never by a person. The confirm call must
+    sit in a handler a human triggers, not in the pairing creation path."""
+    source = (pathlib.Path(__file__).resolve().parents[2]
+              / "frontend" / "src" / "MobileCapture.tsx").read_text("utf-8")
+    assert "confirm" in source, "the page should still be able to approve"
+    # Isolate the pairing-creation function and require that it does not
+    # confirm. Reading the whole file would pass as soon as any handler
+    # contained the call, which is the bug.
+    start = source.index("const pair = async")
+    end = source.index("const approve = async")
+    assert "confirm" not in source[start:end], \
+        "pair() confirms the pairing itself; approval must be a human action"
+    # And the approval must be reachable as its own control.
+    assert "onClick={approve}" in source

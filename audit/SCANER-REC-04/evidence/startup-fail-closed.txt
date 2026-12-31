@@ -1,0 +1,68 @@
+SCANER REC-04 - fail-closed verification through the DEFAULT APPLICATION STARTUP PATH
+generated 2026-12-31 20:58 UTC
+
+Section 8 asks for fail-closed verification through the default startup path.
+That is a different question from the one the earlier batches answered. The
+application's own guard is correct and was already covered -- a keyless
+migration is refused and names SCANER_DB_KEY (migration drill step 10).
+Nothing reached that guard from the launcher, which did this:
+
+    env.setdefault("SCANER_ALLOW_PLAINTEXT_SYNTHETIC", "1")
+
+## BEFORE the fix -- recorded while the defect was live
+
+  $ (no SCANER_DB_KEY, no SCANER_ALLOW_PLAINTEXT_SYNTHETIC)
+  $ python packaging/launcher.py start --allow-no-frontend
+  SCANER started pid=16300 http://127.0.0.1:8774
+  launcher exit=0
+  GET /api/v1/health -> 200
+  $ head -c 16 scaner.db | xxd
+  00000000: 5351 4c69 7465 2066 6f72 6d61 7420 3300  SQLite format 3.
+
+  A running server, a healthy endpoint, and a PLAINTEXT database. The
+  operator never granted permission to store data unencrypted; the
+  launcher granted it on their behalf and said nothing. Recorded as
+  F-SEC-010, P0.
+
+## AFTER the fix
+
+### A. no key, no explicit permission -- must refuse
+  Refusing to start without SCANER_DB_KEY: the workspace database would be
+  stored UNENCRYPTED.
+  
+    To run encrypted (normal use):
+        set SCANER_DB_KEY to the SQLCipher key
+  
+    To run unencrypted anyway, for SYNTHETIC development data only:
+        set SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1
+  
+  Never point an unencrypted workspace at real documents or identity records.
+  exit=2
+  files written to the data directory: (none)
+
+### B. with SCANER_DB_KEY -- must start, and be encrypted
+  SCANER started pid=8204 http://127.0.0.1:8786
+  Data directory: C:\Users\hi\AppData\Local\Temp\fc-b-26891 (source: environment)
+  Server log: C:\Users\hi\AppData\Local\Temp\fc-b-26891\logs\server.log
+  GET /api/v1/health -> 200
+  first 16 bytes of scaner.db: 
+    00000000: 3f1b b4fd a860 8b94 39f4 4bf1 bacd fde7  ?....`..9.K.....
+  (not the SQLite magic string: the database is encrypted)
+  SCANER stopped pid=8204 by forced termination after 10s; user data preserved.
+
+### C. explicit SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1 -- must start, and say so
+  WARNING: starting with NO database encryption because SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1.
+           The workspace database is stored in plaintext. Synthetic data only.
+  SCANER started pid=3516 http://127.0.0.1:8787
+  Data directory: C:\Users\hi\AppData\Local\Temp\fc-c-10779 (source: environment)
+  Server log: C:\Users\hi\AppData\Local\Temp\fc-c-10779\logs\server.log
+  GET /api/v1/health -> 200
+  SCANER stopped pid=3516 by forced termination after 10s; user data preserved.
+
+### D. production still requires both keys (unchanged by this fix)
+  176:    if production:
+  177-        env["SCANER_ENV"] = "production"
+  178-        if not env.get("SCANER_DB_KEY") or not env.get("SCANER_MASTER_KEY_B64"):
+  179-            print("Production requires SCANER_DB_KEY (SQLCipher) and "
+  180-                  "SCANER_MASTER_KEY_B64 (OS keystore); refusing "
+  181-                  "plaintext fallback.")

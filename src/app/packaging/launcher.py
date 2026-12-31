@@ -180,8 +180,35 @@ def start(production: bool = False, allow_no_frontend: bool = False) -> int:
                   "SCANER_MASTER_KEY_B64 (OS keystore); refusing "
                   "plaintext fallback.")
             return 2
-    else:
-        env.setdefault("SCANER_ALLOW_PLAINTEXT_SYNTHETIC", "1")
+    elif not env.get("SCANER_DB_KEY"):
+        # This used to be env.setdefault("SCANER_ALLOW_PLAINTEXT_SYNTHETIC",
+        # "1"): the launcher granted the application permission to store data
+        # unencrypted, on the operator's behalf, without telling them. The
+        # application's own guard works -- a keyless migration is refused and
+        # names SCANER_DB_KEY -- but nothing reached it, because the default
+        # startup path answered the question before it was asked. Starting
+        # SCANER with no key produced a running server, HTTP 200 on /health,
+        # and a `SQLite format 3` plaintext database holding whatever was put
+        # into it (F-SEC-010).
+        #
+        # Permission to run unencrypted now has to come from the person
+        # starting the program. A guard that the caller satisfies on your
+        # behalf is not a guard.
+        if env.get("SCANER_ALLOW_PLAINTEXT_SYNTHETIC") != "1":
+            print("Refusing to start without SCANER_DB_KEY: the workspace "
+                  "database would be\nstored UNENCRYPTED.\n\n"
+                  "  To run encrypted (normal use):\n"
+                  "      set SCANER_DB_KEY to the SQLCipher key\n\n"
+                  "  To run unencrypted anyway, for SYNTHETIC development "
+                  "data only:\n"
+                  "      set SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1\n\n"
+                  "Never point an unencrypted workspace at real documents or "
+                  "identity records.")
+            return 2
+        print("WARNING: starting with NO database encryption because "
+              "SCANER_ALLOW_PLAINTEXT_SYNTHETIC=1.\n"
+              "         The workspace database is stored in plaintext. "
+              "Synthetic data only.")
 
     resolved.mkdir(parents=True, exist_ok=True)
     log_dir = resolved / "logs"

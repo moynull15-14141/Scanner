@@ -1,0 +1,23 @@
+SCANER REC-04 migration drill
+scratch: C:\Users\hi\AppData\Local\Temp\scaner-rec04-migration-wyu8alld
+upgrade under test: b2c3d4e5f6a7 -> c3d4e5f6a7b8
+
+PASS   1. fresh encrypted migration into an empty directory  (4.2s) revision=c3d4e5f6a7b8 tables=35 cipher=4.22.0 community REC-04 columns present
+PASS   2. populate through the running application  (8.1s) 2 documents imported with real encrypted vault objects; profile=915d2e49
+PASS   3. record what must survive, and mint a pre-upgrade credential  (2.1s) hashes recorded for 2 documents; pre-upgrade integration token minted; rows before: {'documents': 2, 'document_versions': 2, 'profiles': 1, 'profile_fields': 0, 'form_templates': 0, 'audit_records': 8, 'integration_tokens': 1, 'users': 1}
+PASS   4. downgrade to the pre-REC-04 revision, data in place  (3.6s) revision=b2c3d4e5f6a7; REC-04 columns absent; document rows intact (2 documents, 2 versions)
+PASS   5. upgrade in place, on populated encrypted data  (3.1s) revision=c3d4e5f6a7b8 in 3s; REC-04 columns added on populated data
+PASS   6. start the application again on the upgraded workspace  (7.4s) healthy on the upgraded workspace; the existing account still logs in
+PASS   7. every document, hash, profile field and mapping survived  (0.4s) 2 documents retrieved and byte-identical by sha256 AFTER the upgrade; profile readable; no row losses (rows after: {'documents': 2, 'document_versions': 2, 'profiles': 1, 'profile_fields': 0, 'form_templates': 0, 'audit_records': 11, 'integration_tokens': 1, 'users': 1})
+PASS   8. a credential minted before the upgrade does not still work  (0.0s) pre-upgrade integration token refused with HTTP 401; the missing session binding is treated as unbound-legacy and rejected, not as nothing-to-check
+PASS   9. the schema matches the revision in both directions  (4.1s) single head c3d4e5f6a7b8; all 3 added columns present at head and proven absent at b2c3d4e5f6a7 in step 4
+PASS  10. a migration with no database key is refused, not run in plaintext  (1.7s) keyless migration refused (exit 1) naming SCANER_DB_KEY; no database written
+cleanup: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-migration-wyu8alld
+
+10/10 drill steps passed (10 attempted)
+
+--- refusal gate: no synthetic flag ---
+REFUSED: this drill creates, migrates, downgrades and re-migrates a whole
+         workspace. Re-run with --i-understand-this-is-synthetic, and only
+         against a disposable synthetic data directory.
+exit=2
