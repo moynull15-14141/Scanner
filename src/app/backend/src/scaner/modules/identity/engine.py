@@ -39,11 +39,27 @@ def detect_mrz(raw_text: str) -> dict | None:
             "line1_filler_padded": padded}
 
 
+def _parse_name_part(part: str) -> str:
+    """One side of the MRZ name field, per ICAO 9303.
+
+    Within a name, a single ``<`` separates words; a run of two or more ends
+    the name and the rest of the field is filler. The previous version
+    replaced every ``<`` with a space and stripped, which kept whatever came
+    after the filler. That matters because OCR reads the filler run of a
+    passport as letters surprisingly often -- this fixture's trailing
+    ``<<<<...`` came back as ``CEECEEEECCC`` -- so the given name parsed as
+    "ARIF            CEECEEEECCC" and then disagreed with the visual field,
+    making every clean passport look like a visual/MRZ conflict.
+    """
+    terminated = re.split(r"<{2,}", part, maxsplit=1)[0]
+    return " ".join(terminated.replace("<", " ").split())
+
+
 def parse_td3(mrz: dict) -> dict:
     line1, line2 = mrz["line1"], mrz["line2"]
     names = line1[5:44].split("<<", 1)
-    surname = names[0].replace("<", " ").strip()
-    given = names[1].replace("<", " ").strip() if len(names) > 1 else ""
+    surname = _parse_name_part(names[0])
+    given = _parse_name_part(names[1]) if len(names) > 1 else ""
     checks = {
         "document_number": check_digit(line2[0:9]) == int(line2[9])
         if line2[9].isdigit() else False,
@@ -74,6 +90,55 @@ def parse_td3(mrz: dict) -> dict:
     }
 
 
+#: Sex as the MRZ writes it, against how a visual field writes it.
+_SEX_EQUIVALENTS = {
+    "M": {"M", "MALE", "পুরুষ"},
+    "F": {"F", "FEMALE", "মহিলা", "নারী"},
+    "X": {"X", "UNSPECIFIED", "OTHER"},
+}
+
+#: ICAO three-letter codes against the demonyms and country names a visual
+#: field uses. Deliberately short: it covers the issuing states this product
+#: is built for, and anything not listed stays a conflict rather than being
+#: guessed at. A wrong nationality on a visa application is not a small error.
+_NATIONALITY_EQUIVALENTS = {
+    "BGD": {"BGD", "BANGLADESH", "BANGLADESHI", "বাংলাদেশ", "বাংলাদেশী"},
+    "IND": {"IND", "INDIA", "INDIAN", "ভারত", "ভারতীয়"},
+    "PAK": {"PAK", "PAKISTAN", "PAKISTANI"},
+    "NPL": {"NPL", "NEPAL", "NEPALESE", "NEPALI"},
+    "LKA": {"LKA", "SRI LANKA", "SRI LANKAN"},
+    "MMR": {"MMR", "MYANMAR", "BURMESE"},
+    "GBR": {"GBR", "UNITED KINGDOM", "BRITISH", "UK"},
+    "USA": {"USA", "UNITED STATES", "AMERICAN", "US"},
+}
+
+
+def _visual_matches_mrz(field_id: str, visual_value: str,
+                        mrz_value: str) -> bool:
+    """Is the visual field the same fact as the MRZ, written differently?
+
+    A passport writes sex as "M" in the MRZ and "Male" on the page, and
+    nationality as "BGD" and "Bangladeshi". Comparing the two as strings
+    called every clean passport a visual/MRZ conflict, so nationality and
+    sex were never resolvable on any document -- safe, but the
+    reconciliation §5 asks for was not happening at all.
+
+    Anything outside the tables is reported as a conflict, not reconciled.
+    """
+    visual = " ".join((visual_value or "").upper().split())
+    mrz = " ".join((mrz_value or "").upper().split())
+    if not visual or not mrz:
+        return False
+    if visual == mrz:
+        return True
+    table = {"sex": _SEX_EQUIVALENTS,
+             "nationality": _NATIONALITY_EQUIVALENTS}.get(field_id)
+    if table is None:
+        return False
+    accepted = table.get(mrz)
+    return bool(accepted) and visual in accepted
+
+
 def _yymmdd_candidates(yymmdd: str) -> list[str]:
     if not re.fullmatch(r"\d{6}", yymmdd or ""):
         return []
@@ -82,8 +147,16 @@ def _yymmdd_candidates(yymmdd: str) -> list[str]:
 
 
 def resolve_identity(candidates: list[dict], mrz: dict | None,
-                     document_type: str) -> dict:
-    """Safe resolution: abstain on checksum failure/conflict/ambiguity."""
+                     document_type: str,
+                     schema_field_ids: list[str] | None = None) -> dict:
+    """Safe resolution: abstain on checksum failure/conflict/ambiguity.
+
+    ``schema_field_ids`` lists every field the document's schema defines. A
+    field with no candidate at all used to be omitted from the result
+    entirely, so a caller asking "is father verified?" got no key back --
+    indistinguishable from "that field is not part of this schema". Passing
+    the schema's fields makes an absent field explicitly missing.
+    """
     by_field: dict[str, list[dict]] = {}
     for c in candidates:
         by_field.setdefault(c["field_id"], []).append(c)
@@ -100,6 +173,9 @@ def resolve_identity(candidates: list[dict], mrz: dict | None,
     all_field_ids = set(by_field) | set(mrz_values)
     if mrz:
         all_field_ids |= {"date_of_birth", "expiry_date"}
+    # Every field the schema defines gets an answer, even if the answer is
+    # "nothing was found for this".
+    all_field_ids |= set(schema_field_ids or [])
     for field_id in sorted(all_field_ids):
         visual = by_field.get(field_id, [])
         visual_values = sorted({c["normalized_value"] for c in visual
@@ -120,8 +196,11 @@ def resolve_identity(candidates: list[dict], mrz: dict | None,
                 reasons.append("century_ambiguous_or_conflicting_date")
         elif field_id in mrz_values and mrz_values[field_id]:
             mrz_value = mrz_values[field_id]
-            comparable = [v.upper() for v in visual_values]
-            if not visual_values or mrz_value.upper() in comparable:
+            if not visual_values or any(
+                    _visual_matches_mrz(field_id, v, mrz_value)
+                    for v in visual_values):
+                # The MRZ value is kept as the resolved one: it is the
+                # machine-readable, check-digit-protected form.
                 resolved, status = mrz_value, "resolved"
             else:
                 alternatives = sorted(set(visual_values) | {mrz_value})

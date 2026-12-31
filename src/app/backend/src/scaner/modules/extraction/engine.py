@@ -12,7 +12,12 @@ BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 def field(fid, en, bn, aliases, ftype="text", required=False, validators=None):
     return {"id": fid, "label_en": en, "label_bn": bn, "aliases": aliases,
             "type": ftype, "required": required,
-            "normalization": ["unicode_nfc", "bengali_digits"]
+            # Declared per type, because it is now true per type: free text
+            # keeps the digits the document uses, so the stored value still
+            # matches the page it came from.
+            "normalization": ["unicode_nfc"]
+            + (["bengali_digits"]
+               if ftype in ("identifier", "number", "date") else [])
             + (["preserve_leading_zeros"] if ftype == "identifier" else []),
             "validators": validators or []}
 
@@ -159,7 +164,16 @@ DATE_FORMATS = ["%d %B %Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y",
 
 
 def normalize_value(raw: str, ftype: str) -> dict:
-    value = normalize_bengali_months(normalize_digits(raw))
+    # Digits are translated to ASCII for the typed fields, where a canonical
+    # form is the point. They are NOT translated for free text: an address
+    # reading "বাড়ি ১২" must not be stored as "বাড়ি 12", because the value is
+    # later filled into a form and would then disagree with the document it
+    # came from. Rewriting a document's content while reporting it verified
+    # is the same class of error as resolving an ambiguous date.
+    if ftype in ("identifier", "number", "date"):
+        value = normalize_bengali_months(normalize_digits(raw))
+    else:
+        value = normalize_bengali_months(normalize_text(raw))
     if ftype == "identifier":
         cleaned = re.sub(r"[\s]", "", value)
         return {"normalized": cleaned, "status": "valid" if cleaned else "missing",
@@ -170,17 +184,50 @@ def normalize_value(raw: str, ftype: str) -> dict:
         return {"normalized": match.group(0) if match else None,
                 "status": "valid" if match else "invalid", "alternatives": []}
     if ftype == "date":
+        stripped = value.strip()
+
+        # A purely numeric date can be day-first or month-first, and when
+        # both readings are real calendar dates there is nothing in the
+        # document that decides between them. DATE_FORMATS lists only
+        # "%d/%m/%Y", so "03/04/1990" was parsed as 3 April and returned
+        # "valid" -- a guess presented as a verified fact. For a date of
+        # birth on an identity document feeding an application form, that is
+        # the wrong way to be wrong.
+        numeric = re.fullmatch(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})",
+                               stripped)
+        if numeric:
+            first, second, year = (int(numeric.group(1)),
+                                   int(numeric.group(2)),
+                                   int(numeric.group(3)))
+            readings = []
+            for day, month in ((first, second), (second, first)):
+                try:
+                    readings.append(
+                        datetime(year, month, day).date().isoformat())
+                except ValueError:
+                    continue
+            distinct = sorted(set(readings))
+            if len(distinct) > 1:
+                return {"normalized": None, "status": "ambiguous",
+                        "alternatives": distinct,
+                        "reason": "day_month_order_ambiguous"}
+            if len(distinct) == 1:
+                return {"normalized": distinct[0], "status": "valid",
+                        "alternatives": []}
+            return {"normalized": None, "status": "invalid",
+                    "alternatives": []}
+
         for fmt in DATE_FORMATS:
             try:
-                parsed = datetime.strptime(value.strip(), fmt)
+                parsed = datetime.strptime(stripped, fmt)
                 return {"normalized": parsed.date().isoformat(),
                         "status": "valid", "alternatives": []}
             except ValueError:
                 continue
-        ambiguous = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})", value.strip())
+        ambiguous = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{2})", stripped)
         if ambiguous:
             return {"normalized": None, "status": "ambiguous",
-                    "alternatives": [value.strip()],
+                    "alternatives": [stripped],
                     "reason": "two_digit_year_century_ambiguous"}
         return {"normalized": None, "status": "invalid", "alternatives": []}
     return {"normalized": value, "status": "valid" if value else "missing",

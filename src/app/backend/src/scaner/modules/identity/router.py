@@ -64,7 +64,11 @@ def run_identity_job(db, job: Job) -> None:
             detected = engine.detect_mrz(raw["raw_text"])
             if detected:
                 mrz = engine.parse_td3(detected)
-    resolution = engine.resolve_identity(candidates, mrz, document_type)
+    resolution = engine.resolve_identity(
+        candidates, mrz, document_type,
+        # So a field the schema defines but nothing was found for comes back
+        # as explicitly missing rather than as an absent key.
+        schema_field_ids=[f["id"] for f in schema.get("fields", [])])
     row = IdentityResult(
         workspace_id=job.workspace_id, document_id=front.document_id,
         version_id=front.version_id, job_id=job.id,

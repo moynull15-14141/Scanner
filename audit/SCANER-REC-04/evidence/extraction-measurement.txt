@@ -1,0 +1,53 @@
+Measuring OCR over the 12 OCR fixtures ...
+Measuring extraction over the 12 identity fixtures ...
+
+==========================================================================
+OCR character similarity against ground_truth_text
+==========================================================================
+fixture                           lang     variant        sim  words
+01_eng_clean                      english  clean        1.000     39
+02_eng_degraded_blur_noise        english  blur_noise   1.000     39
+03_ben_clean                      bangla   clean        0.601     30
+04_ben_degraded_blur_noise        bangla   blur_noise   0.711     36
+05_mixed_clean                    mixed    clean        0.990     48
+06_mixed_degraded_jpeg_blur       mixed    jpeg_blur    1.000     48
+07_eng_clean_paragraph            english  clean        1.000     43
+08_ben_clean_conjuncts            bangla   clean        0.686     38
+09_mixed_clean_table              mixed    clean        0.954     42
+10_eng_degraded_rotated_shadow    english  rotated_shadow  1.000     39
+11_ben_degraded_low_res           bangla   low_res      0.682     35
+12_mixed_degraded_low_contrast    mixed    low_contrast  1.000     48
+
+  mean similarity, bangla   : 0.670
+  mean similarity, english  : 1.000
+  mean similarity, mixed    : 0.986
+
+==========================================================================
+Identity field extraction against expected_fields
+==========================================================================
+fixture                         type               ok  wrong  unres   flags
+01_passport_clean               passport_like       6      0      1       -
+02_passport_degraded            passport_like       7      0      0       -
+03_passport_bad_checksum        passport_like       0      0      7     1/1
+04_passport_conflict            passport_like       4      0      3     1/1
+05_passport_missing_visual_fieldpassport_like       5      0      2     1/1
+06_passport_mrz_corrupt_char    passport_like       0      0      7     1/1
+07_nid_english_clean            nid_like            6      0      0       -
+08_nid_bangla_clean             nid_like            4      0      2       -
+09_nid_bangla_degraded          nid_like            4      0      2       -
+10_nid_english_missing_field    nid_like            5      0      1     1/1
+11_nid_english_conflict         nid_like            5      0      1     1/1
+12_nid_ambiguous_date           nid_like            5      0      1     1/1
+
+  fields expected      : 78
+  resolved correct     : 51  (0.6538)
+  resolved WRONG       : 0  (0.0)
+  left unresolved      : 27
+  clean fixtures only  : 0.6154
+  expected abstentions : 7/7  (1.0)
+
+No field was resolved to a value that contradicts ground truth. Unextracted fields were left unresolved, not guessed.
+
+--- refusal gate: no synthetic flag ---
+Refusing: pass --i-understand-this-is-synthetic. This runs the OCR engine over the synthetic fixture set.
+exit=2

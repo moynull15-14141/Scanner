@@ -1,0 +1,670 @@
+Measuring OCR over the 12 OCR fixtures ...
+Measuring extraction over the 12 identity fixtures ...
+{
+  "summary": {
+    "identity": {
+      "fixtures_measured": 12,
+      "fields_expected": 78,
+      "resolved_correct": 51,
+      "resolved_wrong": 0,
+      "left_unresolved": 27,
+      "correct_rate": 0.6538,
+      "wrong_rate": 0.0,
+      "clean_fixtures_correct_rate": 0.6154
+    },
+    "abstention": {
+      "flags_expected": 7,
+      "flags_met": 7,
+      "rate": 1.0
+    },
+    "ocr": {
+      "fixtures_measured": 12,
+      "mean_similarity_by_language": {
+        "bangla": 0.67,
+        "english": 1.0,
+        "mixed": 0.9859
+      }
+    }
+  },
+  "ocr": {
+    "fixtures": [
+      {
+        "id": "01_eng_clean",
+        "language": "english",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 39,
+        "mean_confidence": 95.1,
+        "chars_read": 284,
+        "chars_expected": 284
+      },
+      {
+        "id": "02_eng_degraded_blur_noise",
+        "language": "english",
+        "variant": "blur_noise",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 39,
+        "mean_confidence": 95.2,
+        "chars_read": 284,
+        "chars_expected": 284
+      },
+      {
+        "id": "03_ben_clean",
+        "language": "bangla",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 0.6008,
+        "words": 30,
+        "mean_confidence": 77.9,
+        "chars_read": 237,
+        "chars_expected": 269
+      },
+      {
+        "id": "04_ben_degraded_blur_noise",
+        "language": "bangla",
+        "variant": "blur_noise",
+        "status": "ocr_ran",
+        "similarity": 0.7109,
+        "words": 36,
+        "mean_confidence": 78.0,
+        "chars_read": 274,
+        "chars_expected": 269
+      },
+      {
+        "id": "05_mixed_clean",
+        "language": "mixed",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 0.9898,
+        "words": 48,
+        "mean_confidence": 94.1,
+        "chars_read": 295,
+        "chars_expected": 295
+      },
+      {
+        "id": "06_mixed_degraded_jpeg_blur",
+        "language": "mixed",
+        "variant": "jpeg_blur",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 48,
+        "mean_confidence": 94.0,
+        "chars_read": 295,
+        "chars_expected": 295
+      },
+      {
+        "id": "07_eng_clean_paragraph",
+        "language": "english",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 43,
+        "mean_confidence": 95.3,
+        "chars_read": 282,
+        "chars_expected": 282
+      },
+      {
+        "id": "08_ben_clean_conjuncts",
+        "language": "bangla",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 0.686,
+        "words": 38,
+        "mean_confidence": 77.3,
+        "chars_read": 292,
+        "chars_expected": 329
+      },
+      {
+        "id": "09_mixed_clean_table",
+        "language": "mixed",
+        "variant": "clean",
+        "status": "ocr_ran",
+        "similarity": 0.9538,
+        "words": 42,
+        "mean_confidence": 87.2,
+        "chars_read": 237,
+        "chars_expected": 266
+      },
+      {
+        "id": "10_eng_degraded_rotated_shadow",
+        "language": "english",
+        "variant": "rotated_shadow",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 39,
+        "mean_confidence": 95.5,
+        "chars_read": 284,
+        "chars_expected": 284
+      },
+      {
+        "id": "11_ben_degraded_low_res",
+        "language": "bangla",
+        "variant": "low_res",
+        "status": "ocr_ran",
+        "similarity": 0.6822,
+        "words": 35,
+        "mean_confidence": 70.9,
+        "chars_read": 247,
+        "chars_expected": 269
+      },
+      {
+        "id": "12_mixed_degraded_low_contrast",
+        "language": "mixed",
+        "variant": "low_contrast",
+        "status": "ocr_ran",
+        "similarity": 1.0,
+        "words": 48,
+        "mean_confidence": 94.1,
+        "chars_read": 295,
+        "chars_expected": 295
+      }
+    ]
+  },
+  "identity": {
+    "fixtures": [
+      {
+        "id": "01_passport_clean",
+        "kind": "passport",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": true,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9642,
+        "candidates": 7,
+        "fields_expected": 7,
+        "correct": [
+          "surname",
+          "given_names",
+          "date_of_birth",
+          "date_of_expiry",
+          "nationality",
+          "sex"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "document_number",
+            "reasons": [
+              "visual_mrz_conflict"
+            ]
+          }
+        ],
+        "expected_flags": [],
+        "flags_met": [],
+        "flags_missed": []
+      },
+      {
+        "id": "02_passport_degraded",
+        "kind": "passport",
+        "variant": "blur_noise",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": true,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9522,
+        "candidates": 7,
+        "fields_expected": 7,
+        "correct": [
+          "surname",
+          "given_names",
+          "document_number",
+          "date_of_birth",
+          "date_of_expiry",
+          "nationality",
+          "sex"
+        ],
+        "wrong": [],
+        "unresolved": [],
+        "expected_flags": [],
+        "flags_met": [],
+        "flags_missed": []
+      },
+      {
+        "id": "03_passport_bad_checksum",
+        "kind": "passport",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": false,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9642,
+        "candidates": 7,
+        "fields_expected": 7,
+        "correct": [],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "surname",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "given_names",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "document_number",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "date_of_birth",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "date_of_expiry",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "nationality",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "sex",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "checksum_invalid"
+        ],
+        "flags_met": [
+          "checksum_invalid"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "04_passport_conflict",
+        "kind": "passport",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": true,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9642,
+        "candidates": 7,
+        "fields_expected": 7,
+        "correct": [
+          "given_names",
+          "date_of_expiry",
+          "nationality",
+          "sex"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "surname",
+            "reasons": [
+              "visual_mrz_conflict"
+            ]
+          },
+          {
+            "field": "document_number",
+            "reasons": [
+              "visual_mrz_conflict"
+            ]
+          },
+          {
+            "field": "date_of_birth",
+            "reasons": [
+              "century_ambiguous_or_conflicting_date"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "visual_mrz_conflict"
+        ],
+        "flags_met": [
+          "visual_mrz_conflict"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "05_passport_missing_visual_field",
+        "kind": "passport",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": true,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9593,
+        "candidates": 6,
+        "fields_expected": 7,
+        "correct": [
+          "surname",
+          "given_names",
+          "date_of_birth",
+          "nationality",
+          "sex"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "document_number",
+            "reasons": [
+              "visual_mrz_conflict"
+            ]
+          },
+          {
+            "field": "date_of_expiry",
+            "reasons": [
+              "century_ambiguous_or_conflicting_date"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "visual_field_missing"
+        ],
+        "flags_met": [
+          "visual_field_missing"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "06_passport_mrz_corrupt_char",
+        "kind": "passport",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "passport_like",
+        "classification_confidence": 0.95,
+        "mrz_detected": true,
+        "checksum_valid": false,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9612,
+        "candidates": 7,
+        "fields_expected": 7,
+        "correct": [],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "surname",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "given_names",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "document_number",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "date_of_birth",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "date_of_expiry",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "nationality",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          },
+          {
+            "field": "sex",
+            "reasons": [
+              "mrz_checksum_failed"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "mrz_validation_failed"
+        ],
+        "flags_met": [
+          "mrz_validation_failed"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "07_nid_english_clean",
+        "kind": "nid_en",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.85,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 1.0,
+        "candidates": 6,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "father",
+          "mother",
+          "date_of_birth",
+          "nid_number",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [],
+        "expected_flags": [],
+        "flags_met": [],
+        "flags_missed": []
+      },
+      {
+        "id": "08_nid_bangla_clean",
+        "kind": "nid_bn",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.7,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9591,
+        "candidates": 4,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "mother",
+          "date_of_birth",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "father",
+            "reasons": [
+              "missing"
+            ]
+          },
+          {
+            "field": "nid_number",
+            "reasons": [
+              "missing"
+            ]
+          }
+        ],
+        "expected_flags": [],
+        "flags_met": [],
+        "flags_missed": []
+      },
+      {
+        "id": "09_nid_bangla_degraded",
+        "kind": "nid_bn",
+        "variant": "jpeg_blur",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.7,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 0.9591,
+        "candidates": 4,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "mother",
+          "date_of_birth",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "father",
+            "reasons": [
+              "missing"
+            ]
+          },
+          {
+            "field": "nid_number",
+            "reasons": [
+              "missing"
+            ]
+          }
+        ],
+        "expected_flags": [],
+        "flags_met": [],
+        "flags_missed": []
+      },
+      {
+        "id": "10_nid_english_missing_field",
+        "kind": "nid_en",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.7,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 1.0,
+        "candidates": 5,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "mother",
+          "date_of_birth",
+          "nid_number",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "father",
+            "reasons": [
+              "missing"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "field_missing"
+        ],
+        "flags_met": [
+          "field_missing"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "11_nid_english_conflict",
+        "kind": "nid_en",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.85,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 1.0,
+        "candidates": 7,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "father",
+          "mother",
+          "nid_number",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "date_of_birth",
+            "reasons": [
+              "conflicting_candidates"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "field_conflict"
+        ],
+        "flags_met": [
+          "field_conflict"
+        ],
+        "flags_missed": []
+      },
+      {
+        "id": "12_nid_ambiguous_date",
+        "kind": "nid_en",
+        "variant": "clean",
+        "status": "measured",
+        "classified_as": "nid_like",
+        "classification_confidence": 0.85,
+        "mrz_detected": false,
+        "checksum_valid": null,
+        "authenticity": "not_verified",
+        "ocr_similarity": 1.0,
+        "candidates": 6,
+        "fields_expected": 6,
+        "correct": [
+          "name",
+          "father",
+          "mother",
+          "nid_number",
+          "address"
+        ],
+        "wrong": [],
+        "unresolved": [
+          {
+            "field": "date_of_birth",
+            "reasons": [
+              "invalid_or_ambiguous_candidate"
+            ]
+          }
+        ],
+        "expected_flags": [
+          "date_ambiguous"
+        ],
+        "flags_met": [
+          "date_ambiguous"
+        ],
+        "flags_missed": []
+      }
+    ]
+  }
+}
