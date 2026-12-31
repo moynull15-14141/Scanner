@@ -1,0 +1,82 @@
+SCANER REC-04 - Windows backend test suite evidence
+generated 2026-12-31 20:58 UTC
+
+## 1. full isolated suite, run A
+289 passed, 2 warnings in 183.31s (0:03:03)
+
+## 2. full isolated suite, run B (repeated, same process pool, fresh run)
+289 passed, 2 warnings in 175.38s (0:02:55)
+
+## 3. independently selected: every module on its own
+  test_admin_sharing.py                        1 passed, 2 warnings in 3.40s
+  test_backup_restore.py                       18 passed, 2 warnings in 25.65s
+  test_cases.py                                1 passed, 2 warnings in 3.50s
+  test_extension.py                            3 passed, 2 warnings in 5.08s
+  test_extraction.py                           3 passed, 2 warnings in 12.11s
+  test_forms.py                                1 passed, 2 warnings in 4.76s
+  test_foundation.py                           3 passed, 2 warnings in 6.22s
+  test_identity.py                             3 passed, 2 warnings in 9.04s
+  test_mobile.py                               1 passed, 2 warnings in 3.13s
+  test_mvp_integration.py                      2 passed, 2 warnings in 5.85s
+  test_ocr_studio.py                           2 passed, 2 warnings in 8.37s
+  test_pdf_advanced.py                         1 passed, 2 warnings in 7.70s
+  test_pdf_completion.py                       1 passed, 2 warnings in 7.98s
+  test_pdf_workspace.py                        2 passed, 2 warnings in 5.44s
+  test_ph1203.py                               2 passed, 2 warnings in 5.04s
+  test_ph1205b.py                              5 passed in 1.00s
+  test_profile_lifecycle.py                    1 passed, 2 warnings in 3.37s
+  test_profiles.py                             1 passed, 2 warnings in 13.60s
+  test_rec03_security.py                       27 passed, 2 warnings in 5.74s
+  test_rec04_carryover.py                      31 passed, 2 warnings in 26.34s
+  test_rec04_core_workflow.py                  13 passed, 2 warnings in 5.79s
+  test_rec04_extraction.py                     38 passed in 0.93s
+  test_rec04_intake.py                         10 passed, 2 warnings in 3.67s
+  test_rec04_observability.py                  29 passed, 2 warnings in 4.94s
+  test_rec04_redaction.py                      27 passed, 2 warnings in 5.98s
+  test_rec04_scan_quality.py                   30 passed in 5.05s
+  test_rec04_searchable.py                     12 passed, 2 warnings in 18.31s
+  test_rec04_startup.py                        6 passed in 20.44s
+  test_scan_batch.py                           3 passed, 2 warnings in 7.83s
+  test_scan_studio.py                          3 passed, 2 warnings in 4.70s
+  test_scan_workflow.py                        2 passed, 2 warnings in 7.18s
+  test_scanner.py                              1 passed, 2 warnings in 3.85s
+  test_security_hardening.py                   1 passed, 2 warnings in 4.28s
+  test_templates_batch.py                      1 passed, 2 warnings in 4.23s
+  test_vault_documents.py                      4 passed, 2 warnings in 4.19s
+
+## 4. independently selected: reverse order, one process per module
+  test_vault_documents.py                      4 passed, 2 warnings in 4.06s
+  test_templates_batch.py                      1 passed, 2 warnings in 4.28s
+  test_security_hardening.py                   1 passed, 2 warnings in 3.91s
+  test_scanner.py                              1 passed, 2 warnings in 3.73s
+  test_scan_workflow.py                        2 passed, 2 warnings in 6.79s
+  test_scan_studio.py                          3 passed, 2 warnings in 4.53s
+  test_scan_batch.py                           3 passed, 2 warnings in 7.72s
+  test_rec04_startup.py                        6 passed in 20.53s
+  test_rec04_searchable.py                     12 passed, 2 warnings in 17.74s
+  test_rec04_scan_quality.py                   30 passed in 4.56s
+  test_rec04_redaction.py                      27 passed, 2 warnings in 5.82s
+  test_rec04_observability.py                  29 passed, 2 warnings in 5.06s
+  test_rec04_intake.py                         10 passed, 2 warnings in 3.84s
+  test_rec04_extraction.py                     38 passed in 1.03s
+  test_rec04_core_workflow.py                  13 passed, 2 warnings in 5.92s
+  test_rec04_carryover.py                      31 passed, 2 warnings in 26.10s
+  test_rec03_security.py                       27 passed, 2 warnings in 5.77s
+  test_profiles.py                             1 passed, 2 warnings in 13.75s
+  test_profile_lifecycle.py                    1 passed, 2 warnings in 3.51s
+  test_ph1205b.py                              5 passed in 1.06s
+  test_ph1203.py                               2 passed, 2 warnings in 5.11s
+  test_pdf_workspace.py                        2 passed, 2 warnings in 5.47s
+  test_pdf_completion.py                       1 passed, 2 warnings in 8.19s
+  test_pdf_advanced.py                         1 passed, 2 warnings in 8.05s
+  test_ocr_studio.py                           2 passed, 2 warnings in 8.25s
+  test_mvp_integration.py                      2 passed, 2 warnings in 6.18s
+  test_mobile.py                               1 passed, 2 warnings in 3.19s
+  test_identity.py                             3 passed, 2 warnings in 9.12s
+  test_foundation.py                           3 passed, 2 warnings in 6.27s
+  test_forms.py                                1 passed, 2 warnings in 4.56s
+  test_extraction.py                           3 passed, 2 warnings in 12.80s
+  test_extension.py                            3 passed, 2 warnings in 4.65s
+  test_cases.py                                1 passed, 2 warnings in 3.37s
+  test_backup_restore.py                       18 passed, 2 warnings in 26.92s
+  test_admin_sharing.py                        1 passed, 2 warnings in 4.57s

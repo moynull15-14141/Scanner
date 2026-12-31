@@ -216,8 +216,8 @@ inside the longer word it was drawn in.
 Fonts available on this machine, in preference order: `Nirmala.ttf`,
 `NirmalaS.ttf`, `NirmalaB.ttf` (`C:\Windows\Fonts`), then the user-installed
 `NotoSansBengali-*.ttf` family — 38 candidates, all resolving. The REC-02
-fix to `_bengali_font_candidates` (the Linux-absolute-path defect class,
-F-OCR-001's sibling) holds on Windows.
+fix to `_bengali_font_candidates` (F-PDF-001, the searchable-PDF member of
+the same Linux-absolute-path defect class as F-OCR-001) holds on Windows.
 
 Evidence: `test_bengali_conjuncts_survive_extraction_and_copy`,
 `test_a_bengali_capable_font_is_found_on_this_machine`.

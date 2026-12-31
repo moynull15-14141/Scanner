@@ -1,5 +1,5 @@
 0. authenticated
-1. imported native_english.pdf document=8432b202-1511-4370-9c8a-0eb7e8f068c5
+1. imported native_english.pdf document=82769d75-590f-4ad8-bb5e-6f3a663e2439
    [PASS] source carries extractable text (target='SYNTHETIC')
    source pages=1
    region={'x': 70.0, 'y': 68.0, 'width': 280.0, 'height': 28.0}
@@ -15,7 +15,7 @@
    [PASS] every source page is accounted for (1 of 1)
    [PASS] at least one word was removed (1)
    [PASS] the report discloses the output's fidelity to the operator
-3. pending=True confirmed document=484d749d-68c1-4e63-8486-3373b56dfbb6
+3. pending=True confirmed document=db17bba7-58c7-4af6-a243-b4a283bbf284
    [PASS] redacted output downloaded (200)
    [PASS] the downloaded output keeps every page (1 of 1)
    [PASS] the redacted word 'SYNTHETIC' is not extractable from the downloaded output
@@ -25,11 +25,3 @@
    [PASS] content outside the region survives (11 words kept)
 
 All redaction checks passed against the running application.
-
---- refusal gate: no synthetic flag ---
-Refusing: pass --i-understand-this-is-synthetic. This probe writes documents into the target workspace.
-exit=2
-
---- refusal gate: non-loopback target ---
-Refusing: 192.168.1.50 is not a loopback address. A verification run must target only this machine: pointing it elsewhere can send synthetic identity data off the machine and can report PASS against a build that is not the one under test.
-exit=2

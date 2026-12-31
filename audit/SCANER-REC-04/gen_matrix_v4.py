@@ -28,12 +28,22 @@ DST = "audit/SCANER-REC-04/06-SCANER-Master-Capability-Matrix-v4.csv"
 
 # capability -> (new state, new score, new verification state,
 #                rec04 tier, rec04 windows state, evidence, change)
+#: Each capability's score as the accepted REC-03 matrix recorded it, read
+#: from that file rather than restated here, so it cannot drift from it.
+def _prior_scores():
+    import csv as _csv
+    import io as _io
+    with _io.open(SRC, encoding="utf-8") as handle:
+        return [(r["Capability ID"], r["Score"])
+                for r in _csv.DictReader(handle)]
+
+
 UPDATES = {
-    "C01": (None, None,
+    "C01": ("Complete", "1.00",
             "Runtime verified (Windows): live import, and the mobile intake "
             "route defect found and fixed",
             "R", "Runtime verified",
-            "tests/test_rec04_intake.py 9 passed (header contract, "
+            "tests/test_rec04_intake.py 10 passed (header contract, "
             "unconfirmed and revoked pairings refused, each page its own "
             "document, nothing pre-verified, originals byte-identical); "
             "evidence/core-workflow-run.txt step 1; frontend typecheck and "
@@ -45,7 +55,29 @@ UPDATES = {
             "page reported success because it never checked. Also fixed two "
             "silent page-drop defects: only files[0] was sent from a multiple "
             "file input, and only the first pasted image was imported. "
-            "Clipboard intake verified present and now multi-image."),
+            "Clipboard intake verified present and now multi-image. And removed the\nauto-confirm: pair() called the confirm endpoint one line after telling the operator to confirm on the desktop, so the backend's human-approval gate was satisfied by code and never by a person on any transfer (F-MOB-002)."),
+
+    "C31": ("Complete", "1.00",
+            "Runtime verified (Windows): encrypted at rest confirmed through "
+            "the default startup path, which is where it was failing open",
+            "R", "Runtime verified",
+            "evidence/startup-fail-closed.txt: with no key the launcher now "
+            "refuses (exit 2) and writes nothing; with SCANER_DB_KEY the "
+            "database does not begin with the SQLite magic string; with "
+            "explicit synthetic permission it starts behind a warning. "
+            "tests/test_rec04_startup.py 6 passed, driving the launcher as a "
+            "subprocess. evidence/migration-drill-run.txt 10/10 covers the "
+            "migration path, including that a pre-upgrade credential is "
+            "refused rather than silently trusted",
+            "Fixed F-SEC-010: packaging/launcher.py ran "
+            "env.setdefault(\"SCANER_ALLOW_PLAINTEXT_SYNTHETIC\", \"1\") "
+            "on every non-production start, granting the application "
+            "permission to store data unencrypted on the operator's behalf. "
+            "The guard the earlier batches verified was correct and was "
+            "never reached from the path people use: starting with no key "
+            "produced a running server, HTTP 200, and a plaintext database. "
+            "Found by section 8's requirement to verify fail-closed through "
+            "the DEFAULT STARTUP PATH rather than through the migration."),
 
     "C14": ("Complete", "1.00",
             "Runtime verified (Windows): searchable PDF round-trip through "
@@ -121,6 +153,36 @@ UPDATES = {
             "separately, and no filesystem path is disclosed. Admin builders "
             "remain P1 and out of scope. DEC-14 IP review stays external; "
             "this is an input to it."),
+
+    "C03": (None, None,
+            "Runtime verified (Windows): auto-crop, corners, perspective and "
+            "deskew exercised over the ten difficult fixtures",
+            "R", "Runtime verified",
+            "tests/test_rec04_scan_quality.py 30 passed over "
+            "fixtures/synthetic (clean, rotated 18deg, perspective, low "
+            "contrast, blurred, cluttered, multiple documents, partially "
+            "clipped, no document, shadow); corner-preservation test proves "
+            "all four corner markers survive correction",
+            "No score change (already 1.00). Verification raised from "
+            "source/test to runtime over the difficult fixture set section 4 "
+            "names. A detected quad is asserted to stay inside the frame, so "
+            "correction cannot crop in content that is not there."),
+
+    "C04": (None, None,
+            "Runtime verified (Windows): quality warnings and confidence "
+            "asserted per fixture, and a clipping gap found and closed",
+            "R", "Runtime verified",
+            "tests/test_rec04_scan_quality.py: each fixture's warning set is "
+            "pinned, including that a well-framed document is NOT called "
+            "clipped and an image with no document is NOT called clipped",
+            "Closed a gap in 'never silently crop away important document "
+            "content': the clipping warning needed a detected quad, so a "
+            "document clipped badly enough that detection FAILED -- the worse "
+            "case -- was told only to draw its corners manually. That reads "
+            "as 'the software could not find it', not 'part of your document "
+            "is not in the picture'. scan/processing.content_at_frame_edge "
+            "now looks at the page region directly. Two guards keep it from "
+            "crying wolf, both measured on the fixtures."),
 
     # --- unchanged scores, raised verification or defects fixed within ---
     "C09": (None, None,
@@ -299,10 +361,20 @@ for column, name in (("REC-03 verification tier", "REC-03"),
                if distribution.get(tier)}
     print(f"  {name}: {ordered}")
 
-changed = [r["Capability ID"] for r in rows
+# "Touched by this batch" and "scored higher than before" are different
+# claims, and reporting the first as the second overstates the batch. C31 was
+# already 1.00: REC-04 found and fixed a P0 in it (F-SEC-010) without the
+# score moving, which is exactly the case this distinction exists for.
+PRIOR_SCORES = dict(_prior_scores())
+touched = [r["Capability ID"] for r in rows
            if r["Capability ID"] in UPDATES and UPDATES[r["Capability ID"]][1]]
+raised = [c for c in touched
+          if float(PRIOR_SCORES[c]) < float(UPDATES[c][1])]
+reverified = [c for c in touched if c not in raised]
 print()
-print(f"scores raised this batch: {changed}")
+print(f"capabilities changed this batch: {touched}")
+print(f"  scores raised: {raised}")
+print(f"  already at 1.00, work done without the score moving: {reverified}")
 below = [(r["Capability ID"], r["Score"]) for r in rows
          if float(r["Score"]) < 1.0]
 print(f"still below 1.00 ({len(below)}): {below}")
