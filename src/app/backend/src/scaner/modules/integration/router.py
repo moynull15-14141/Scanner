@@ -27,9 +27,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from scaner.core.errors import ApiError
-from scaner.db.models import Profile
+from scaner.db.models import (Document, Profile, ProfileDocumentLink,
+                              ProfileField)
 from scaner.db.session import get_db
 from scaner.modules.identity_access.router import check_csrf, require_permission
+from scaner.modules.forms import field_policy
 from scaner.modules.integration import contract, tokens
 
 router = APIRouter(prefix="/api/v1/integration", tags=["integration"])
@@ -170,14 +172,140 @@ def autofill_confirm(body: ConfirmBody, db: DbSession = Depends(get_db),
         client=token.client, profile=profile)
 
 
+@router.get("/profiles/{profile_id}/fields")
+def discover_fields(profile_id: str, db: DbSession = Depends(get_db),
+                    token=Depends(integration_client("autofill:discover"))):
+    """What this profile could fill, and where each value came from.
+
+    Discovery discloses *which* fields exist, whether each is eligible, why it
+    is not, and which document instance it came from. It never discloses a
+    value: those are released only by preview-then-confirm. A client needs the
+    shape of the profile to let someone choose a person, a document instance
+    and individual fields (REC-05 sections 3 and 4); it does not need the data
+    to do that, and section 5 forbids exposing the whole profile.
+
+    So every field here carries metadata and provenance and no value, not even
+    a truncated or masked one -- a masked date of birth is still a disclosure,
+    and a length is still a disclosure.
+    """
+    from scaner.modules.profiles.router import _readiness
+
+    profile = db.get(Profile, profile_id)
+    if profile is None or profile.workspace_id != token.workspace_id:
+        raise ApiError(404, "profiles.not_found", "Profile not found")
+
+    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
+    links = {link.id: link for link in db.scalars(select(ProfileDocumentLink)
+             .where(ProfileDocumentLink.profile_id == profile.id)).all()}
+    titles = {}
+    for link in links.values():
+        document = db.get(Document, link.document_id)
+        # The title is operator-authored and names the evidence ("Passport
+        # 2024"). It is what makes a document instance choosable. If the
+        # document is not readable under this workspace, say so rather than
+        # inventing a label.
+        titles[link.id] = (document.title if document is not None
+                           and document.workspace_id == token.workspace_id
+                           else "")
+
+    fields = []
+    for field in db.scalars(select(ProfileField).where(
+            ProfileField.profile_id == profile.id)).all():
+        state = readiness.get(field.id, {})
+        link = links.get(field.link_id) if field.link_id else None
+        policy = field_policy.classify(field.field_key)
+        fields.append({
+            "field_key": field.field_key,
+            "scope": field.scope,
+            "eligible": bool(state.get("eligible")),
+            "reasons": state.get("reasons", []),
+            "human_verified": bool(field.human_verified),
+            "status": field.status,
+            # Provenance, so a client can show WHERE a value came from
+            # before anyone agrees to fill it.
+            "document_instance": ({
+                "link_id": link.id,
+                "document_title": titles.get(link.id, ""),
+                "document_type": link.document_type,
+                "role": link.role,
+                "is_current": bool(link.is_current),
+                "status": link.status,
+            } if link is not None else None),
+            # A profile field whose own key is a blocked category must never
+            # be offered as a fill source, however verified it is. consent_given
+            # is the case F-SEC-007 was registered for.
+            "policy_blocked": policy is not None,
+            "policy_category": policy[0] if policy else None,
+        })
+
+    return {"profile_id": profile.id, "display_name": profile.display_name,
+            "profile_version": profile.version, "status": profile.status,
+            "fields": fields,
+            "document_instances": [{
+                "link_id": link.id,
+                "document_title": titles.get(link.id, ""),
+                "document_type": link.document_type,
+                "role": link.role,
+                "is_current": bool(link.is_current),
+                "status": link.status,
+            } for link in links.values()],
+            "note": "Field metadata and provenance only; no values are "
+                    "disclosed by discovery."}
+
+
+class InvalidateBody(BaseModel):
+    nonce: str
+
+
+@router.post("/autofill/invalidate")
+def autofill_invalidate(body: InvalidateBody, db: DbSession = Depends(get_db),
+                        token=Depends(integration_client("autofill:preview"))):
+    """Discard a preview now, rather than waiting for it to expire.
+
+    A preview holds decrypted values for up to PENDING_TTL_SECONDS. When the
+    page navigates, the form changes or the extension loses confidence in what
+    it previewed, that window should close immediately instead of being left
+    to a timer -- section 5 requires previews to be invalidated on navigation
+    and DOM change, and "it expires in two minutes" is not invalidation.
+
+    Idempotent, and deliberately silent about whether the nonce existed: a
+    client that can ask "was this a real preview?" can enumerate them.
+    """
+    return {"invalidated": contract.invalidate_pending(
+        db, nonce=body.nonce, workspace_id=token.workspace_id,
+        user_id=token.user_id)}
+
+
 @router.get("/policy")
 def autofill_policy(token=Depends(integration_client("autofill:discover"))):
-    """The field policy, so a client can explain a refusal without guessing."""
+    """The field policy, so a client can explain a refusal without guessing.
+
+    The patterns themselves are published, not just the category names. A
+    browser extension has to mark a password or consent field in its own list
+    the moment it detects one, before any round trip -- and the only ways to do
+    that are to ship a second copy of the rule or to be told the rule. A second
+    copy drifts: REC-03 registered F-SEC-007 because one copy of this rule
+    missed "consent" entirely, and the extension's content script still
+    carries its own narrower regex today.
+
+    So the client is handed the same expressions the server enforces. The
+    client's check stays advisory -- every proposal is re-checked here, and
+    ``propose`` refuses a blocked target before it looks up a value -- but
+    advisory and identical beats advisory and divergent. The syntax used by
+    these patterns (inline lookahead and lookbehind, case-insensitive flag) is
+    valid in both Python and JavaScript; keep it that way.
+    """
     from scaner.modules.forms import field_policy
     return {
         "blocked_categories": [
             {"category": c, "explanation": why}
             for c, _, why in field_policy.CATEGORIES],
+        "blocked_patterns": [
+            {"category": c, "pattern": p.pattern, "flags": "i",
+             "explanation": why}
+            for c, p, why in field_policy.CATEGORIES],
+        "blocked_field_types": sorted(field_policy.BLOCKED_FIELD_TYPES),
+        "policy_version": "rec05",
         "allowed_interactive_types": sorted(
             field_policy.ALLOWED_INTERACTIVE_TYPES),
         "rules": [

@@ -285,6 +285,38 @@ def confirm(db, *, nonce: str, binding: str, workspace_id: str, user_id: str,
     }
 
 
+def invalidate_pending(db, *, nonce: str, workspace_id: str,
+                       user_id: str) -> bool:
+    """Consume a pending fill without releasing anything.
+
+    Used when a preview must stop being valid before its TTL: the page
+    navigated, the form changed, or the client gave up. The row is marked
+    consumed by the same conditional UPDATE confirmation uses, so an
+    invalidation races a confirmation safely -- exactly one of them wins, and
+    if invalidation wins the confirmation then fails as replayed.
+
+    Returns True when this call was the one that consumed it. A nonce that
+    does not exist, belongs to someone else, or was already consumed returns
+    False rather than raising, so a caller cannot use the error to discover
+    which nonces are real.
+    """
+    digest = hashlib.sha256(nonce.encode()).hexdigest()
+    row = db.scalar(select(PendingFill).where(
+        PendingFill.nonce_hash == digest))
+    if row is None or row.workspace_id != workspace_id \
+            or row.user_id != user_id:
+        return False
+    claimed = db.execute(
+        update(PendingFill)
+        .where(PendingFill.id == row.id, PendingFill.consumed_at.is_(None))
+        .values(consumed_at=datetime.now(UTC))).rowcount
+    if claimed:
+        audit(db, "autofill.preview_invalidated", workspace_id, user_id,
+              "pending_fill", row.id)
+    db.commit()
+    return bool(claimed)
+
+
 def purge_expired(db) -> int:
     """Remove pending fills past expiry so decrypted-at-rest payloads do not
     linger beyond their short life."""
