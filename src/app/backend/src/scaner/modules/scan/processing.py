@@ -126,6 +126,53 @@ def detect(img):
     return kept
 
 
+def content_at_frame_edge(img, band_px: int = 6,
+                          coverage: float = 0.35,
+                          min_contrast: float = 15.0) -> bool:
+    """Does the page itself run off the edge of the frame?
+
+    The clipping warning used to need a detected quad, so a document clipped
+    *badly enough that detection failed* -- the worse case -- was told only
+    "draw the corners manually". Manual corners cannot recover content that
+    is not in the image, and section 4 says never to crop away important
+    content silently.
+
+    The page is the largest bright region against an Otsu threshold. Taking
+    the largest connected component rather than all bright pixels matters:
+    specks of glare elsewhere in the frame are not the document.
+
+    Two guards against crying wolf, both measured on the fixture set:
+
+    * ``min_contrast`` -- a near-uniform image (a photo of a desk with no
+      document, contrast std 2.6) thresholds into noise, and noise touches
+      every band. Such an image has other problems and gets other warnings;
+      claiming it is "possibly clipped" would teach the operator to ignore
+      the warning that matters.
+    * ``coverage`` -- the clipped fixture covers 62% of a band; the
+      no-document fixture's noise reaches 30%. The threshold sits between
+      them, not at the edge of either.
+    """
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    height, width = gray.shape
+    if height <= band_px * 2 or width <= band_px * 2:
+        return False
+    if float(gray.std()) < min_contrast:
+        return False
+
+    _, binary = cv2.threshold(gray, 0, 255,
+                              cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    mask = (binary > 0).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    if count > 1:
+        largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        mask = (labels == largest).astype(np.uint8)
+
+    bands = (mask[:band_px, :], mask[-band_px:, :],
+             mask[:, :band_px], mask[:, -band_px:])
+    return any(band.size and float((band > 0).mean()) > coverage
+               for band in bands)
+
+
 def quality(img, quad=None):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     blur_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
@@ -175,6 +222,10 @@ def analyze(data: bytes) -> dict:
         warnings.append("multiple_documents_ambiguous")
     q = quality(img, cands[0]["quad"] if cands else None)
     warnings.extend(q["warnings"])
+    if not cands and content_at_frame_edge(img):
+        # Say what is actually wrong. "Draw the corners yourself" is not an
+        # answer when part of the document is not in the picture.
+        warnings.append("content_at_frame_edge_possibly_clipped")
     return {"detected": bool(cands), "corners": corners,
             "candidates": len(cands), "ambiguous": ambiguous,
             "score": round(cands[0]["score"], 3) if cands else None,
