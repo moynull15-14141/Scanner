@@ -40,13 +40,11 @@ These limits are reported in the response rather than left implied.
 """
 from __future__ import annotations
 
-import json
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
-from scaner.db.models import (CollectionRequest, Document, ShareGrant,
-                              WorkspaceSettings)
+from scaner.db.models import CollectionRequest, Document, ShareGrant
 from scaner.modules.documents import service as doc_service
 from scaner.modules.identity_access.service import audit
 
@@ -74,14 +72,15 @@ PHYSICAL_ERASURE_LIMITS = [
 
 
 def _settings_for(db, workspace_id: str) -> dict:
-    row = db.scalar(select(WorkspaceSettings).where(
-        WorkspaceSettings.workspace_id == workspace_id))
-    if row is None or not row.settings_json:
-        return {}
-    try:
-        return json.loads(row.settings_json)
-    except json.JSONDecodeError:
-        return {}
+    """Delegates to the one settings reader (REC-08).
+
+    This used to parse ``settings_json`` itself, which meant the retention
+    engine and the settings endpoint could disagree about what a stored
+    value meant. They now cannot: both read the same function.
+    """
+    from scaner.modules.admin.workspace_settings import read_settings
+
+    return read_settings(db, workspace_id)
 
 
 def _aware(value):

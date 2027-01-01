@@ -14,6 +14,8 @@ from scaner.core.errors import ApiError
 from scaner.db.models import (CollectionRequest, Session, ShareGrant, User,
                               WorkspaceMember, WorkspaceSettings)
 from scaner.db.session import get_db
+from scaner.modules.admin.workspace_settings import (
+    ENFORCED_BY, SettingsBody, read_settings)
 from scaner.modules.documents import service as doc_service
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.identity_access.service import audit
@@ -22,11 +24,15 @@ router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 _hasher = PasswordHasher()
 
 
-def _admin(db, session):
+def _is_admin(db, session) -> bool:
     member = db.scalar(select(WorkspaceMember).where(
         WorkspaceMember.workspace_id == session.workspace_id,
         WorkspaceMember.user_id == session.user_id))
-    if member is None or member.role != "admin":
+    return member is not None and member.role == "admin"
+
+
+def _admin(db, session):
+    if not _is_admin(db, session):
         raise ApiError(403, "admin.required", "Administrator role required")
 
 
@@ -181,29 +187,39 @@ def revoke_sessions(user_id: str, request: Request,
 @router.get("/settings")
 def get_settings(db: DbSession = Depends(get_db),
                  session=Depends(require_permission("documents.read"))):
-    row = db.scalar(select(WorkspaceSettings).where(
-        WorkspaceSettings.workspace_id == session.workspace_id))
-    return {"settings": json.loads(row.settings_json) if row else {
-        "language": "en", "retention_days": 365,
-        "ocr_language": "ben+eng", "session_minutes": 480}}
+    """The effective settings, plus where each one is actually enforced.
+
+    ``enforced_by`` is reported so the interface can distinguish a control
+    the server acts on from one it merely stores. Before REC-08 two of the
+    four settings were stored and read by nothing, and the interface had no
+    way to say so.
+    """
+    return {"settings": read_settings(db, session.workspace_id),
+            "enforced_by": ENFORCED_BY,
+            "can_edit": _is_admin(db, session)}
 
 
 @router.put("/settings")
-def put_settings(body: dict, request: Request,
+def put_settings(body: SettingsBody, request: Request,
                  db: DbSession = Depends(get_db),
                  session=Depends(require_permission("documents.read"))):
     check_csrf(request, session)
     _admin(db, session)
+    try:
+        values = body.validated()
+    except ValueError as exc:
+        raise ApiError(422, "admin.settings_invalid",
+                       f"Unsupported value for {exc}") from exc
     row = db.scalar(select(WorkspaceSettings).where(
         WorkspaceSettings.workspace_id == session.workspace_id))
     if row is None:
         row = WorkspaceSettings(workspace_id=session.workspace_id)
         db.add(row)
-    row.settings_json = json.dumps(body)
+    row.settings_json = json.dumps(values)
     audit(db, "admin.settings_updated", session.workspace_id,
           session.user_id, "workspace", session.workspace_id)
     db.commit()
-    return {"settings": body}
+    return {"settings": values, "enforced_by": ENFORCED_BY}
 
 
 class ShareBody(BaseModel):

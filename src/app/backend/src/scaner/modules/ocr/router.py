@@ -15,6 +15,7 @@ from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
 from scaner.core.errors import ApiError
 from scaner.db.models import DocumentVersion, Job, OcrResult
 from scaner.db.session import get_db
+from scaner.modules.admin.workspace_settings import read_settings
 from scaner.modules.documents import service as doc_service
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.identity_access.service import audit
@@ -26,7 +27,10 @@ router = APIRouter(prefix="/api/v1/ocr", tags=["ocr"])
 class OcrJobBody(BaseModel):
     document_id: str
     version_id: str = ""
-    language: str = "ben+eng"
+    #: Omitted means "use the workspace's configured OCR language". Before
+    #: REC-08 the workspace setting existed, was editable and was read by
+    #: nothing: every job defaulted to ben+eng whatever the setting said.
+    language: str | None = None
 
 
 class TranscriptionBody(BaseModel):
@@ -103,14 +107,16 @@ def create_ocr_job(body: OcrJobBody, request: Request,
                    db: DbSession = Depends(get_db),
                    session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
-    if body.language not in engine.LANGUAGES:
+    language = body.language or str(
+        read_settings(db, session.workspace_id)["ocr_language"])
+    if language not in engine.LANGUAGES:
         raise ApiError(422, "ocr.unsupported_language", "Use eng, ben or ben+eng")
     document, version, _ = _source_bytes(db, body.document_id,
                                          session.workspace_id, body.version_id)
     job = Job(workspace_id=session.workspace_id, type="ocr_extract",
               payload_json=json.dumps({"document_id": document.id,
                                        "version_id": version.id,
-                                       "language": body.language}),
+                                       "language": language}),
               created_by=session.user_id)
     db.add(job)
     db.flush()
@@ -118,7 +124,7 @@ def create_ocr_job(body: OcrJobBody, request: Request,
           "document", document.id)
     db.commit()
     return {"id": job.id, "status": job.status, "document_id": document.id,
-            "version_id": version.id, "language": body.language}
+            "version_id": version.id, "language": language}
 
 
 @router.get("/results")

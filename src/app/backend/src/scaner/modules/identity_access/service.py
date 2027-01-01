@@ -119,16 +119,15 @@ def session_from_token(db: DbSession, token: str | None):
 
 
 def _session_minutes(db, workspace_id) -> int:
-    import json as _json
-    row = db.scalar(select(WorkspaceSettings).where(
-        WorkspaceSettings.workspace_id == workspace_id))
-    if row:
-        try:
-            return int(_json.loads(row.settings_json).get(
-                "session_minutes", settings.session_hours * 60))
-        except (ValueError, TypeError):
-            pass
-    return settings.session_hours * 60
+    """Delegates to the one settings reader (REC-08); see retention."""
+    from scaner.modules.admin.workspace_settings import read_settings
+
+    value = read_settings(db, workspace_id, defaults={
+        "session_minutes": settings.session_hours * 60}).get("session_minutes")
+    try:
+        return int(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return settings.session_hours * 60
 
 
 def _idle_minutes(db, workspace_id) -> int:

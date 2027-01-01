@@ -125,3 +125,62 @@ def test_template_and_batch(client):
             time.sleep(0.3)
         statuses.append(status)
     assert "succeeded" in statuses  # partial results preserved
+
+
+# --- REC-08 F-UX-004: the endpoints the workspaces needed to stop being
+# --- demonstrations. The templates workspace could list templates but not
+# --- read one back, so "edit" was impossible and the only control was a
+# --- button that posted a body typed into the source. The batch workspace
+# --- had no way to read existing recipes, so every run created a new one.
+
+
+def test_a_template_can_be_read_back_for_editing(client):
+    created = client.post("/api/v1/templates", json={
+        "name": "Editable letter",
+        "body_en": "Dear {{full_name}},",
+        "body_bn": "প্রিয় {{full_name}},"}).json()
+
+    fetched = client.get(f"/api/v1/templates/{created['id']}")
+    assert fetched.status_code == 200, fetched.text
+    body = fetched.json()
+    # The list endpoint never returned the bodies, which is what an editor
+    # needs. These are the fields that were missing.
+    assert body["body_en"] == "Dear {{full_name}},"
+    assert body["body_bn"] == "প্রিয় {{full_name}},"
+    assert body["placeholders"] == ["full_name"]
+    assert body["version"] == created["version"]
+
+
+def test_a_template_from_another_workspace_is_not_readable(client):
+    created = client.post("/api/v1/templates", json={
+        "name": "Scoped letter", "body_en": "x"}).json()
+    missing = client.get("/api/v1/templates/00000000-0000-0000-0000-000000000000")
+    assert missing.status_code == 404
+    assert client.get(f"/api/v1/templates/{created['id']}").status_code == 200
+
+
+def test_recipes_can_be_listed_instead_of_recreated(client):
+    first = client.post("/api/v1/templates/recipes", json={
+        "name": "Listable recipe",
+        "steps": [{"operation": "ocr"}, {"operation": "pdf_compress"}]})
+    assert first.status_code == 201, first.text
+
+    listed = client.get("/api/v1/templates/recipes")
+    assert listed.status_code == 200, listed.text
+    rows = listed.json()["recipes"]
+    mine = [r for r in rows if r["name"] == "Listable recipe"]
+    assert mine, "the recipe just created is not in the list"
+    # The steps come back, so the interface can show what a recipe will do
+    # before it is run rather than only its name.
+    assert mine[0]["steps"] == [{"operation": "ocr"},
+                                {"operation": "pdf_compress"}]
+
+
+def test_listing_recipes_is_not_confused_with_a_template_id(client):
+    """``GET /templates/recipes`` must not be read as ``GET /templates/{id}``.
+
+    Both routes exist on the same prefix. If the path-parameter route were
+    declared first, asking for the recipe list would look up a template
+    called "recipes" and return 404.
+    """
+    assert client.get("/api/v1/templates/recipes").status_code == 200

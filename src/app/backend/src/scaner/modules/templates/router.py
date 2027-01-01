@@ -58,6 +58,37 @@ def list_templates(db: DbSession = Depends(get_db),
                           for t in rows]}
 
 
+@router.get("/recipes")
+def list_recipes(db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    """Recipes the workspace has (REC-08 F-UX-004).
+
+    The batch workspace used to create a throwaway recipe named
+    "Compress batch" on every run, because there was no way to read the
+    ones that already existed. It now selects from these.
+    """
+    rows = db.scalars(select(Recipe).where(
+        Recipe.workspace_id == session.workspace_id)
+        .order_by(Recipe.created_at.desc())).all()
+    return {"recipes": [{"id": r.id, "name": r.name, "version": r.version,
+                         "steps": json.loads(r.steps_json or "[]")}
+                        for r in rows]}
+
+
+@router.get("/{template_id}")
+def get_template(template_id: str, db: DbSession = Depends(get_db),
+                 session=Depends(require_permission("documents.read"))):
+    """One template including its bodies, so it can be edited rather than
+    only listed (REC-08 F-UX-004)."""
+    template = db.get(DocTemplate, template_id)
+    if template is None or template.workspace_id != session.workspace_id:
+        raise ApiError(404, "template.not_found", "Template not found")
+    return {"id": template.id, "name": template.name,
+            "version": template.version, "body_en": template.body_en,
+            "body_bn": template.body_bn,
+            "placeholders": json.loads(template.placeholders_json)}
+
+
 class RenderBody(BaseModel):
     profile_id: str
     language: str = "en"
