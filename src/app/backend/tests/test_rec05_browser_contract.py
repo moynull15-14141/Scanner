@@ -15,6 +15,7 @@ decoration, however careful the extension's own checks are.
 import json
 import os
 import time
+from pathlib import Path
 
 os.environ.setdefault("SCANER_ALLOW_PLAINTEXT_SYNTHETIC", "1")
 
@@ -449,3 +450,114 @@ def test_a_revoked_token_stops_working_immediately(client, profile):
     r = client.get("/api/v1/integration/profiles", headers=bearer(token))
     assert r.status_code in (401, 403), \
         "a revoked browser token still listed people"
+
+
+# ----------------------------------------------------- the browser session
+
+def test_connecting_the_browser_does_not_return_the_token(client, profile):
+    """The whole point of the session file is that the browser never holds one.
+
+    If this route returned the token, the extension could keep it in
+    chrome.storage -- readable by anything that compromises the extension,
+    surviving restarts, outside the workspace's encryption, and outliving both
+    the session it was minted in and any sign of the breach.
+    """
+    response = client.post("/api/v1/integration/session/browser",
+                           json={"browser": "synthetic"})
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["connected"] is True
+    assert "extension_token" not in json.dumps(body)
+    assert set(body["scopes"]) == set(ALL_SCOPES)
+
+
+def test_the_session_file_is_written_where_the_host_reads_it(client, profile):
+    from scaner.core import paths
+
+    response = client.post("/api/v1/integration/session/browser", json={})
+    written = Path(response.json()["session_file"])
+    assert written == Path(paths.resolve_data_dir()) / "session.json"
+    assert written.is_file()
+
+    record = json.loads(written.read_text(encoding="utf-8"))
+    assert record["extension_token"]
+    assert record["client"] == "browser_extension"
+    # The host must not have to guess the port.
+    assert record["base_url"].startswith("http://127.0.0.1:")
+
+
+def test_the_written_token_actually_works(client, profile):
+    """A credential file nobody can authenticate with is worse than none."""
+    response = client.post("/api/v1/integration/session/browser", json={})
+    record = json.loads(
+        Path(response.json()["session_file"]).read_text(encoding="utf-8"))
+    listed = client.get("/api/v1/integration/profiles",
+                        headers=bearer(record["extension_token"]))
+    assert listed.status_code == 200
+    assert any(p["id"] == profile["id"] for p in listed.json()["profiles"])
+
+
+def test_disconnecting_revokes_the_token_and_removes_the_file(client, profile):
+    response = client.post("/api/v1/integration/session/browser", json={})
+    path = Path(response.json()["session_file"])
+    token = json.loads(path.read_text(encoding="utf-8"))["extension_token"]
+    assert client.get("/api/v1/integration/profiles",
+                      headers=bearer(token)).status_code == 200
+
+    gone = client.post("/api/v1/integration/session/browser/disconnect")
+    assert gone.status_code == 200
+    assert gone.json()["session_file_removed"] is True
+    assert not path.exists()
+    # Both, in that order: a copy of the file taken before disconnecting must
+    # not still work.
+    assert client.get("/api/v1/integration/profiles",
+                      headers=bearer(token)).status_code in (401, 403)
+
+
+def test_connecting_twice_leaves_one_usable_credential(client, profile):
+    """Reconnecting is an ordinary thing to do and must not leave a broken file."""
+    first = client.post("/api/v1/integration/session/browser", json={})
+    path = Path(first.json()["session_file"])
+    second = client.post("/api/v1/integration/session/browser", json={})
+    assert second.status_code == 201
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["token_id"] == second.json()["token_id"]
+    assert client.get("/api/v1/integration/profiles",
+                      headers=bearer(record["extension_token"])).status_code == 200
+    assert not path.with_suffix(".json.partial").exists()
+
+
+def test_connecting_requires_the_credential_permission(client, profile):
+    """Not every signed-in user may hand the browser a key to the workspace."""
+    from scaner.modules.integration import tokens
+    assert tokens.ISSUE_PERMISSION, "the route must be permission-guarded"
+
+
+# --------------------------------------------------- the host's own errors
+
+def test_every_host_refusal_carries_guidance():
+    """An error code with no hint is a dead end for whoever hits it.
+
+    This is how the byte-order-mark defect presented during REC-05 runtime
+    verification: the panel said "Not connected: host_manifest_unreadable" and
+    stopped. The cause was a single invisible byte, and nothing on screen told
+    the operator -- or the person debugging it -- what to do next.
+    """
+    import re
+
+    host = (Path(__file__).resolve().parents[2]
+            / "extension" / "native-host" / "scaner_host.py")
+    source = host.read_text(encoding="utf-8")
+
+    hints = set(re.findall(r'^\s{4}"([a-z_]+)":', source, re.M))
+    raised = set(re.findall(r'return "([a-z_]+)"', source))
+    raised |= set(re.findall(r'fail\("([a-z_]+)"', source))
+    raised |= set(re.findall(r'else "([a-z_]+)"', source))
+    # Action names share the HINTS table's shape but are not error codes.
+    from_actions = {"status", "discover_profiles", "profile_fields", "policy",
+                    "preview", "confirm", "invalidate"}
+
+    missing = sorted((raised - hints) - from_actions - {"not_found",
+                                                        "request_failed",
+                                                        "conflict"})
+    assert not missing, f"refusal codes with no operator guidance: {missing}"

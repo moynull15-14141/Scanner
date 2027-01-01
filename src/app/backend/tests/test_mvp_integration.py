@@ -101,13 +101,48 @@ def test_end_to_end(client):
 
 
 def test_native_host_protocol():
+    """The host frames its replies, and names the real cause of a refusal.
+
+    This test used to accept only ``not_authenticated``. That was the answer
+    the prototype gave to *every* unroutable action, which is F-BRW-003: the
+    worker sent actions the endpoint table did not know, each came back as an
+    authentication problem, and anybody debugging it went looking at tokens.
+    Accepting that string kept the wrong diagnosis pinned in place.
+
+    Two things are asserted now. The framing still works -- a length-prefixed
+    message in, a length-prefixed JSON reply out, nothing else on stdout. And
+    the refusal names what is actually wrong: run with no caller origin, the
+    host declines the caller; told to do something it does not route, it says
+    so.
+    """
     host = Path(__file__).resolve().parents[2] / \
         "extension/native-host/scaner_host.py"
-    message = json.dumps({"action": "unknown"}).encode()
-    proc = subprocess.run(
-        [sys.executable, str(host)],
-        input=struct.pack("=I", len(message)) + message,
-        capture_output=True, timeout=20)
-    length = struct.unpack("=I", proc.stdout[:4])[0]
-    response = json.loads(proc.stdout[4:4 + length])
-    assert response["error"] in ("not_authenticated",)
+
+    def ask(message, argv=(), env=None):
+        payload = json.dumps(message).encode()
+        proc = subprocess.run(
+            [sys.executable, str(host), *argv],
+            input=struct.pack("=I", len(payload)) + payload,
+            capture_output=True, timeout=30,
+            env={**os.environ, **(env or {})})
+        assert len(proc.stdout) >= 4, proc.stderr[:400]
+        length = struct.unpack("=I", proc.stdout[:4])[0]
+        body = proc.stdout[4:4 + length]
+        # Nothing may follow the framed message: stray output on stdout
+        # corrupts the channel for every later message.
+        assert len(proc.stdout) == 4 + length
+        return json.loads(body)
+
+    # No caller origin at all: the host must refuse to serve an unverified
+    # caller, and say that is why.
+    refusal = ask({"action": "status"})
+    assert refusal["error"] in ("caller_origin_missing", "caller_not_allowed",
+                               "host_manifest_unreadable",
+                               "host_manifest_wildcard_origin")
+    assert refusal.get("hint"), "a refusal must tell the operator what to do"
+
+    # With the caller check stood down, an action it does not route is
+    # reported as exactly that -- not as an authentication failure.
+    unknown = ask({"action": "definitely-not-an-action"},
+                  env={"SCANER_HOST_ALLOW_NO_CALLER": "1"})
+    assert unknown["error"] == "unknown_action"

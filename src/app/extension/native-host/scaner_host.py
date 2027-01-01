@@ -250,7 +250,21 @@ HINTS = {
         "The browser token does not carry the scope this action needs. "
         "Reconnect from SCANER to mint a token with autofill scopes.",
     "caller_not_allowed":
-        "This extension is not the one registered with the SCANER host.",
+        "This extension is not the one registered with the SCANER host. "
+        "Re-register with the id shown on the browser's extensions page.",
+    "caller_origin_missing":
+        "The browser did not identify the calling extension, so this host "
+        "refused to serve it. Launch SCANER autofill from the extension "
+        "rather than running the host directly.",
+    "host_manifest_unreadable":
+        "The SCANER host's own manifest could not be read, so it cannot tell "
+        "which extension to trust. Re-run install-host.ps1.",
+    "bad_request":
+        "The extension sent a request this host will not forward. Reinstall "
+        "the extension and the host together; they are out of step.",
+    "host_error":
+        "The SCANER host failed unexpectedly. Check the native-host log in "
+        "the workspace directory, then re-run install-host.ps1.",
     "host_manifest_wildcard_origin":
         "The SCANER host manifest allows any extension. Re-run the host "
         "installer to restore a specific extension id.",
