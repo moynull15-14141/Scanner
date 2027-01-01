@@ -114,4 +114,13 @@ The only system change was the HKCU native-messaging registration for Chrome and
 
 ## 9. Commit, remote and working tree
 
-Recorded after the deliverables were committed; see the closing section of deliverable 08.
+| | |
+|---|---|
+| Branch | `recovery/REC-05` |
+| Baseline | `6eb1a61` |
+| Deliverables commit | **`6308262`** |
+| Remote | `https://github.com/moynull15-14141/Scanner.git`, verified at `refs/heads/recovery/REC-05` = `6308262` |
+| Other branches | `master` `bc0dcf1`, `recovery/REC-02` `8cae0a5`, `recovery/REC-03` `5ae41cb`, `recovery/REC-04` `6eb1a61` — all unchanged; nothing force-pushed |
+| Working tree | clean at the deliverables commit |
+
+One further commit follows this one: it records the push itself in section 8 of deliverable 08, and is pushed the same way. Full details there.

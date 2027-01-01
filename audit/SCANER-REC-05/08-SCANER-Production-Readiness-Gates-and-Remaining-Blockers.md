@@ -68,11 +68,30 @@ Accept REC-05 with the two disclosed limitations recorded. Begin REC-06 — the 
 |---|---|
 | Branch | `recovery/REC-05` |
 | Baseline | `6eb1a61` (`recovery/REC-04`, accepted) |
-| Commits in this batch | `7d7507e`, `94b1df4`, `a787fce`, `bbbb58c`, `7338ac3`, `0ccf11b`, `33d2337`, `0ad0656`, and the commit that adds these deliverables |
-| Head | recorded in section 8 below after the push |
-| Working tree | recorded in section 8 below |
+| Commits in this batch | `7d7507e`, `94b1df4`, `a787fce`, `bbbb58c`, `7338ac3`, `0ccf11b`, `33d2337`, `0ad0656`, `6308262`, and this one |
+| Working tree | clean at `6308262` |
 | Remote | `https://github.com/moynull15-14141/Scanner.git` |
 
 ## 8. Push record
 
-Filled in after the secret scan and the push; see the final section of this file in the committed history.
+**Before pushing**, the new material was scanned: no `.db`, `.sqlite`, `.key`, `.pem`, `.env` or `session.json`; no private-key headers, no `SCANER_DB_KEY` or `SCANER_MASTER_KEY_B64` value, no bearer token or API key in any file, including the native-host logs, which were committed unredacted and can be read directly. The only identity values in the evidence — a name, a date of birth and a document number — belong to the synthetic subject the harness creates and destroys; no real record was used at any point. The built extension package under `audit/SCANER-REC-05/package/` is excluded as a build artefact, since `scripts/package_extension.py` regenerates it and one variant carries a machine-specific origin.
+
+**The push.** `git push origin recovery/REC-05`, creating the branch on the remote. Verified with `git ls-remote`:
+
+| Ref | Commit |
+|---|---|
+| `refs/heads/recovery/REC-05` | **`6308262`** — matches the local head |
+| `refs/heads/recovery/REC-04` | `6eb1a61` — unchanged |
+| `refs/heads/recovery/REC-03` | `5ae41cb` — unchanged |
+| `refs/heads/recovery/REC-02` | `8cae0a5` — unchanged |
+| `refs/heads/master` | `bc0dcf1` — unchanged |
+
+Nothing was force-pushed, no history was rewritten, and no branch other than `recovery/REC-05` was written to. This commit, which adds the record above, is pushed to the same branch immediately after it; the repository's history is complete and continuous from the transfer bundle forward.
+
+**This does not authorize release.** The owner's authorization covers publishing the source to that repository and nothing else. DEC-14 remains mandatory, and the verdict in this document stands.
+
+---
+
+## 9. Machine state left behind
+
+The HKCU native-messaging registration created for the browser verification has been removed — `uninstall-host.ps1 -Browser Both -RemoveFiles`, which reported both keys removed and both generated files deleted. Nothing of this batch's verification remains registered on the owner's machine. Re-register with `install-host.ps1` when the extension is next exercised.
