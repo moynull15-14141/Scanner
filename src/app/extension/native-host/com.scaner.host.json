@@ -1,9 +1,7 @@
 {
-    "name":  "com.scaner.host",
-    "description":  "SCANER local service bridge",
-    "path":  "D:\\office\\scaner\\src\\app\\extension\\native-host\\scaner-host.bat",
-    "type":  "stdio",
-    "allowed_origins":  [
-                            "chrome-extension://kkfjnldgegjaicnhoakkonldkihpocjb/"
-                        ]
+  "name": "com.scaner.host",
+  "description": "SCANER local service bridge",
+  "path": "REPLACE_WITH_ABSOLUTE_PATH/scaner_host.py",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://REPLACE_WITH_EXTENSION_ID/"]
 }

@@ -135,8 +135,24 @@ def send_message(message) -> None:
     sys.stdout.buffer.flush()
 
 
+def manifest_path() -> Path:
+    """The manifest this host was registered through.
+
+    SCANER_HOST_MANIFEST, which install-host.ps1 bakes into the launcher it
+    generates, names the file the registry key points at -- so the origin
+    check below reads the same bytes the browser read. Without it, the
+    manifest beside this file is used, which is the repository's template and
+    still carries placeholders: that is deliberate, because a host running
+    from an unregistered template should refuse, not improvise.
+    """
+    pinned = os.environ.get("SCANER_HOST_MANIFEST")
+    if pinned:
+        return Path(pinned)
+    return Path(__file__).resolve().parent / f"{HOST_NAME}.json"
+
+
 def allowed_origins() -> list[str]:
-    """Origins from this host's own manifest, beside this file.
+    """Origins from the manifest this host was registered through.
 
     Read as utf-8-sig, so a byte-order mark is tolerated. The manifest is a
     file administrators and installers edit with Windows tools, several of
@@ -145,7 +161,7 @@ def allowed_origins() -> list[str]:
     the file exists, names specific extension ids, and names this caller --
     all still apply below.
     """
-    manifest = Path(__file__).resolve().parent / f"{HOST_NAME}.json"
+    manifest = manifest_path()
     try:
         return list(json.loads(manifest.read_text("utf-8-sig"))
                     .get("allowed_origins", []))

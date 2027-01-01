@@ -9,9 +9,10 @@
     beside ours, and a cleanup script that removed the parent key would break
     them.
 
-    The generated manifest and launcher stay on disk unless -RemoveFiles is
-    given; they are inside the repository and removing them by default would
-    look like a working-tree change nobody made.
+    The generated manifest and launcher -- under
+    %LOCALAPPDATA%\SCANER\native-host, never in the repository -- stay on
+    disk unless -RemoveFiles is given, so that re-registering does not have to
+    regenerate them. Nothing inside the repository is touched either way.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -44,7 +45,7 @@ foreach ($target in $targets) {
 
 if ($RemoveFiles) {
     foreach ($name in @("$HostName.json", 'scaner-host.bat')) {
-        $path = Join-Path $PSScriptRoot $name
+        $path = Join-Path (Join-Path $env:LOCALAPPDATA 'SCANER\native-host') $name
         if ((Test-Path $path) -and $PSCmdlet.ShouldProcess($path, 'delete')) {
             Remove-Item $path -Force
             Write-Host "Deleted : $name"
