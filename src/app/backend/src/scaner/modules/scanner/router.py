@@ -212,8 +212,11 @@ def run_acquisition_job(db: DbSession, job: Job) -> None:
     def cancelled() -> bool:
         # The operator cancels through the existing jobs API, which sets the
         # status. Re-reading it is how a running handler finds out.
+        # "cancelling" is the request; "cancelled" is the settled state the
+        # worker writes once this handler has returned (F-SCAN-010). Both
+        # mean stop.
         db.refresh(job)
-        return job.status == "cancelled"
+        return job.status in ("cancelling", "cancelled")
 
     def emit(page):
         document = doc_service.create_document(

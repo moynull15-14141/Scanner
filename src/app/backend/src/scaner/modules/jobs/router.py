@@ -149,15 +149,38 @@ async def job_events(job_id: str,
 @router.post("/{job_id}/cancel")
 def cancel_job(job_id: str, request: Request, db: DbSession = Depends(get_db),
                session=Depends(require_permission("jobs.create"))):
+    """Ask a job to stop. Resolves F-SCAN-010.
+
+    This used to write ``cancelled`` -- a terminal status -- straight over a
+    *running* job and commit. The handler was still inside its own work at
+    that moment and had not yet written ``result_json``, so for as long as
+    that took, the API reported a job that was finished and had no result.
+    It was observed against scanner acquisition, where the very next read
+    showed all five acquired pages: the pages were never lost, but a caller
+    that believed the first read would have concluded they were.
+
+    A running job therefore enters ``cancelling`` -- explicitly not
+    terminal -- and only the worker writes ``cancelled``, after the handler
+    has returned and its partial result has been committed. A queued job has
+    no handler running and no result to settle, so it still goes straight to
+    ``cancelled``.
+    """
     check_csrf(request, session)
     job = db.get(Job, job_id)
     if job is None or job.workspace_id != session.workspace_id:
         raise ApiError(404, "job.not_found", "Job not found")
-    if job.status in ("queued", "running"):
+    if job.status == "queued":
         job.status = "cancelled"
         audit(db, "job.cancelled", session.workspace_id, session.user_id,
               "job", job.id)
         db.commit()
+    elif job.status == "running":
+        job.status = "cancelling"
+        audit(db, "job.cancellation_requested", session.workspace_id,
+              session.user_id, "job", job.id)
+        db.commit()
+    # Already cancelling, cancelled, succeeded or failed: nothing to do, and
+    # saying so twice is not an error.
     return serialize(job)
 
 
@@ -169,6 +192,8 @@ def retry_job(job_id: str, request: Request, db: DbSession = Depends(get_db),
     if job is None or job.workspace_id != session.workspace_id:
         raise ApiError(404, "job.not_found", "Job not found")
     if job.status not in ("failed", "cancelled"):
+        # "cancelling" lands here too: a job whose result has not settled
+        # cannot be retried, because there is nothing stable to retry from.
         raise ApiError(409, "job.not_retryable", f"Job is {job.status}")
     retry = Job(workspace_id=job.workspace_id, type=job.type,
                 payload_json=job.payload_json, created_by=session.user_id)

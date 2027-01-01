@@ -77,12 +77,23 @@ HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
 
 
 def recover_stale(db) -> int:
+    """Re-queue jobs a dead worker left running; settle ones it left settling.
+
+    A ``cancelling`` job whose worker died will never be settled by that
+    worker, and re-queueing it would restart work the operator asked to
+    stop. It settles as cancelled, keeping whatever partial result the
+    handler had already committed (F-SCAN-010).
+    """
     stale = db.scalars(select(Job).where(Job.status == "running")).all()
     for job in stale:
         job.status = "queued"
         job.progress = 0
         _event(db, job, "requeued_after_restart")
-    if stale:
+    settling = db.scalars(select(Job).where(Job.status == "cancelling")).all()
+    for job in settling:
+        job.status = "cancelled"
+        _event(db, job, "cancelled", {"reason": "worker_restart"})
+    if stale or settling:
         db.commit()
     return len(stale)
 
@@ -138,7 +149,13 @@ def worker_loop() -> None:
                     raise ValueError(f"unknown job type {job.type}")
                 handler(db, job)
                 db.refresh(job)
-                if job.status == "cancelled":
+                if job.status in ("cancelling", "cancelled"):
+                    # The handler has returned and committed whatever it
+                    # managed to produce, so the terminal status is written
+                    # now and not by the cancel endpoint (F-SCAN-010). A
+                    # reader that sees "cancelled" can therefore read the
+                    # result in the same breath.
+                    job.status = "cancelled"
                     _event(db, job, "cancelled")
                     db.commit()
                     continue
@@ -146,6 +163,18 @@ def worker_loop() -> None:
                 job.progress = 100
                 _event(db, job, "succeeded")
             except Exception as exc:  # noqa: BLE001 - recorded as error_code
+                db.refresh(job)
+                if job.status in ("cancelling", "cancelled"):
+                    # Cancelled while the handler was raising. The handler
+                    # has already written its partial result (the scanner
+                    # handler does this before re-raising), so this settles
+                    # as cancelled rather than being retried: a retry would
+                    # restart work the operator asked to stop.
+                    job.status = "cancelled"
+                    _event(db, job, "cancelled",
+                           {"raised": type(exc).__name__})
+                    db.commit()
+                    continue
                 # A 4xx refusal is the handler's considered answer about this
                 # input: retrying it cannot change the outcome. Retrying it
                 # anyway burned three attempts on every rejected document and
