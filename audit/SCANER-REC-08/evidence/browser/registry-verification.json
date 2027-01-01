@@ -1,0 +1,8 @@
+{
+  "browser": "both",
+  "started": 1798827352.443087,
+  "exit_code": 0,
+  "cleanup": "Removed : Chrome\nRemoved : Edge\nHost registration removed.\n",
+  "registry_restored": true,
+  "scaner_host_absent": true
+}

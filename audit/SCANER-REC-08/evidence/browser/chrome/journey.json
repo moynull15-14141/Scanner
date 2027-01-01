@@ -1,0 +1,443 @@
+{
+  "steps": [
+    {
+      "step": "the shipped package validates",
+      "passed": true,
+      "problems": "none",
+      "files": 9
+    },
+    {
+      "step": "verification build differs only in the granted origin",
+      "passed": true,
+      "granted_origin": "http://127.0.0.1:58765/*",
+      "identical_code_files": 8,
+      "manifest_keys_that_differ": [
+        "description",
+        "host_permissions",
+        "name"
+      ],
+      "unexpected": "none",
+      "shipped_host_permissions": []
+    },
+    {
+      "step": "extension id derived from the package path",
+      "passed": true,
+      "extension_id": "pmbmbciomoboafaiklnchjhffdpgnckl",
+      "package": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-w71xhcg8\\package-verification"
+    },
+    {
+      "step": "SCANER started",
+      "passed": true,
+      "port": 58764,
+      "health": "ok"
+    },
+    {
+      "step": "synthetic verified profile created",
+      "passed": true,
+      "profile_id": "fd579119-df78-4ba4-b561-60e9c3264173",
+      "verified_fields": 10
+    },
+    {
+      "step": "browser extension connected from SCANER",
+      "passed": true,
+      "session_file": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-w71xhcg8\\workspace\\session.json",
+      "file_protection": "acl_owner_only",
+      "token_in_response": false
+    },
+    {
+      "step": "the credential was not returned to the caller",
+      "passed": true
+    },
+    {
+      "step": "native host registered for this workspace",
+      "passed": true,
+      "browser": "Both",
+      "verified": true,
+      "verified_by": "launcher .bat --selftest reached every route",
+      "exit_code": 0
+    },
+    {
+      "step": "native host reaches every routed action",
+      "passed": true,
+      "output": [
+        "native host self-test against http://127.0.0.1:58764",
+        "session file: C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-w71xhcg8\\workspace\\session.json",
+        "  ok    status             -> response received",
+        "  ok    discover_profiles  -> response received",
+        "  ok    profile_fields     -> profiles.not_found",
+        "  ok    policy             -> response received",
+        "  ok    preview            -> profiles.not_found",
+        "  ok    confirm            -> profiles.not_found",
+        "  ok    invalidate         -> response received",
+        "self-test: PASS"
+      ]
+    },
+    {
+      "step": "disposable browser launched",
+      "passed": true,
+      "browser": "Chrome/159.0.8154.113",
+      "protocol": "1.3",
+      "profile": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-w71xhcg8\\browser-profile"
+    },
+    {
+      "step": "extension loaded",
+      "passed": true,
+      "mechanism": "Extensions.loadUnpacked",
+      "extension_id": "pmbmbciomoboafaiklnchjhffdpgnckl",
+      "expected": "pmbmbciomoboafaiklnchjhffdpgnckl"
+    },
+    {
+      "step": "synthetic page opened",
+      "passed": true,
+      "url": "http://127.0.0.1:58765/index.html"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "connection to the local service",
+      "passed": true,
+      "panel_says": "Connected to SCANER on this machine."
+    },
+    {
+      "step": "authorized people can be searched",
+      "passed": true,
+      "matches_for_Synthetic": 1
+    },
+    {
+      "step": "verified person selected",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "fields detected on the active page",
+      "passed": true,
+      "fields": 28,
+      "origin": "http://127.0.0.1:58765",
+      "policy_loaded": true
+    },
+    {
+      "step": "semantic matches are correct",
+      "passed": true,
+      "checked": 7,
+      "wrong": "none"
+    },
+    {
+      "step": "prohibited fields are blocked in the panel",
+      "passed": true,
+      "checked": [
+        "password",
+        "otp_code",
+        "captcha",
+        "signature",
+        "consent",
+        "declaration_accepted"
+      ],
+      "not_blocked": "none"
+    },
+    {
+      "step": "an existing value is shown as occupied",
+      "passed": true,
+      "field": "prefilled_name",
+      "has_value": true
+    },
+    {
+      "step": "individual fields selected",
+      "passed": true,
+      "selected": 7,
+      "unavailable": "none"
+    },
+    {
+      "step": "preview presented for confirmation",
+      "passed": true,
+      "preview_rows": 8,
+      "confirm_offered": true
+    },
+    {
+      "step": "nothing is filled before confirmation",
+      "passed": true,
+      "filled_early": "none"
+    },
+    {
+      "step": "confirmation reported filled, skipped, blocked and failed",
+      "passed": true,
+      "groups": "Filled (7) | Skipped (0) | Blocked (0) | Failed (0)",
+      "reported": "Filled (7)full_namefrom person-level fieldsdate_of_birthfrom person-level fieldsdocument_numberfrom Synthetic passport \u00b7 currentissue_datefrom Synthetic passport \u00b7 currentexpiry_datefrom Synthetic passport \u00b7 currentnationalityfrom person-le"
+    },
+    {
+      "step": "the controls actually hold the verified values",
+      "passed": true,
+      "filled": 7,
+      "wrong": "none"
+    },
+    {
+      "step": "no prohibited control was filled",
+      "passed": true,
+      "populated": "none"
+    },
+    {
+      "step": "the operator's existing value was not overwritten",
+      "passed": true,
+      "before": "DO NOT OVERWRITE",
+      "after": "DO NOT OVERWRITE"
+    },
+    {
+      "step": "the form was never submitted",
+      "passed": true,
+      "submit_events": "0",
+      "page_marker": "(none)"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "verified person selected for this scenario",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "preview taken before the page is altered",
+      "passed": true,
+      "selected": {
+        "picked": 2,
+        "missing": []
+      },
+      "panel_says": "FieldValue to be filledFromExisting valuefull nameARIF CHOWDHURYperson-levelheld on the person, not on a documentemptydate of birth1990-01-15person-levelheld on the person, not on a documentempty",
+      "detected": 28,
+      "direct_call": "not needed"
+    },
+    {
+      "step": "a form changed after preview is refused",
+      "passed": true,
+      "panel_says": "Nothing was filled \u2014 no_preview. Preview again before confirming. FieldValue to be filledFromExisting valuefull nameARIF CHOWDHURYperson-levelheld on the person, not on a documentemptydate of birth199",
+      "renamed_control": "(empty)",
+      "other_control": "(empty)"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "verified person selected for this scenario",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "a preview does not survive navigation",
+      "passed": true,
+      "populated_after_navigation": "none",
+      "landed_on": "ambiguous.html"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "verified person selected for this scenario",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "ambiguous labels are offered as a choice, not a guess",
+      "passed": true,
+      "selectable_checkboxes": 6,
+      "choice_controls": 12,
+      "low_confidence": [
+        "name",
+        "name"
+      ]
+    },
+    {
+      "step": "lookalike controls did not match a person's fields",
+      "passed": true,
+      "matched": "none"
+    },
+    {
+      "step": "no value reached a lookalike control",
+      "passed": true,
+      "populated": "none"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "verified person selected for this scenario",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "a dynamically added field is detected",
+      "passed": true,
+      "before": 3,
+      "after": 4
+    },
+    {
+      "step": "relabelling a field changes the form fingerprint",
+      "passed": true,
+      "before": "ae09eb11:247",
+      "after": "fa365cf6:246"
+    },
+    {
+      "step": "a mutation storm does not spawn a host call per mutation",
+      "passed": true,
+      "mutations_fired": 200,
+      "host_log_lines_added": 0
+    },
+    {
+      "step": "a preview does not survive single-page navigation",
+      "passed": true,
+      "populated_after_route_change": "none"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "verified person selected for this scenario",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Verification Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "an ambiguous field was resolved by hand",
+      "passed": true,
+      "choice": {
+        "control": "idid_value \u00b7 text",
+        "picked": "date_of_birth"
+      },
+      "rows": [
+        {
+          "label": "namename \u00b7 text",
+          "choices": 11
+        },
+        {
+          "label": "date of birthdob \u00b7 text",
+          "choices": 11
+        },
+        {
+          "label": "namename \u00b7 text",
+          "choices": 11
+        },
+        {
+          "label": "date of birthdob \u00b7 text",
+          "choices": 11
+        },
+        {
+          "label": "father's namefather_name \u00b7 tex",
+          "choices": 12
+        }
+      ],
+      "profile_fields_held": 11,
+      "raw_profile_fields": "{\"profile_id\":\"fd579119-df78-4ba4-b561-60e9c3264173\",\"display_name\":\"Synthetic Verification Subject\",\"profile_version\":1,\"status\":\"active\",\"fields\":[{\"field_key\":\"full_name\",\"scope\":\"person\",\"eligible\":true,\"reasons\":[],\"human_verified\":true,\"status\":\"verified\",\"document_instance\":null,\"policy_blocked\":false,\"policy_category\":null},{\"field_key\":\"given_names\",\"scope\":\"person\",\"eligible\":true,\"reaso"
+    },
+    {
+      "step": "the correction was saved for this site",
+      "passed": true,
+      "panel_says": "Saved for this site: \"id\" means date_of_birth. Version 1."
+    },
+    {
+      "step": "the correction is applied on a later visit",
+      "passed": true,
+      "applied_to": [
+        "id_value"
+      ],
+      "panel_says": "1 field(s) matched from corrections you made on this site earlier (version 1)."
+    },
+    {
+      "step": "a remembered mapping cannot unblock a field",
+      "passed": true,
+      "matched_despite_block": "none"
+    },
+    {
+      "step": "the corrections can be forgotten again",
+      "passed": true,
+      "still_remembered": "none",
+      "panel_says": "Forgot 1 saved correction(s) for this site."
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://pmbmbciomoboafaiklnchjhffdpgnckl/popup.html"
+    },
+    {
+      "step": "a stopped service is reported as an actionable error",
+      "passed": true,
+      "connected": false,
+      "panel_says": "Not connected: service_unreachable | SCANER is not running, or is not listening on this machine. Start SCANER and try again."
+    },
+    {
+      "step": "nothing is filled while the service is down",
+      "passed": true,
+      "populated": "none"
+    },
+    {
+      "step": "extension loaded",
+      "passed": true,
+      "mechanism": "Extensions.loadUnpacked",
+      "extension_id": "eiaccekfkkpbpfgpahjildgodhncegib",
+      "expected": "eiaccekfkkpbpfgpahjildgodhncegib"
+    },
+    {
+      "step": "the shipped package starts with no access to the site",
+      "passed": true,
+      "origin": "http://127.0.0.1:58765/*",
+      "already_granted": false
+    },
+    {
+      "step": "the page cannot be read before access is granted",
+      "passed": true,
+      "browser_said": "Cannot access contents of url \"http://127.0.0.1:58765/index.html\". Extension manifest must request permission to access this host."
+    },
+    {
+      "step": "the grant waits for the operator rather than self-approving",
+      "passed": true,
+      "outcome": "pending",
+      "note": "still pending after 8s: the browser is holding a permission bubble for the operator"
+    }
+  ],
+  "screenshots": [
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\chrome-1-connected.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\chrome-2-detected.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\chrome-3-preview.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\chrome-4-result.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\chrome-5-filled-page.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\neg-changed-form.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\neg-ambiguous.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\neg-dynamic.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\neg-remembered.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\neg-service-down.png",
+    "D:\\office\\scaner\\audit\\SCANER-REC-08\\evidence\\browser\\chrome\\shipped-permission-prompt.png"
+  ],
+  "browser": "chrome",
+  "binary": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "extension_id": "pmbmbciomoboafaiklnchjhffdpgnckl",
+  "host_log_lines": 116,
+  "passed": true
+}

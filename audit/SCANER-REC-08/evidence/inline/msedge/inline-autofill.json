@@ -22,31 +22,16 @@
       "step": "extension loaded",
       "passed": true,
       "mechanism": "--load-extension",
-      "extension_id": "nkmfhbjmanmpignmmmjceemdmfmaoeof"
-    },
-    {
-      "step": "the extension's service worker is running",
-      "passed": true,
-      "mechanism": "--load-extension",
-      "targets": [
-        "service_worker:chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
-        "service_worker:chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.",
-        "service_worker:chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
-        "service_worker:chrome-extension://nkmfhbjmanmpignmmmjceemdmfmaoeof/background.js",
-        "page:about:blank",
-        "background_page:chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_backgro",
-        "background_page:chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_backgro",
-        "background_page:chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_backgro",
-        "background_page:chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_backgro"
-      ]
+      "extension_id": "jihfnonkhmpkcpfnmaefhioogfgahhfa"
     },
     {
       "step": "the extension page has its privileged APIs",
       "passed": true,
-      "extension_id": "nkmfhbjmanmpignmmmjceemdmfmaoeof",
+      "extension_id": "jihfnonkhmpkcpfnmaefhioogfgahhfa",
       "attempts": 1,
-      "url": "chrome-extension://nkmfhbjmanmpignmmmjceemdmfmaoeof/popup.html",
-      "chrome_keys": "loadTimes,csi,action,dom,extension,i18n,management,permissions,runtime,scripting,sidePanel,storage,tabs,windows",
+      "mechanism": "--load-extension",
+      "url": "chrome-extension://jihfnonkhmpkcpfnmaefhioogfgahhfa/popup.html",
+      "chrome_keys": "loadTimes,csi,action,app,dashboardPrivate,dom,entityExtractionPrivate,extension,feedbackPrivate,i18n,management,mediaInternalsPrivate,menusPrivate,permissions,runtime,scripting,sidePanel,storage,tabs,webrtcInternalsPrivate,windows",
       "title": "SCANER Autofill"
     },
     {
@@ -134,6 +119,6 @@
   ],
   "screenshots": [],
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "scratch": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-inline-msedge-itmmlcnn",
+  "scratch": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-inline-msedge-_r8__9wp",
   "kept": false
 }

@@ -1,0 +1,264 @@
+{
+  "steps": [
+    {
+      "step": "the shipped package validates",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0"
+    },
+    {
+      "step": "a person with two current documents was created",
+      "passed": true,
+      "profile": "a36949e4-8c31-49c5-84b5-fba2622bec3d",
+      "verified_fields": 12,
+      "instances": [
+        "Driving licence 2022",
+        "Passport 2025"
+      ]
+    },
+    {
+      "step": "browser extension connected from SCANER",
+      "passed": true
+    },
+    {
+      "step": "native host registered for this disposable workspace",
+      "passed": true,
+      "verified": true,
+      "exit_code": 0
+    },
+    {
+      "step": "extension loaded",
+      "passed": true,
+      "mechanism": "Extensions.loadUnpacked",
+      "extension_id": "idgopejbgbmpgljgicaanbkbcfalmmbg",
+      "expected": "idgopejbgbmpgljgicaanbkbcfalmmbg"
+    },
+    {
+      "step": "extension panel opened",
+      "passed": true,
+      "title": "SCANER Autofill",
+      "url": "chrome-extension://idgopejbgbmpgljgicaanbkbcfalmmbg/popup.html"
+    },
+    {
+      "step": "the two-passport person was selected",
+      "passed": true,
+      "people_listed": 1,
+      "panel_says": "Filling from: Synthetic Two-Passport Subject",
+      "profile_held_by_panel": true
+    },
+    {
+      "step": "both passports are offered as a choice, described",
+      "passed": true,
+      "rows": [
+        "Decide automaticallySCANER fills from the one eligible instance. If a person holds more th",
+        "Driving licence 2022 \u00b7 driving_licencecurrent \u00b7 active",
+        "Passport 2025 \u00b7 passport_likecurrent \u00b7 active"
+      ]
+    },
+    {
+      "step": "an unresolved ambiguity names the documents, not ids",
+      "passed": true,
+      "blocked": [
+        "document_number: provenance \u2014 Driving licence 2022 (current), Passport 2025 (current). Choose one under \u201cDocument instance\u201d above and preview again.",
+        "issue_date: provenance \u2014 Driving licence 2022 (current), Passport 2025 (current). Choose one under \u201cDocument instance\u201d above and preview again.",
+        "expiry_date: provenance \u2014 Driving licence 2022 (current), Passport 2025 (current). Choose one under \u201cDocument instance\u201d above and preview again."
+      ]
+    },
+    {
+      "step": "no document value was proposed without a choice",
+      "passed": true,
+      "proposed_rows": 7
+    },
+    {
+      "step": "passport: the panel previewed the fields it selected",
+      "passed": true,
+      "selected": 11,
+      "select_matched": "clicked",
+      "preview_clicked": "clicked",
+      "instance_choice": "e8d098ed-8add-43a6-b419-77d817d6f886",
+      "preview_rows": 11,
+      "document_mappings": [
+        {
+          "t": "document_number",
+          "s": "document_number",
+          "l": "e8d098ed-8add-43a6-b419-77d817d6f886"
+        },
+        {
+          "t": "issue_date",
+          "s": "issue_date",
+          "l": "e8d098ed-8add-43a6-b419-77d817d6f886"
+        },
+        {
+          "t": "expiry_date",
+          "s": "expiry_date",
+          "l": "e8d098ed-8add-43a6-b419-77d817d6f886"
+        },
+        {
+          "t": "bn_passport",
+          "s": "document_number",
+          "l": "e8d098ed-8add-43a6-b419-77d817d6f886"
+        }
+      ],
+      "fields": [
+        "full name",
+        "date of birth",
+        "passport number",
+        "date of issue",
+        "date of expiry",
+        "nationality",
+        "email address",
+        "bn_name",
+        "bn_dob",
+        "bn_passport",
+        "full name"
+      ],
+      "blocked": [],
+      "preview_arrived": true,
+      "server_blocked": [],
+      "panel_message": "FieldValue to be filledFromExisting valuefull nameARIF CHOWDHURYperson-levelheld on the person, not on a documentemptydate of birth1990-01-15person-levelheld on"
+    },
+    {
+      "step": "passport: the preview names the chosen document",
+      "passed": true,
+      "chooser": "clicked",
+      "columns": [
+        "Field",
+        "Value to be filled",
+        "From",
+        "Existing value"
+      ],
+      "rows_naming_it": 4,
+      "document_number_source": "Passport 2025",
+      "person_level_sources": [
+        "bn_dob",
+        "bn_name",
+        "date_of_birth",
+        "email",
+        "full_name",
+        "nationality",
+        "prefilled_name"
+      ],
+      "sample": [
+        "passport number",
+        "EP7720044",
+        "Passport 2025passport_like \u00b7 current",
+        "empty"
+      ]
+    },
+    {
+      "step": "passport: the chosen passport's values are what was filled",
+      "passed": true,
+      "document_number": "EP7720044",
+      "expected": "EP7720044",
+      "issue_date": "2025-03-01"
+    },
+    {
+      "step": "passport: the result says which document it filled from",
+      "passed": true,
+      "result_mentions": true,
+      "result": "Filled (11)full_namefrom person-level fieldsdate_of_birthfrom person-level fieldsdocument_numberfrom Passport 2025 \u00b7 currentissue_datefrom Passport 2025 \u00b7 currentexpiry_datefrom Passport 2025 \u00b7 curren"
+    },
+    {
+      "step": "licence: the panel previewed the fields it selected",
+      "passed": true,
+      "selected": 11,
+      "select_matched": "clicked",
+      "preview_clicked": "clicked",
+      "instance_choice": "b3f1983f-9694-43bd-95c6-4028c4ed2ba3",
+      "preview_rows": 11,
+      "document_mappings": [
+        {
+          "t": "document_number",
+          "s": "document_number",
+          "l": "b3f1983f-9694-43bd-95c6-4028c4ed2ba3"
+        },
+        {
+          "t": "issue_date",
+          "s": "issue_date",
+          "l": "b3f1983f-9694-43bd-95c6-4028c4ed2ba3"
+        },
+        {
+          "t": "expiry_date",
+          "s": "expiry_date",
+          "l": "b3f1983f-9694-43bd-95c6-4028c4ed2ba3"
+        },
+        {
+          "t": "bn_passport",
+          "s": "document_number",
+          "l": "b3f1983f-9694-43bd-95c6-4028c4ed2ba3"
+        }
+      ],
+      "fields": [
+        "full name",
+        "date of birth",
+        "passport number",
+        "date of issue",
+        "date of expiry",
+        "nationality",
+        "email address",
+        "bn_name",
+        "bn_dob",
+        "bn_passport",
+        "full name"
+      ],
+      "blocked": [],
+      "preview_arrived": true,
+      "server_blocked": [],
+      "panel_message": "FieldValue to be filledFromExisting valuefull nameARIF CHOWDHURYperson-levelheld on the person, not on a documentemptydate of birth1990-01-15person-levelheld on"
+    },
+    {
+      "step": "licence: the preview names the chosen document",
+      "passed": true,
+      "chooser": "clicked",
+      "columns": [
+        "Field",
+        "Value to be filled",
+        "From",
+        "Existing value"
+      ],
+      "rows_naming_it": 4,
+      "document_number_source": "Driving licence 2022",
+      "person_level_sources": [
+        "bn_dob",
+        "bn_name",
+        "date_of_birth",
+        "email",
+        "full_name",
+        "nationality",
+        "prefilled_name"
+      ],
+      "sample": [
+        "passport number",
+        "DL4417892",
+        "Driving licence 2022driving_licence \u00b7 current",
+        "empty"
+      ]
+    },
+    {
+      "step": "licence: the chosen passport's values are what was filled",
+      "passed": true,
+      "document_number": "DL4417892",
+      "expected": "DL4417892",
+      "issue_date": "2022-04-11"
+    },
+    {
+      "step": "licence: the result says which document it filled from",
+      "passed": true,
+      "result_mentions": true,
+      "result": "Filled (11)full_namefrom person-level fieldsdate_of_birthfrom person-level fieldsdocument_numberfrom Driving licence 2022 \u00b7 currentissue_datefrom Driving licence 2022 \u00b7 currentexpiry_datefrom Driving "
+    },
+    {
+      "step": "the registry was restored to its recorded state",
+      "passed": true,
+      "cleanup": [
+        "Removed : Chrome",
+        "Removed : Edge",
+        "Host registration removed."
+      ],
+      "identical_to_before": true
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "extension_id": "idgopejbgbmpgljgicaanbkbcfalmmbg"
+}

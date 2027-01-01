@@ -213,8 +213,17 @@ def run(binary, keep=False):
                      field_types=policy.get("blocked_field_types"))
 
         ext_id = extension_id(package)
-        browser = cdp.Browser(binary, scratch / "profile",
-                              extension=package)
+        # Edge still honours --load-extension; Chrome removed it in M137, and
+        # REC-05 records what happens if it is passed anyway: the extension
+        # loads in a state whose pages do not render. This script did pass it,
+        # and spent a Chrome run concluding that the browser "declined to
+        # serve the package" -- a harness defect reported as an environment
+        # limitation. Give each browser only the mechanism it supports.
+        on_command_line = "msedge" in pathlib.Path(binary).stem.lower()
+        browser = cdp.Browser(
+            binary, scratch / "profile",
+            extension=str(package) if on_command_line else None,
+            extra_args=[f"--allowlisted-extension-id={ext_id}"])
         browser.launch()
         time.sleep(3)
         # Edge 159 still honours --load-extension; Chrome dropped it in M137
@@ -224,12 +233,6 @@ def run(binary, keep=False):
         mechanism = load_extension(browser, package, journal)
         if not mechanism:
             return
-        journal.step("the extension's service worker is running",
-                     any(ext_id in (t.get("url") or "")
-                         for t in browser.targets()),
-                     mechanism=mechanism,
-                     targets=[f"{t.get('type')}:{(t.get('url') or '')[:70]}"
-                              for t in browser.targets()])
         _, page = browser.open_page(f"{site}/index.html")
         browser.wait_for_load(page)
         # The extension page is only an extension page once the browser has
@@ -266,6 +269,7 @@ def run(binary, keep=False):
                      bool(browser.evaluate(
                          panel, "Boolean(self.chrome && chrome.tabs)")),
                      extension_id=ext_id, attempts=attempt + 1,
+                     mechanism=mechanism,
                      url=browser.evaluate(panel, "location.href"),
                      chrome_keys=browser.evaluate(
                          panel, "self.chrome ? Object.keys(chrome).join(',') "

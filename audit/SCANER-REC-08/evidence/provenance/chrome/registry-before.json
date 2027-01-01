@@ -1,0 +1,15 @@
+{
+  "chrome": {
+    "exists": true,
+    "hosts": {
+      "com.anthropic.claude_browser_extension": "C:\\Users\\hi\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\Roaming\\Claude-NativeHost\\com.anthropic.claude_browser_extension.json",
+      "com.microsoft.browsercore": "C:\\Program Files\\Windows Security\\BrowserCore\\manifest.json",
+      "com.microsoft.onedrive.nucleus.auth.provider": "C:\\Users\\hi\\AppData\\Local\\Microsoft\\OneDrive\\21.220.1024.0005\\com.microsoft.onedrive.nucleus.auth.provider.json",
+      "com.openai.codexextension": "C:\\Users\\hi\\AppData\\Local\\OpenAI\\extension\\com.openai.codexextension.json"
+    }
+  },
+  "edge": {
+    "exists": true,
+    "hosts": {}
+  }
+}

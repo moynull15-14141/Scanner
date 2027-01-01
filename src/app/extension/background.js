@@ -245,6 +245,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           proposed: result.proposed,
           blocked: result.blocked,
           missing: result.missing,
+          // Where each proposed value came from. Labels and instance state
+          // only -- no value, no nonce, no identifier of a person. The first
+          // runtime journey through this path found the panel's new "From"
+          // column reading "source not reported" on every row, because this
+          // projection did not forward it: the server described the source
+          // and the worker dropped the description on the floor.
+          provenance_detail: result.provenance_detail,
           expires_in_seconds: result.expires_in_seconds,
           previewId: preview.createdAt,
         });
