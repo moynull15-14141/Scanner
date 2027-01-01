@@ -1,0 +1,30 @@
+SCANER-REC-07 device security and negative-test evidence
+=========================================================
+
+COVERED    s6.5   Early request-size enforcement; no unbounded buffering   [2 passed, 0 failed]
+COVERED    s6.5   Missing or invalid Content-Length   [2 passed, 0 failed]
+COVERED    s6.5   Unsupported formats refused   [6 passed, 0 failed]
+COVERED    s6.5   MIME / file-signature mismatch judged by signature   [3 passed, 0 failed]
+COVERED    s6.5   Malformed images refused   [5 passed, 0 failed]
+COVERED    s6.5   Duplicate transfer attempts   [1 passed, 0 failed]
+COVERED    s6.5   Concurrent uploads   [1 passed, 0 failed]
+COVERED    s6.5   Expired tokens   [2 passed, 0 failed]
+COVERED    s6.5   Revoked tokens   [3 passed, 0 failed]
+COVERED    s6.5   Unauthorized devices   [4 passed, 0 failed]
+COVERED    s6.5   Unconfirmed devices   [2 passed, 0 failed]
+COVERED    s6.2   Rate and request limits   [1 passed, 0 failed]
+COVERED    s6.3   The mobile client never approves its own pairing   [3 passed, 0 failed]
+COVERED    s6.3   Pairing credentials excluded from URLs and history   [3 passed, 0 failed]
+COVERED    s6.1   The backend is not exposed to enable capture   [3 passed, 0 failed]
+COVERED    s6.4   Page ordering preserved across transfer and retries   [3 passed, 0 failed]
+COVERED    s6.4   Every selected file is uploaded, not just the first   [1 passed, 0 failed]
+COVERED    s9     Immutable originals preserved byte for byte   [1 passed, 0 failed]
+COVERED    s9     Document provenance recorded   [2 passed, 0 failed]
+COVERED    s9     A capture is unverified until human review   [3 passed, 0 failed]
+COVERED    s5.2   A discovered scanner can be selected, never substituted   [2 passed, 0 failed]
+COVERED    s5.3   Unsupported scanner settings visibly rejected   [9 passed, 0 failed]
+COVERED    s5.2   COM and driver faults never become unhandled failures   [3 passed, 0 failed]
+COVERED    s5.4   Partial results kept and labelled   [1 passed, 0 failed]
+COVERED    s5.1   The synthetic scanner is distinguishable from hardware   [2 passed, 0 failed]
+
+25/25 requirements covered
