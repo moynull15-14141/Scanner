@@ -745,9 +745,44 @@ button.stat:hover { border-color: var(--accent); background: var(--surface-hover
                         gap: var(--s4); }
 @media (max-width: 900px) { .ocr-grid, .scan-grid {
                               grid-template-columns: 1fr; } }
-.word-list { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.word-box { padding: 0 var(--s1); border-radius: var(--radius-sm);
-            font-size: var(--text-sm); }
+.word-list { display: flex; flex-wrap: wrap; gap: var(--s1);
+             max-height: 160px; overflow: auto; }
+.word-list button { padding: 1px var(--s2); font-size: var(--text-sm); }
+/* The evidence highlight. This is an overlay inside .corner-wrap, positioned
+   from the word's own pixel box -- it is not a text style. The design-system
+   rewrite in b685939 replaced it with padding and a font size, which left the
+   overlay in normal flow with nothing to see: every "show me where this came
+   from" in the OCR workspace drew an invisible empty div. (F-OCR-001) */
+.word-box {
+  position: absolute; pointer-events: none;
+  border: 2px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 25%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* --- the OCR review split (§10) ----------------------------------------- */
+.evidence-pane { position: sticky; top: var(--s4); align-self: start; }
+.review-tabs { display: flex; gap: var(--s1); border-bottom:
+               var(--border-width) solid var(--border); margin-bottom: var(--s3); }
+.review-tabs button {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  padding: var(--s2) var(--s3); font-weight: 600; color: var(--text-faint);
+  border-radius: 0;
+}
+.review-tabs button[aria-selected="true"] {
+  color: var(--accent); border-bottom-color: var(--accent);
+}
+.field-head { display: flex; flex-wrap: wrap; align-items: center;
+              gap: var(--s2); justify-content: space-between; }
+.field-head .badges { display: flex; flex-wrap: wrap; gap: var(--s1); }
+/* A button that reads as a link but is a button, so it is reachable by the
+   keyboard and announced as an action rather than a destination. */
+.link-button {
+  background: none; border: none; padding: 0; width: fit-content;
+  color: var(--accent); font-size: var(--text-sm); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 2px; border-radius: 2px;
+}
+.link-button:hover { color: var(--text); }
 .low-conf { background: var(--warn-soft); color: var(--warn);
             border-bottom: 2px solid var(--warn); }
 .candidate-list { display: flex; flex-direction: column; gap: var(--s2); }

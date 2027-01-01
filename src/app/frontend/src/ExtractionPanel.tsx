@@ -10,8 +10,10 @@ interface Extraction { id: string; document_type: string;
   missing_required: string[]; layout_warnings: string[];
   manual_override: boolean }
 
-export default function ExtractionPanel({ t, ocrResultId }:
-  { t: Strings; ocrResultId: string }) {
+export default function ExtractionPanel({ t, ocrResultId, onLocate }:
+  { t: Strings; ocrResultId: string;
+    /** Ask the evidence pane to show where a value sits on the page. */
+    onLocate?: (value: string) => void }) {
   const [docType, setDocType] = useState("");
   const [extraction, setExtraction] = useState<Extraction | null>(null);
   const [decisions, setDecisions] = useState<Record<string,
@@ -81,7 +83,7 @@ export default function ExtractionPanel({ t, ocrResultId }:
           {" "}({t.confidence}: {Math.round(
             extraction.classification_confidence * 100)}%
           {extraction.manual_override ? " · manual override" : ""})</p>
-        <p><small>{t.candidateNote}</small></p>
+        <p><small>{t.candidateNote} {t.locateNote}</small></p>
         {extraction.layout_warnings.length > 0 &&
           <p className="warning">{t.layoutWarnings}: {
             extraction.layout_warnings.join(", ")}</p>}
@@ -92,11 +94,24 @@ export default function ExtractionPanel({ t, ocrResultId }:
         <div className="candidate-list">
           {extraction.candidates.map((c, i) => (
             <div key={i} className="candidate">
-              <strong>{c.label_en} / {c.label_bn}</strong>
+              <div className="field-head">
+                <strong>{c.label_en} / {c.label_bn}</strong>
+                <span className="badges">
+                  {/* An extraction is a candidate and says so. §10: a
+                      successful extraction is never a verification, so
+                      nothing in this panel is labelled verified. */}
+                  <span className="badge badge-info">{t.ocrCandidate}</span>
+                  <span className={"badge " + (c.validation_status === "valid"
+                    ? "badge-ok" : "badge-warn")}>
+                    {t.validation}: {c.validation_status}</span>
+                  <span className="badge">{t.confidence}: {c.confidence}%</span>
+                </span>
+              </div>
+              {onLocate && <button className="link-button"
+                onClick={() => onLocate(c.raw_value)}>
+                {t.showOnDocument}</button>}
               <span>{t.rawValue}: {c.raw_value}</span>
               <span>{t.normalized}: {c.normalized_value ?? "—"}</span>
-              <span>{t.confidence}: {c.confidence}% ·
-                {t.validation}: {c.validation_status}</span>
               {c.alternatives.length > 0 &&
                 <span>Alternatives: {c.alternatives.join(" | ")}</span>}
               <input value={decisions[c.field_id]?.value ??

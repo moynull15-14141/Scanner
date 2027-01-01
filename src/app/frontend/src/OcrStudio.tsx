@@ -10,6 +10,7 @@ interface Version { id: string; version_no: number; operation: string;
   mime_type: string }
 interface Word { text: string; confidence: number; x: number; y: number;
   width: number; height: number }
+interface Box { x: number; y: number; width: number; height: number }
 interface Result { id: string; document_id: string; version_id: string;
   language: string; engine_version: string; mean_confidence: number;
   raw_text: string; words: Word[]; corrected_text: string | null }
@@ -31,7 +32,9 @@ export default function OcrStudio({ t }: { t: Strings }) {
   const [status, setStatus] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [imgSize, setImgSize] = useState({ w: 1, h: 1 });
-  const [highlight, setHighlight] = useState<Word | null>(null);
+  const [highlight, setHighlight] = useState<Box | null>(null);
+  const [tab, setTab] = useState<"text" | "extraction" | "identity">("text");
+  const [located, setLocated] = useState("");
   const poll = useRef<number>(0);
 
   const loadDocs = useCallback(async () => {
@@ -101,6 +104,49 @@ export default function OcrStudio({ t }: { t: Strings }) {
     }
   }
 
+
+  /** Find a value in the page image, by the words OCR actually recognised.
+   *
+   * §10 asks for evidence beside the review, which means a reviewer must be
+   * able to see where a proposed value came from. The extraction and identity
+   * results do not carry pixel boxes, so the value is matched against the OCR
+   * word list and the union of the matching run is highlighted.
+   *
+   * It returns false rather than a nearest guess. A value the reviewer typed
+   * themselves is not on the document, and saying "not found in the
+   * recognised words" is the honest answer; drawing a box around the closest
+   * word would be an invented provenance.
+   */
+  const locate = useCallback((value: string): boolean => {
+    const clean = (text: string) =>
+      text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const tokens = (value || "").split(/\s+/).map(clean).filter(Boolean);
+    const words = result?.words || [];
+    if (!tokens.length || !words.length) { setHighlight(null); return false; }
+    for (let i = 0; i + tokens.length <= words.length; i++) {
+      const run = words.slice(i, i + tokens.length);
+      const ok = run.every((w, j) => {
+        const a = clean(w.text);
+        return a === tokens[j] || (a.length > 2 && a.includes(tokens[j]))
+          || (tokens[j].length > 2 && tokens[j].includes(a));
+      });
+      if (!ok) continue;
+      const x = Math.min(...run.map((w) => w.x));
+      const y = Math.min(...run.map((w) => w.y));
+      setHighlight({
+        x, y,
+        width: Math.max(...run.map((w) => w.x + w.width)) - x,
+        height: Math.max(...run.map((w) => w.y + w.height)) - y });
+      return true;
+    }
+    setHighlight(null);
+    return false;
+  }, [result]);
+
+  function onLocate(value: string) {
+    setLocated(locate(value) ? t.onDocument : t.notOnDocument);
+  }
+
   function editText(value: string) {
     setHistory([...history.slice(-30), edited]);
     setEdited(value);
@@ -153,8 +199,12 @@ export default function OcrStudio({ t }: { t: Strings }) {
 
       {result && (
         <div className="ocr-grid">
-          <div>
-            <h3>{t.sourceDocument}</h3>
+          {/* Evidence on the left, review on the right, and the evidence
+              stays put while the reviewer scrolls the review -- which is
+              what §10's split screen is for: correcting a value without
+              losing sight of the page it came from. */}
+          <div className="evidence-pane">
+            <h3>{t.evidencePane}</h3>
             <div className="corner-wrap">
               <img alt={t.sourceDocument} src={sourceUrl}
                 onLoad={(e) => setImgSize({
@@ -168,45 +218,63 @@ export default function OcrStudio({ t }: { t: Strings }) {
             </div>
             <p><small>{result.engine_version} · {result.language} ·
               {t.confidence}: {result.mean_confidence}%</small></p>
+            {located && <p className="status">{located}</p>}
             <p><small>{t.lowConfidence}</small></p>
             <div className="word-list">
               {result.words.map((w, i) => (
                 <button key={i} className={w.confidence < 60 ? "low-conf" : ""}
                   title={`${t.confidence}: ${w.confidence}%`}
-                  onClick={() => setHighlight(w)}>{w.text}</button>))}
+                  onClick={() => { setHighlight(w); setLocated(""); }}>
+                  {w.text}</button>))}
             </div>
+            <p><small>{t.confidenceVsVerified}</small></p>
           </div>
+
           <div>
-            <h3>{t.rawText}</h3>
-            <textarea readOnly rows={8} value={result.raw_text} />
-            <h3>{t.correctedText}</h3>
-            <label>{t.searchText} ({matches})
-              <input value={search} onChange={(e) => setSearch(e.target.value)} />
-            </label>
-            <textarea rows={10} value={edited}
-              onChange={(e) => editText(e.target.value)} />
-            <div className="controls">
-              <button onClick={() => navigator.clipboard.writeText(edited)}>
-                {t.copyText}</button>
-              <button disabled={!history.length} onClick={() => {
-                setEdited(history[history.length - 1]);
-                setHistory(history.slice(0, -1));
-              }}>{t.undoText}</button>
-              <button onClick={() => editText(result.raw_text)}>
-                {t.resetText}</button>
-              <button className="primary inline" onClick={async () => {
-                await api(`/api/v1/ocr/results/${result.id}/transcription`,
-                  { method: "PUT", body: JSON.stringify({ text: edited }) });
-                setStatus(t.saved);
-              }}>{t.saveTranscription}</button>
-              <a className="button-link"
-                href={`/api/v1/ocr/results/${result.id}/export.txt`}>
-                {t.exportTxt}</a>
+            <div className="review-tabs" role="tablist"
+                 aria-label={t.reviewPane}>
+              {([["text", t.tabText], ["extraction", t.tabExtraction],
+                 ["identity", t.tabIdentity]] as const).map(([key, label]) => (
+                <button key={key} role="tab" aria-selected={tab === key}
+                  onClick={() => setTab(key as typeof tab)}>{label}</button>))}
             </div>
+
+            {tab === "text" && <>
+              <h3>{t.rawText}</h3>
+              <textarea readOnly rows={8} value={result.raw_text} />
+              <h3>{t.correctedText}</h3>
+              <label>{t.searchText} ({matches})
+                <input value={search}
+                  onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <textarea rows={10} value={edited}
+                onChange={(e) => editText(e.target.value)} />
+              <div className="controls">
+                <button onClick={() => navigator.clipboard.writeText(edited)}>
+                  {t.copyText}</button>
+                <button disabled={!history.length} onClick={() => {
+                  setEdited(history[history.length - 1]);
+                  setHistory(history.slice(0, -1));
+                }}>{t.undoText}</button>
+                <button onClick={() => editText(result.raw_text)}>
+                  {t.resetText}</button>
+                <button className="primary inline" onClick={async () => {
+                  await api(`/api/v1/ocr/results/${result.id}/transcription`,
+                    { method: "PUT", body: JSON.stringify({ text: edited }) });
+                  setStatus(t.saved);
+                }}>{t.saveTranscription}</button>
+                <a className="button-link"
+                  href={`/api/v1/ocr/results/${result.id}/export.txt`}>
+                  {t.exportTxt}</a>
+              </div>
+            </>}
+
+            {tab === "extraction" && <ExtractionPanel t={t}
+              ocrResultId={result.id} onLocate={onLocate} />}
+            {tab === "identity" && <IdentityPanel t={t}
+              ocrResultId={result.id} onLocate={onLocate} />}
           </div>
         </div>)}
-      {result && <ExtractionPanel t={t} ocrResultId={result.id} />}
-      {result && <IdentityPanel t={t} ocrResultId={result.id} />}
     </section>
   );
 }

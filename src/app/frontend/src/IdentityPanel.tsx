@@ -11,8 +11,9 @@ interface Identity { id: string; document_type: string;
   checksum_valid: boolean | null; fields: Record<string, FieldState>;
   verifications: { field_id: string; action: string; value: string }[] }
 
-export default function IdentityPanel({ t, ocrResultId }:
-  { t: Strings; ocrResultId: string }) {
+export default function IdentityPanel({ t, ocrResultId, onLocate }:
+  { t: Strings; ocrResultId: string;
+    onLocate?: (value: string) => void }) {
   const [docType, setDocType] = useState("passport_like");
   const [backOcrId, setBackOcrId] = useState("");
   const [ocrResults, setOcrResults] = useState<{ id: string;
@@ -78,10 +79,32 @@ export default function IdentityPanel({ t, ocrResultId }:
           : identity.checksum_valid ? t.checksumValid : t.checksumInvalid}
         </strong></p>
         <p className="warning">{t.authenticityNote}</p>
+        <p><small>{t.confidenceVsVerified}</small></p>
         <div className="candidate-list">
           {Object.values(identity.fields).map((f) => (
             <div key={f.field_id} className="candidate">
-              <strong>{f.field_id}</strong>
+              <div className="field-head">
+                <strong>{f.field_id}</strong>
+                <span className="badges">
+                  {/* Three states, kept apart on purpose: the reader's
+                      confidence, a resolved value, and a value a person
+                      checked. Only the last one is a verification, and only
+                      a verification is reusable downstream. */}
+                  {verifiedFields.has(f.field_id)
+                    ? <span className="badge badge-ok">{t.verifiedByYou}</span>
+                    : f.status === "resolved"
+                      ? <span className="badge badge-info">
+                          {t.resolvedNotVerified}</span>
+                      : <span className="badge badge-warn">
+                          {t.fieldNeedsReview}</span>}
+                  {f.candidates[0] && <span className="badge">
+                    {t.confidence}: {f.candidates[0].confidence}%</span>}
+                </span>
+              </div>
+              {onLocate && <button className="link-button"
+                onClick={() => onLocate(f.resolved_value
+                  || f.candidates[0]?.raw_value || "")}>
+                {t.showOnDocument}</button>}
               <span>{f.status === "resolved"
                 ? `${t.resolved}: ${f.resolved_value}`
                 : `${t.reviewRequired} (${f.reasons.join(", ")})`}</span>
