@@ -4,13 +4,13 @@
       "step": "the shipped package validates",
       "passed": true,
       "problems": "none",
-      "files": 9
+      "files": 8
     },
     {
       "step": "verification build differs only in the granted origin",
       "passed": true,
-      "granted_origin": "http://127.0.0.1:64351/*",
-      "identical_code_files": 8,
+      "granted_origin": "http://127.0.0.1:54238/*",
+      "identical_code_files": 7,
       "manifest_keys_that_differ": [
         "description",
         "host_permissions",
@@ -22,25 +22,25 @@
     {
       "step": "extension id derived from the package path",
       "passed": true,
-      "extension_id": "gkbcbklkcoechlcpffkcdjecpfjcilmc",
-      "package": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-o3692stm\\package-verification"
+      "extension_id": "ompgeahjpjhehgffnnmbhnbmnbagmcmp",
+      "package": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-vnvb4ep2\\package-verification"
     },
     {
       "step": "SCANER started",
       "passed": true,
-      "port": 64350,
+      "port": 54237,
       "health": "ok"
     },
     {
       "step": "synthetic verified profile created",
       "passed": true,
-      "profile_id": "7e8fb01e-9fe5-4fba-894c-e66a9064b85d",
+      "profile_id": "98db2708-f163-4f2e-8c7c-0eb94d871e5c",
       "verified_fields": 10
     },
     {
       "step": "browser extension connected from SCANER",
       "passed": true,
-      "session_file": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-o3692stm\\workspace\\session.json",
+      "session_file": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-vnvb4ep2\\workspace\\session.json",
       "file_protection": "acl_owner_only",
       "token_in_response": false
     },
@@ -60,8 +60,8 @@
       "step": "native host reaches every routed action",
       "passed": true,
       "output": [
-        "native host self-test against http://127.0.0.1:64350",
-        "session file: C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-o3692stm\\workspace\\session.json",
+        "native host self-test against http://127.0.0.1:54237",
+        "session file: C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-vnvb4ep2\\workspace\\session.json",
         "  ok    status             -> response received",
         "  ok    discover_profiles  -> response received",
         "  ok    profile_fields     -> profiles.not_found",
@@ -77,25 +77,25 @@
       "passed": true,
       "browser": "Chrome/159.0.8154.113",
       "protocol": "1.3",
-      "profile": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-o3692stm\\browser-profile"
+      "profile": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec05-chrome-vnvb4ep2\\browser-profile"
     },
     {
       "step": "extension loaded",
       "passed": true,
       "mechanism": "Extensions.loadUnpacked",
-      "extension_id": "gkbcbklkcoechlcpffkcdjecpfjcilmc",
-      "expected": "gkbcbklkcoechlcpffkcdjecpfjcilmc"
+      "extension_id": "ompgeahjpjhehgffnnmbhnbmnbagmcmp",
+      "expected": "ompgeahjpjhehgffnnmbhnbmnbagmcmp"
     },
     {
       "step": "synthetic page opened",
       "passed": true,
-      "url": "http://127.0.0.1:64351/index.html"
+      "url": "http://127.0.0.1:54238/index.html"
     },
     {
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "connection to the local service",
@@ -118,7 +118,7 @@
       "step": "fields detected on the active page",
       "passed": true,
       "fields": 28,
-      "origin": "http://127.0.0.1:64351",
+      "origin": "http://127.0.0.1:54238",
       "policy_loaded": true
     },
     {
@@ -196,7 +196,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "verified person selected for this scenario",
@@ -227,7 +227,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "verified person selected for this scenario",
@@ -246,7 +246,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "verified person selected for this scenario",
@@ -279,7 +279,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "verified person selected for this scenario",
@@ -315,7 +315,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "verified person selected for this scenario",
@@ -354,7 +354,7 @@
         }
       ],
       "profile_fields_held": 11,
-      "raw_profile_fields": "{\"profile_id\":\"7e8fb01e-9fe5-4fba-894c-e66a9064b85d\",\"display_name\":\"Synthetic Verification Subject\",\"profile_version\":1,\"status\":\"active\",\"fields\":[{\"field_key\":\"full_name\",\"scope\":\"person\",\"eligible\":true,\"reasons\":[],\"human_verified\":true,\"status\":\"verified\",\"document_instance\":null,\"policy_blocked\":false,\"policy_category\":null},{\"field_key\":\"given_names\",\"scope\":\"person\",\"eligible\":true,\"reaso"
+      "raw_profile_fields": "{\"profile_id\":\"98db2708-f163-4f2e-8c7c-0eb94d871e5c\",\"display_name\":\"Synthetic Verification Subject\",\"profile_version\":1,\"status\":\"active\",\"fields\":[{\"field_key\":\"full_name\",\"scope\":\"person\",\"eligible\":true,\"reasons\":[],\"human_verified\":true,\"status\":\"verified\",\"document_instance\":null,\"policy_blocked\":false,\"policy_category\":null},{\"field_key\":\"given_names\",\"scope\":\"person\",\"eligible\":true,\"reaso"
     },
     {
       "step": "the correction was saved for this site",
@@ -384,7 +384,7 @@
       "step": "extension panel opened",
       "passed": true,
       "title": "SCANER Autofill",
-      "url": "chrome-extension://gkbcbklkcoechlcpffkcdjecpfjcilmc/popup.html"
+      "url": "chrome-extension://ompgeahjpjhehgffnnmbhnbmnbagmcmp/popup.html"
     },
     {
       "step": "a stopped service is reported as an actionable error",
@@ -401,19 +401,19 @@
       "step": "extension loaded",
       "passed": true,
       "mechanism": "Extensions.loadUnpacked",
-      "extension_id": "bklehmlpalnbpojafgjnljgagngiplfe",
-      "expected": "bklehmlpalnbpojafgjnljgagngiplfe"
+      "extension_id": "caodhdohcebceicbiohachemmogmobkl",
+      "expected": "caodhdohcebceicbiohachemmogmobkl"
     },
     {
       "step": "the shipped package starts with no access to the site",
       "passed": true,
-      "origin": "http://127.0.0.1:64351/*",
+      "origin": "http://127.0.0.1:54238/*",
       "already_granted": false
     },
     {
       "step": "the page cannot be read before access is granted",
       "passed": true,
-      "browser_said": "Cannot access contents of url \"http://127.0.0.1:64351/index.html\". Extension manifest must request permission to access this host."
+      "browser_said": "Cannot access contents of url \"http://127.0.0.1:54238/index.html\". Extension manifest must request permission to access this host."
     },
     {
       "step": "the grant waits for the operator rather than self-approving",
@@ -437,7 +437,7 @@
   ],
   "browser": "chrome",
   "binary": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "extension_id": "gkbcbklkcoechlcpffkcdjecpfjcilmc",
+  "extension_id": "ompgeahjpjhehgffnnmbhnbmnbagmcmp",
   "host_log_lines": 116,
   "passed": true
 }

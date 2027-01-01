@@ -44,12 +44,23 @@ foreach ($target in $targets) {
 }
 
 if ($RemoveFiles) {
+    $generated = Join-Path $env:LOCALAPPDATA 'SCANER\native-host'
     foreach ($name in @("$HostName.json", 'scaner-host.bat')) {
-        $path = Join-Path (Join-Path $env:LOCALAPPDATA 'SCANER\native-host') $name
+        $path = Join-Path $generated $name
         if ((Test-Path $path) -and $PSCmdlet.ShouldProcess($path, 'delete')) {
             Remove-Item $path -Force
             Write-Host "Deleted : $name"
         }
+    }
+    # The directory too, but only once it is empty and only because this
+    # script's own install created it. An uninstall that leaves an empty
+    # folder behind has not quite finished; one that removes a folder
+    # holding somebody else's file has done too much.
+    if ((Test-Path $generated) -and
+        -not (Get-ChildItem $generated -Force) -and
+        $PSCmdlet.ShouldProcess($generated, 'remove empty directory')) {
+        Remove-Item $generated -Force
+        Write-Host "Deleted : the generated host directory (it was empty)"
     }
 }
 

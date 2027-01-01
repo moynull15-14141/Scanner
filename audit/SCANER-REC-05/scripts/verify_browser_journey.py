@@ -50,6 +50,10 @@ from _harness import cleanup_scratch, make_scratch, require_loopback  # noqa: E4
 
 #: Set per run from the package's path, because that is what the browser does.
 EXTENSION_ID = ""
+
+#: Overridden by --evidence-dir so a re-run cannot overwrite an accepted
+#: batch's evidence.
+EVIDENCE_ROOT = ""
 TEST_SITE = ROOT / "src" / "app" / "extension" / "test-site"
 PACKAGE = ROOT / "audit" / "SCANER-REC-05" / "package"
 VENV_PYTHON = ROOT / "src" / "app" / "backend" / ".venv" / "Scripts" / "python.exe"
@@ -1250,7 +1254,13 @@ def shipped_package_asks_before_reading(binary, shipped_dir, scratch, site,
 
 def run(binary, keep=False, only=None):
     label = pathlib.Path(binary).stem
-    evidence = ROOT / "audit" / "SCANER-REC-05" / "evidence" / label
+    # Where the evidence goes. The default is REC-05's own folder, which is
+    # right for REC-05 and wrong for anybody re-running this later: a REC-06
+    # re-run wrote over an accepted batch's screenshots and journey files,
+    # and they had to be restored from the accepted commit. A later batch
+    # passes --evidence-dir and leaves the history alone.
+    evidence = (pathlib.Path(EVIDENCE_ROOT) if EVIDENCE_ROOT
+                else ROOT / "audit" / "SCANER-REC-05" / "evidence") / label
     evidence.mkdir(parents=True, exist_ok=True)
     journal = Journal(evidence / "journey.json")
     shots = journal.shots
@@ -1444,7 +1454,12 @@ if __name__ == "__main__":
                         help="keep the scratch workspace for inspection")
     parser.add_argument("--only", nargs="*",
                         help="run only these scenarios")
+    parser.add_argument("--evidence-dir", default="",
+                        help="write evidence here instead of REC-05's "
+                             "folder; use this when re-running from a later "
+                             "batch")
     args = parser.parse_args()
+    EVIDENCE_ROOT = args.evidence_dir
 
     chosen = {"edge": [EDGE], "chrome": [CHROME],
               "both": [EDGE, CHROME]}[args.browser]

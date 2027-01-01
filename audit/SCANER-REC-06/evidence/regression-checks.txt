@@ -66,6 +66,12 @@ Real browser runtime (Edge 159 / Chrome 159)
   browsers returned to 60/60. The failing run is the clearest evidence in
   this batch that the fix reaches the browser surface too.
 
+  Evidence: audit/SCANER-REC-06/evidence/browser-rerun/{msedge,chrome}/ --
+  journey.json, eleven screenshots and the native host log per browser. The
+  first re-run wrote over REC-05's own evidence folder; those files were
+  restored from the accepted commit f772e77 and the journey script gained
+  --evidence-dir so a later batch cannot do it again.
+
   F-BRW-017 and F-BRW-018 remain open. This run used the verification build
   and the operator-granted permission path as REC-05 did; neither finding
   is closed by it.
