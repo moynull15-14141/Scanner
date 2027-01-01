@@ -1225,11 +1225,72 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int,
                  note="F-UX-001: this page previously had no control of "
                       "any kind on it")
 
+    # Three background jobs, so the Jobs workspace has something running to
+    # act on. Without them the action column is only ever checked in its
+    # negative direction, and a Cancel button that did nothing would pass.
+    for _ in range(3):
+        app.post("/api/v1/jobs", {"type": "demo_progress", "payload": {}})
+
     ui.click_nav("jobs")
     jobs_ready = ui.wait_for("document.querySelector('main select')", 12)
     journal.step("the jobs workspace has real filters", jobs_ready,
                  selects=ui.js("document.querySelectorAll('main select')"
                                ".length"))
+
+    # Section 17 asks for authorized actions, and section 7 forbids controls
+    # that do nothing. Each row's action cell is checked against the row's
+    # own status: cancel only while a job can still stop, retry only once it
+    # has stopped badly, and neither otherwise. A column of buttons offered
+    # on every row would pass a screenshot and fail this.
+    ui.wait_for("document.querySelector('main table tbody tr')", 12)
+    rule = ui.js("""
+      (() => {
+        const rows = Array.from(
+          document.querySelectorAll('main table tbody tr'));
+        let checked = 0, wrong = 0, cancel = 0, retry = 0;
+        for (const r of rows) {
+          const cells = r.querySelectorAll('td');
+          if (cells.length < 5) continue;
+          const status = (cells[1].innerText || '').trim();
+          const acts = Array.from(
+            cells[4].querySelectorAll('button')).map(b => b.dataset.act);
+          const wantCancel = status === 'queued' || status === 'running';
+          const wantRetry = status === 'failed' || status === 'cancelled';
+          if (acts.includes('cancel-job') !== wantCancel) wrong++;
+          if (acts.includes('retry-job') !== wantRetry) wrong++;
+          if (wantCancel) cancel++;
+          if (wantRetry) retry++;
+          checked++;
+        }
+        return JSON.stringify({checked, wrong, cancel, retry});
+      })()""")
+    measured = json.loads(rule or "{}")
+    journal.step("job actions are offered only where they apply",
+                 bool(measured.get("checked")) and measured.get("wrong") == 0,
+                 **measured,
+                 note="an administrator sees the column; the refusal for a "
+                      "viewer is asserted server-side in "
+                      "test_rec08_mfa_surface.py")
+
+    # And the button does what it says: the job stops, and its terminal
+    # state is the one the operator asked for, not a guess written into the
+    # row while the worker was still going (F-SCAN-010).
+    cancelled_click = ui.js("""
+      (() => {
+        const b = document.querySelector('main button[data-act=cancel-job]');
+        if (!b) return false;
+        b.click();
+        return true;
+      })()""")
+    settled = ui.wait_for("""
+      Array.from(document.querySelectorAll('main table tbody tr'))
+        .some(r => (r.querySelectorAll('td')[1].innerText || '').trim()
+                   === 'cancelled')""", 20)
+    journal.step("a running job is cancelled from the Jobs workspace and "
+                 "settles as cancelled", bool(cancelled_click) and settled,
+                 note="the row's status is re-read from the server after "
+                      "the call; nothing is patched optimistically")
+    shoot(ui, browser, session, "journey-job-cancelled")
 
     ui.click_nav("audit")
     audit_rows = ui.wait_for(

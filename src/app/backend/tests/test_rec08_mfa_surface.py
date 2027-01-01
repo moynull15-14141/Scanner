@@ -139,3 +139,34 @@ def test_enrolment_is_opt_in_and_nothing_requires_it(client, clean_mfa):
         fresh.headers["x-csrf-token"] = login.json()["csrf_token"]
         # Full authorisation, with no second factor anywhere in the picture.
         assert fresh.get("/api/v1/system/info").status_code == 200
+
+
+def test_job_actions_are_authorized_server_side(client):
+    """The Jobs workspace offers cancel and retry to admin and operator.
+
+    Section 17 asks for authorized actions. The interface hides the controls
+    from a viewer; this asserts the part that matters -- that hiding them is
+    not what enforces it.
+    """
+    created = client.post("/api/v1/admin/users", json={
+        "username": "viewer-jobs", "display_name": "Viewer",
+        "password": PASSWORD, "role": "viewer"})
+    assert created.status_code in (201, 409), created.text
+
+    job = client.post("/api/v1/jobs",
+                      json={"type": "demo_progress", "payload": {}})
+    assert job.status_code in (202, 201), job.text
+    job_id = job.json()["id"]
+
+    with TestClient(app) as viewer:
+        r = viewer.post("/api/v1/auth/login", json={
+            "username": "viewer-jobs", "password": PASSWORD})
+        assert r.status_code == 200, r.text
+        viewer.headers["x-csrf-token"] = r.json()["csrf_token"]
+
+        # It can see the list -- that is what "viewer" means.
+        assert viewer.get("/api/v1/system/jobs").status_code == 200
+        for action in ("cancel", "retry"):
+            refused = viewer.post(f"/api/v1/jobs/{job_id}/{action}")
+            assert refused.status_code == 403, (action, refused.text)
+            assert refused.json()["code"] == "auth.forbidden"

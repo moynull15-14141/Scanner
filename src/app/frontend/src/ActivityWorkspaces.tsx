@@ -50,9 +50,20 @@ function Pager({ t, page, pages, setPage, total }: {
   );
 }
 
-export function JobsWorkspace({ t }: { t: Strings }) {
+/* Who may act on a job. The server is the authority -- every action here
+   is refused by require_permission("jobs.create") for a viewer -- and this
+   is only the interface not offering a control it knows will be refused.
+   Section 7: do not display controls that have no implementation; section
+   17: authorized actions. */
+const MAY_ACT = new Set(["admin", "operator"]);
+const CANCELLABLE = new Set(["queued", "running"]);
+const RETRYABLE = new Set(["failed", "cancelled"]);
+
+export function JobsWorkspace({ t, role }: { t: Strings; role: string }) {
   const [rows, setRows] = useState<JobRow[] | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [notice, setNotice] = useState("");
   const [status, setStatus] = useState("all");
   const [type, setType] = useState("all");
 
@@ -64,6 +75,23 @@ export function JobsWorkspace({ t }: { t: Strings }) {
   };
   useEffect(() => { void load(); }, []);
 
+  /* Cancelling settles: the job's terminal state carries its result once
+     the worker has stopped (F-SCAN-010), so the list is re-read after the
+     call rather than being patched optimistically to what we hoped. */
+  const act = async (id: string, what: "cancel" | "retry") => {
+    setBusy(id); setError(""); setNotice("");
+    try {
+      /* The listing is /system/jobs; the actions live on the jobs router
+         itself. Two paths, one resource -- worth naming rather than
+         assuming. */
+      await api(`/api/v1/jobs/${id}/${what}`, { method: "POST" });
+      setNotice(what === "cancel" ? t.jobCancelled : t.jobRetryQueued);
+      await load();
+    } catch (e) { setError(String((e as Error).message)); }
+    finally { setBusy(""); }
+  };
+
+  const mayAct = MAY_ACT.has(role);
   const all = rows ?? [];
   const statuses = useMemo(
     () => Array.from(new Set(all.map((j) => j.status))).sort(), [all]);
@@ -97,6 +125,8 @@ export function JobsWorkspace({ t }: { t: Strings }) {
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="ok" role="status">{notice}</p>}
+      {!mayAct && <p className="tagline">{t.jobsReadOnly}</p>}
       {rows === null && <p className="muted">{t.loading}</p>}
       {rows !== null && filtered.length === 0 && (
         <p className="empty">{t.noJobs}</p>)}
@@ -106,6 +136,7 @@ export function JobsWorkspace({ t }: { t: Strings }) {
           <thead><tr>
             <th>{t.jobType}</th><th>{t.jobStatus}</th>
             <th>{t.progress}</th><th>{t.created}</th>
+            {mayAct && <th>{t.actions}</th>}
           </tr></thead>
           <tbody>{slice.map((j) => (
             <tr key={j.id}>
@@ -115,6 +146,20 @@ export function JobsWorkspace({ t }: { t: Strings }) {
               <td><progress max={100} value={j.progress} />{" "}
                 {j.progress}%</td>
               <td>{new Date(j.created_at).toLocaleString()}</td>
+              {mayAct && <td>
+                {CANCELLABLE.has(j.status) && (
+                  <button className="btn-sm" data-act="cancel-job"
+                    disabled={busy === j.id}
+                    onClick={() => void act(j.id, "cancel")}>
+                    {t.cancelJob}</button>)}
+                {RETRYABLE.has(j.status) && (
+                  <button className="btn-sm" data-act="retry-job"
+                    disabled={busy === j.id}
+                    onClick={() => void act(j.id, "retry")}>
+                    {t.retryJob}</button>)}
+                {!CANCELLABLE.has(j.status) && !RETRYABLE.has(j.status) && (
+                  <span className="muted">{"\u2014"}</span>)}
+              </td>}
             </tr>))}</tbody>
         </table></div>)}
 

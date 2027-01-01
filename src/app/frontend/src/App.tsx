@@ -356,7 +356,7 @@ export default function App() {
           {view === "pdf" && <PdfTools t={t} />}
           {view === "forms" && <FillForm t={t} />}
           {view === "cases" && <Cases t={t} />}
-          {view === "jobs" && <JobsWorkspace t={t} />}
+          {view === "jobs" && <JobsWorkspace t={t} role={me.role} />}
           {view === "audit" && <AuditWorkspace t={t} />}
           {view === "settings" && <SettingsWorkspace t={t} lang={lang}
                                                      setLang={setLang} />}
