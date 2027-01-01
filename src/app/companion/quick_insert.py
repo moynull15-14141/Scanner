@@ -16,8 +16,14 @@ from __future__ import annotations
 SHORTCUT = "ctrl+shift+space"
 
 
-def show_panel(workflow, *, on_close=None):            # pragma: no cover - UI
-    """Open the panel for one activation of the shortcut."""
+def show_panel(workflow, *, on_close=None,
+               on_ready=None):                             # pragma: no cover
+    """Open the panel for one activation of the shortcut.
+
+    ``on_ready`` is called once with the window after it has been built and
+    filled. The runtime verification harness uses it to photograph the real
+    panel and close it again; nothing in the product passes it.
+    """
     import tkinter as tk
     from tkinter import ttk
 
@@ -81,8 +87,9 @@ def show_panel(workflow, *, on_close=None):            # pragma: no cover - UI
     instances: list[dict] = []
 
     # -- 4. fields --------------------------------------------------------
-    ttk.Label(root, text="4. Fields",
-              font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=10, pady=(8, 0))
+    fields_heading = ttk.Label(root, text="4. Fields",
+                               font=("Segoe UI", 10, "bold"))
+    fields_heading.pack(anchor="w", padx=10, pady=(8, 0))
     table = ttk.Treeview(root, columns=("field", "confidence", "source",
                                         "status"), show="headings", height=8)
     for column, heading, width in (("field", "SCANER field", 180),
@@ -145,7 +152,7 @@ def show_panel(workflow, *, on_close=None):            # pragma: no cover - UI
                 f"{' — current' if item.get('is_current') else ''}")
         if labels:
             instance.configure(values=labels)
-            instance.pack(fill="x", padx=10)
+            instance.pack(fill="x", padx=10, before=fields_heading)
             if workflow.link_id:
                 for index, item in enumerate(instances):
                     if item.get("link_id") == workflow.link_id:
@@ -239,7 +246,18 @@ def show_panel(workflow, *, on_close=None):            # pragma: no cover - UI
         if on_close:
             on_close()
 
+    # The widgets the verification harness needs to drive the panel the way
+    # an operator drives it. Nothing in the product reads this.
+    state["widgets"] = {"search": search, "people": people,
+                        "instance": instance, "table": table,
+                        "report": report, "confirm": confirm,
+                        "choose_person": choose_person, "render": render,
+                        "preview": previewed, "fill": do_fill,
+                        "confirm_and_insert": do_confirm}
+
     root.protocol("WM_DELETE_WINDOW", close)
     root.bind("<Escape>", lambda _e: close())
     do_search()
+    if on_ready is not None:
+        root.after(200, lambda: on_ready(root, state, say))
     root.mainloop()

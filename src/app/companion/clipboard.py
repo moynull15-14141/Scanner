@@ -28,6 +28,7 @@ says so before it copies.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import sys
 import threading
 
@@ -59,6 +60,24 @@ class WindowsClipboard:
             raise ClipboardUnavailable("windows_only")
         self.user32 = ctypes.windll.user32
         self.kernel32 = ctypes.windll.kernel32
+        # Without these, ctypes assumes every function returns a C int, so a
+        # 64-bit HGLOBAL comes back truncated. GlobalLock was then handed a
+        # broken handle, returned NULL, and memmove wrote to address zero --
+        # an access violation on the first real use of the fallback. Found by
+        # running it against a real clipboard; the fake backend in the tests
+        # has no handles to truncate.
+        self.kernel32.GlobalAlloc.restype = ctypes.c_void_p
+        self.kernel32.GlobalAlloc.argtypes = [ctypes.c_uint, ctypes.c_size_t]
+        self.kernel32.GlobalLock.restype = ctypes.c_void_p
+        self.kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+        self.kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+        self.kernel32.GlobalFree.restype = ctypes.c_void_p
+        self.kernel32.GlobalFree.argtypes = [ctypes.c_void_p]
+        self.user32.GetClipboardData.restype = ctypes.c_void_p
+        self.user32.GetClipboardData.argtypes = [ctypes.c_uint]
+        self.user32.SetClipboardData.restype = ctypes.c_void_p
+        self.user32.SetClipboardData.argtypes = [ctypes.c_uint,
+                                                 ctypes.c_void_p]
         # Documented formats that ask the shell to leave this content out of
         # clipboard history and the cloud clipboard.
         self._exclusions = [
@@ -96,20 +115,60 @@ class WindowsClipboard:
         try:
             self.user32.EmptyClipboard()
             handle = self.kernel32.GlobalAlloc(GMEM_MOVEABLE, size)
+            if not handle:
+                raise ClipboardUnavailable("clipboard_allocation_failed")
             pointer = self.kernel32.GlobalLock(handle)
+            if not pointer:
+                self.kernel32.GlobalFree(handle)
+                raise ClipboardUnavailable("clipboard_lock_failed")
             ctypes.memmove(pointer, data, size)
             self.kernel32.GlobalUnlock(handle)
-            self.user32.SetClipboardData(CF_UNICODETEXT, handle)
+            if not self.user32.SetClipboardData(CF_UNICODETEXT, handle):
+                # Ownership only passes to the clipboard on success; freeing
+                # it otherwise is the difference between a failed copy and a
+                # leak on every failed copy.
+                self.kernel32.GlobalFree(handle)
+                raise ClipboardUnavailable("clipboard_write_refused")
             if exclude_from_history and value:
                 for fmt in self._exclusions:
                     if fmt:
                         marker = self.kernel32.GlobalAlloc(GMEM_MOVEABLE, 4)
+                        if not marker:
+                            continue
                         pointer = self.kernel32.GlobalLock(marker)
+                        if not pointer:
+                            self.kernel32.GlobalFree(marker)
+                            continue
                         ctypes.memset(pointer, 0, 4)
                         self.kernel32.GlobalUnlock(marker)
-                        self.user32.SetClipboardData(fmt, marker)
+                        if not self.user32.SetClipboardData(fmt, marker):
+                            self.kernel32.GlobalFree(marker)
         finally:
             self.user32.CloseClipboard()
+
+
+#: Digests of the values SCANER has placed on the clipboard this session.
+#: Digests, not values: the point of the clean-up is not to hold a copy of
+#: what it is cleaning up. Bounded, so a long session cannot grow it without
+#: limit.
+_PLACED: list[str] = []
+_PLACED_LIMIT = 32
+
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(("scaner-clipboard:" + (value or "")).encode(
+        "utf-8")).hexdigest()
+
+
+def _remember(value: str) -> None:
+    if not value:
+        return
+    _PLACED.append(_digest(value))
+    del _PLACED[:-_PLACED_LIMIT]
+
+
+def _was_ours(value: str) -> bool:
+    return bool(value) and _digest(value) in _PLACED
 
 
 class ClipboardGuard:
@@ -120,13 +179,22 @@ class ClipboardGuard:
 
     def copy_with_clear(self, value: str, clear_after_seconds: float = 30):
         previous = self.backend.get_text()
+        _remember(value)
         self.backend.set_text(value)
 
         def clear():
             # Only clear if our value is still present; never destroy
             # unrelated clipboard content the user copied afterwards.
-            if self.backend.get_text() == value:
-                self.backend.set_text(previous or "")
+            if self.backend.get_text() != value:
+                return
+            # What was there before goes back -- unless SCANER put it there
+            # too. Two fallbacks in a row would otherwise end with the first
+            # approved value restored onto the clipboard by the clean-up
+            # that was supposed to remove it. Observed in the REC-06 runtime
+            # run, where "the clipboard was cleared" left the previous
+            # approved value sitting on it.
+            self.backend.set_text("" if _was_ours(previous)
+                                  else (previous or ""))
 
         timer = threading.Timer(clear_after_seconds, clear)
         timer.daemon = True

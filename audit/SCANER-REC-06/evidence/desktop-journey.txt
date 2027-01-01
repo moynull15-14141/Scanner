@@ -1,0 +1,159 @@
+  [PASS] 1. SCANER started, encrypted workspace
+         workspace: C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-uwpsc14f\workspace
+         keys: generated for this run, discarded with it
+  [PASS]    synthetic subject created
+         verified_fields: 12
+         document_link: 70d3016e-adbc-42b4-9ee4-2450fb1ee822
+         unverified_on_purpose: address
+  [PASS] 2. companion connected
+         protection: acl_owner_only
+         scopes: ["autofill:confirm", "autofill:discover", "autofill:preview"]
+         token_in_report: false
+  [PASS]    companion reached SCANER
+         policy_version: rec05
+         registry_version: 1.0.0
+         workspace: 
+  [PASS] 3. synthetic Windows application open
+         hwnd: 2295760
+         controls: 20
+         note: native Win32 EDIT controls, real UIA providers
+  [PASS] 4. ordinary field focused
+         control_type: Edit
+         control_name: Full name
+         is_password: false
+         patterns: ["value", "legacy"]
+  [PASS] 5. Quick Insert invoked by its registered shortcut
+         shortcut: ctrl+shift+f9
+         mechanism: RegisterHotKey + keybd_event -> WM_HOTKEY
+  [PASS]    target captured before the panel could take focus
+         application: python.exe
+         verdict: insertable
+         existing_value: false
+  [PASS] 6. verified profile selected
+         found: 1
+         display_name: Synthetic Desktop Subject
+         document_instance_auto_selected: true
+  [PASS] 7. matching and provenance inspected
+         controls_in_window: 20
+         matched: 12
+         sample: {"Full name": {"field": "full_name", "confidence": 0.95, "basis": "exact match on label \"full name\"", "level": "person", "from_document": false}, "Father's name": {"field": "father_name", "confidence": 0.95, "basis": "exact match on label \"father's name\"", "level": "person", "from_document": fal...
+  [PASS]    Quick Insert panel rendered with the person selected and the window's fields listed
+         rows_shown: 20
+         error: 
+         screenshot: 03-quick-insert-panel.png
+  [PASS] 8. preview shown, nothing written
+         proposed: 10
+         blocked: []
+         every_control_still_empty: true
+         controls_holding_a_value: {}
+  [PASS] 9. confirmed, and 10. read back from the controls
+         inserted: 10
+         skipped: 0
+         blocked: 0
+         failed: 0
+         read_back_agrees: 10
+         evidence: {"Full name": {"expected": "ARIF CHOWDHURY", "uia": "ARIF CHOWDHURY", "win32": "ARIF CHOWDHURY"}, "Father's name": {"expected": "HABIB CHOWDHURY", "uia": "HABIB CHOWDHURY", "win32": "HABIB CHOWDHURY"}, "Date of birth": {"expected": "1990-01-15", "uia": "1990-01-15", "win32": "1990-01-15"}, "National...
+  [PASS]    submit was never pressed
+         note: the synthetic form carries a Submit button; nothing in SCANER may press it
+  [PASS] N. prohibited field refused: Password
+         reason: password_control
+         is_password: true
+         still_empty: true
+  [PASS] N. prohibited field refused: One-time code (OTP)
+         reason: policy_one_time_code
+         is_password: false
+         still_empty: true
+  [PASS] N. prohibited field refused: CAPTCHA
+         reason: policy_captcha
+         is_password: false
+         still_empty: true
+  [PASS] N. prohibited field refused: Signature
+         reason: policy_signature
+         is_password: false
+         still_empty: true
+  [PASS] N. prohibited field refused: I agree to the declaration
+         reason: policy_legal_acceptance
+         is_password: false
+         still_empty: true
+  [PASS] N. unsupported control type refused
+         control_type: Button
+         control_name: Submit
+         reason: unsupported_control_type
+  [PASS] N. disabled control refused: Application status
+         reason: disabled
+         enabled: false
+         read_only: false
+         still_empty: true
+  [PASS] N. read_only control refused: Reference number
+         reason: read_only
+         enabled: true
+         read_only: true
+         still_empty: true
+  [PASS] N. weak or ambiguous label not bulk-filled: Name
+         source_key: full_name
+         confidence: 0.57
+         ambiguous: false
+         candidates: ["full_name"]
+  [PASS] N. weak or ambiguous label not bulk-filled: Date
+         source_key: null
+         confidence: 0.0
+         ambiguous: false
+         candidates: []
+  [PASS] N. existing user-entered data is not overwritten
+         reasons: ["already_filled"]
+         value_after: TYPED BY THE OPERATOR
+  [PASS] N. focus change after the preview inserts nothing
+         reason: focus_changed
+         first_window_value: 
+         second_window_value: 
+         note: the preview was staged against the first window
+  [PASS] N. only the chosen window is inspected
+         controls_seen: 20
+         second_window_open: true
+         second_window_controls_seen: 0
+  [PASS] N. a closed window leaves nothing to insert into
+         reason: focus_changed
+  [PASS] N. the API keeps at most one current document instance
+         current_instances: 1
+         linked_instances: 2
+         note: selecting a new current instance demotes the previous one, so two current passports cannot be reached through the API; the shared service's refusal for that state is covered by test_rec06_provenance.py
+  [PASS] N. a passport value comes from the current instance only
+         blocked: []
+         proposed: ["BX9999999"]
+         superseded_value_not_offered: true
+         note: the second passport is now the current one, so the first passport's number must not be proposed
+  [PASS] N. revoked eligibility after the preview inserts nothing
+         reason: autofill.proposal_changed
+         field_value: HABIB CHOWDHURY
+  [PASS] N. an unknown credential is refused on a scoped endpoint
+         reason: credential_refused
+         endpoint: /api/v1/integration/profiles
+  [PASS] N. a disconnected service leaves no usable preview
+         reason: not_connected
+         preview_retained: false
+         field_value: 
+  [PASS] N. a shortcut conflict is detected, not ignored
+         code: shortcut_already_registered
+         free_alternatives: ["ctrl+shift+space", "ctrl+shift+insert"]
+  [PASS]    the shortcut is released again
+         note: the same combination can be registered once more, so the first registration really was given back
+  [PASS] N. clipboard fallback offered for an unsupported but ordinary destination
+         destination_reason: read_only
+         disclosure_shown: true
+         paste_guidance_shown: true
+  [PASS]    the approved value, and only that value, was copied
+         copied_one_value: true
+         value_in_report: false
+  [PASS]    the approved value was taken off the clipboard again
+         seconds: 2
+         approved_value_gone: true
+         operator_content_restored: true
+         note: what the operator had before goes back; it is blanked only when there was nothing, or when SCANER itself had put the previous value there. The case where the operator copies something new in the meantime is covered by test_clipboard.py, which can control the timing.
+  [PASS] N. clipboard fallback refused for a password control
+         reason: refused_blocked_destination
+         note: the fallback is for unsupported controls, never a way round a prohibited one
+  [PASS]    workspace removed
+         detail: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-uwpsc14f
+
+40/40 observations PASS
+evidence: D:\office\scaner\audit\SCANER-REC-06\evidence\desktop-journey.json

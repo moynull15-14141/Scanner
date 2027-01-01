@@ -116,18 +116,22 @@ def classify_control(control, policy: Policy) -> dict:
     if category:
         return _no(f"policy_{category}", reason, category=category)
 
+    # What the control *is* comes before what state it is in. Both refuse,
+    # but the order changes what the operator is told: a Submit button was
+    # being reported as "read-only", which is true and useless. It is a
+    # button, and that is the answer.
+    control_type = str(getattr(control, "control_type", "") or "")
+    if control_type and control_type not in uia.INSERTABLE_CONTROL_TYPES \
+            and control_type != "Unknown":
+        return _no("unsupported_control_type",
+                   f"SCANER does not fill a {control_type} control.")
+
     if not getattr(control, "enabled", False):
         return _no("disabled", "The control is disabled.")
     if getattr(control, "read_only", True):
         return _no("read_only", "The control is read-only.")
     if getattr(control, "offscreen", True):
         return _no("offscreen", "The control is not on screen.")
-
-    control_type = str(getattr(control, "control_type", "") or "")
-    if control_type and control_type not in uia.INSERTABLE_CONTROL_TYPES \
-            and control_type != "Unknown":
-        return _no("unsupported_control_type",
-                   f"SCANER does not fill a {control_type} control.")
 
     if not (control.supports("value") or control.supports("legacy")):
         return _no("no_insertion_pattern",

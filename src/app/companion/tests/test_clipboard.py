@@ -108,3 +108,38 @@ def test_no_function_in_this_module_writes_a_value_to_a_log():
     source = inspect.getsource(clipboard)
     for suspect in ("logger.", "logging.", "print("):
         assert suspect not in source, f"{suspect} appears in clipboard.py"
+
+
+def test_a_second_fallback_does_not_restore_the_first_value():
+    """Clean-up must not put the previous approved value back.
+
+    Observed in the REC-06 runtime run: the clean-up restored whatever was
+    on the clipboard before, and what was there before was the previous
+    approved value, so "cleared" left a verified value sitting on the
+    clipboard.
+    """
+    backend = FakeClipboard()
+    first = clipboard.ClipboardGuard(backend)
+    first.copy_with_clear("BX0481927", clear_after_seconds=0.01).join(2)
+    assert backend.text == ""
+
+    second = clipboard.ClipboardGuard(backend)
+    backend.set_text("BX0481927")                # as if the first were still up
+    timer = second.copy_with_clear("ARIF CHOWDHURY", clear_after_seconds=0.01)
+    timer.join(2)
+    assert backend.text == "", "the earlier approved value must not come back"
+
+
+def test_content_the_operator_had_is_still_restored():
+    backend = FakeClipboard(text="a shopping list")
+    guard = clipboard.ClipboardGuard(backend)
+    guard.copy_with_clear("ARIF CHOWDHURY", clear_after_seconds=0.01).join(2)
+    assert backend.text == "a shopping list"
+
+
+def test_the_clean_up_keeps_digests_not_values():
+    backend = FakeClipboard()
+    clipboard.ClipboardGuard(backend).copy_with_clear(
+        "BX0481927", clear_after_seconds=0.01).join(2)
+    assert "BX0481927" not in clipboard._PLACED
+    assert all(len(entry) == 64 for entry in clipboard._PLACED)
