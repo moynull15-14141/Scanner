@@ -1,0 +1,1440 @@
+{
+  "steps": [
+    {
+      "step": "the browser launched",
+      "passed": true,
+      "browser": "Edg/159.0.4402.78",
+      "note": "disposable profile; the owner's profile is never touched"
+    },
+    {
+      "step": "signed in through the interface",
+      "passed": true,
+      "note": "the same form an operator uses, not an API call"
+    },
+    {
+      "step": "the navigation was read off the rendered shell",
+      "passed": true,
+      "entries": 15,
+      "labels": [
+        "\u25c8 Dashboard",
+        "\u25a3 Scan / Add document",
+        "Aa Extract / Copy text",
+        "\u25a4 PDF & Image tools",
+        "\u25a6 Documents",
+        "\u25ce Profiles",
+        "\u25a7 Cases",
+        "\u270e Fill form",
+        "\u25a9 Templates",
+        "\u2261 Batch & Workflows",
+        "\u2b21 Devices",
+        "\u21ea Sharing & Collection",
+        "\u25d4 Jobs",
+        "\u2630 Audit",
+        "\u2699 Settings"
+      ]
+    },
+    {
+      "step": "every routed view has a way to reach it",
+      "passed": false,
+      "unreachable": [
+        "mobile"
+      ],
+      "note": "a view App.tsx renders but no button reaches is dead weight in the shell"
+    },
+    {
+      "step": "  [dashboard] captured",
+      "passed": true,
+      "buttons": 10,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Dashboard",
+        "System"
+      ],
+      "api_requests": [
+        ":8452/api/v1/auth/login",
+        ":8452/api/v1/auth/me",
+        ":8452/api/v1/auth/setup-status",
+        ":8452/api/v1/cases",
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles",
+        ":8452/api/v1/system/info",
+        ":8452/api/v1/system/jobs"
+      ],
+      "text_chars": 423
+    },
+    {
+      "step": "  [scan] captured",
+      "passed": true,
+      "buttons": 12,
+      "inputs": 8,
+      "selects": 5,
+      "headings": [
+        "Smart Scan Studio",
+        "Multi-page & Batch",
+        "Pages (0)"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/scan/presets"
+      ],
+      "text_chars": 922
+    },
+    {
+      "step": "  [ocr] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 1,
+      "selects": 4,
+      "headings": [
+        "Extract / Copy Text"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents"
+      ],
+      "text_chars": 382
+    },
+    {
+      "step": "  [pdf] captured",
+      "passed": true,
+      "buttons": 8,
+      "inputs": 4,
+      "selects": 1,
+      "headings": [
+        "PDF workspace"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents"
+      ],
+      "text_chars": 381
+    },
+    {
+      "step": "  [documents] captured",
+      "passed": true,
+      "buttons": 12,
+      "inputs": 3,
+      "selects": 1,
+      "headings": [
+        "Documents"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents?search="
+      ],
+      "text_chars": 545
+    },
+    {
+      "step": "  [profiles] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 2,
+      "selects": 0,
+      "headings": [
+        "Profiles"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles"
+      ],
+      "text_chars": 188
+    },
+    {
+      "step": "  [cases] captured",
+      "passed": true,
+      "buttons": 12,
+      "inputs": 3,
+      "selects": 2,
+      "headings": [
+        "Cases / \u0995\u09c7\u09b8\u09b8\u09ae\u09c2\u09b9",
+        "Templates & batch / \u099f\u09c7\u09ae\u09aa\u09cd\u09b2\u09c7\u099f \u0993 \u09ac\u09cd\u09af\u09be\u099a",
+        "Administration & sharing / \u09aa\u09cd\u09b0\u09b6\u09be\u09b8\u09a8 \u0993 \u09b6\u09c7\u09af\u09bc\u09be\u09b0\u09bf\u0982"
+      ],
+      "api_requests": [
+        ":8452/api/v1/admin/settings",
+        ":8452/api/v1/admin/users",
+        ":8452/api/v1/cases",
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles"
+      ],
+      "text_chars": 643
+    },
+    {
+      "step": "  [forms] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 3,
+      "headings": [
+        "Fill form"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/forms/templates",
+        ":8452/api/v1/profiles"
+      ],
+      "text_chars": 231
+    },
+    {
+      "step": "  [templates] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Templates"
+      ],
+      "api_requests": [
+        ":8452/api/v1/templates"
+      ],
+      "text_chars": 180
+    },
+    {
+      "step": "  [batch] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 2,
+      "selects": 0,
+      "headings": [
+        "Batch & Workflows"
+      ],
+      "api_requests": [
+        ":8452/api/v1/documents"
+      ],
+      "text_chars": 209
+    },
+    {
+      "step": "  [devices] captured",
+      "passed": true,
+      "buttons": 10,
+      "inputs": 2,
+      "selects": 7,
+      "headings": [
+        "Devices",
+        "Scanner / \u09b8\u09cd\u0995\u09cd\u09af\u09be\u09a8\u09be\u09b0",
+        "Mobile capture / \u09ae\u09cb\u09ac\u09be\u0987\u09b2 \u0995\u09cd\u09af\u09be\u09aa\u099a\u09be\u09b0"
+      ],
+      "api_requests": [
+        ":8452/api/v1/mobile/incoming",
+        ":8452/api/v1/mobile/lan",
+        ":8452/api/v1/mobile/pairings",
+        ":8452/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8452/api/v1/scanner/devices"
+      ],
+      "text_chars": 2618
+    },
+    {
+      "step": "  [sharing] captured",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Sharing & Collection"
+      ],
+      "api_requests": [
+        ":8452/api/v1/admin/collections"
+      ],
+      "text_chars": 295
+    },
+    {
+      "step": "  [jobs] captured",
+      "passed": true,
+      "buttons": 5,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Jobs / \u0995\u09be\u099c"
+      ],
+      "api_requests": [
+        ":8452/api/v1/system/jobs"
+      ],
+      "text_chars": 163
+    },
+    {
+      "step": "  [audit] captured",
+      "passed": true,
+      "buttons": 5,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Audit / \u0985\u09a1\u09bf\u099f"
+      ],
+      "api_requests": [
+        ":8452/api/v1/system/audit"
+      ],
+      "text_chars": 403
+    },
+    {
+      "step": "  [settings] captured",
+      "passed": true,
+      "buttons": 5,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Settings / \u09b8\u09c7\u099f\u09bf\u0982\u09b8"
+      ],
+      "api_requests": [
+        ":8452/api/v1/admin/settings"
+      ],
+      "text_chars": 233
+    },
+    {
+      "step": "  theme 'light' sampled",
+      "passed": true,
+      "samples": [
+        {
+          "sel": "main",
+          "color": "rgb(15, 23, 42)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(15, 23, 42)"
+        },
+        {
+          "sel": "aside",
+          "color": "rgb(15, 23, 42)",
+          "background": "rgb(226, 232, 240)",
+          "border": "rgb(15, 23, 42)"
+        }
+      ]
+    },
+    {
+      "step": "  theme 'dark' sampled",
+      "passed": true,
+      "samples": [
+        {
+          "sel": "main",
+          "color": "rgb(226, 232, 240)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(226, 232, 240)"
+        },
+        {
+          "sel": "aside",
+          "color": "rgb(226, 232, 240)",
+          "background": "rgb(17, 28, 51)",
+          "border": "rgb(226, 232, 240)"
+        }
+      ]
+    },
+    {
+      "step": "the collapsed sidebar keeps its controls legible",
+      "passed": false,
+      "controls_rendered_at_zero_font": 15,
+      "note": "the shell hides labels with font-size:0, and the icons share the same text node, so collapsing empties the buttons instead of reducing them"
+    },
+    {
+      "step": "captured at both required desktop resolutions",
+      "passed": true,
+      "resolutions": [
+        "1366x768",
+        "1920x1080"
+      ]
+    },
+    {
+      "step": "   workspace and browser profile removed",
+      "passed": true,
+      "detail": "removed C:\\Users\\<owner>\\AppData\\Local\\Temp\\scaner-rec04-rec08-interface-x32oyebo"
+    }
+  ],
+  "screenshots": [],
+  "inventory": {
+    "dashboard": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Smart Scan",
+            "disabled": false
+          },
+          {
+            "label": "Extract & Copy Text",
+            "disabled": false
+          },
+          {
+            "label": "PDF & Image Tools",
+            "disabled": false
+          },
+          {
+            "label": "Form Filling",
+            "disabled": false
+          },
+          {
+            "label": "Devices",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Dashboard",
+          "System"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 423
+      },
+      "requests": [
+        ":8452/api/v1/auth/login",
+        ":8452/api/v1/auth/me",
+        ":8452/api/v1/auth/setup-status",
+        ":8452/api/v1/cases",
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles",
+        ":8452/api/v1/system/info",
+        ":8452/api/v1/system/jobs"
+      ],
+      "screenshot": "dashboard-1366x768.png"
+    },
+    "scan": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Add region",
+            "disabled": false
+          },
+          {
+            "label": "Remove region",
+            "disabled": false
+          },
+          {
+            "label": "Extract regions",
+            "disabled": true
+          },
+          {
+            "label": "Generate A4 layout",
+            "disabled": true
+          },
+          {
+            "label": "Save A4 layout",
+            "disabled": true
+          },
+          {
+            "label": "Export A4 as PDF",
+            "disabled": true
+          },
+          {
+            "label": "Save preset",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "file"
+          },
+          {
+            "label": "",
+            "type": "range"
+          },
+          {
+            "label": "",
+            "type": "file"
+          },
+          {
+            "label": "",
+            "type": "file"
+          },
+          {
+            "label": "",
+            "type": "number"
+          },
+          {
+            "label": "",
+            "type": "number"
+          },
+          {
+            "label": "",
+            "type": "range"
+          },
+          {
+            "label": "",
+            "type": "text"
+          }
+        ],
+        "selects": [
+          {
+            "label": "Professional Workspace (persistent)Quick Tools (temporary, 24h)",
+            "options": 2
+          },
+          {
+            "label": "Choose vault imagesynthetic-page-two.pngsynthetic-page-one.png",
+            "options": 3
+          },
+          {
+            "label": "Professional Workspace (persistent)Quick Tools (temporary, 24h)",
+            "options": 2
+          },
+          {
+            "label": "PortraitLandscape",
+            "options": 2
+          },
+          {
+            "label": "CenterTopBottomLeftRight",
+            "options": 5
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Smart Scan Studio",
+          "Multi-page & Batch",
+          "Pages (0)",
+          "Import PDF pages",
+          "Multiple regions",
+          "Front / Back A4 layout",
+          "Presets"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 922
+      },
+      "requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/scan/presets"
+      ],
+      "screenshot": "scan-1366x768.png"
+    },
+    "ocr": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Run OCR",
+            "disabled": true
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "file"
+          }
+        ],
+        "selects": [
+          {
+            "label": "Professional Workspace (persistent)Quick Tools (temporary, 24h)",
+            "options": 2
+          },
+          {
+            "label": "\u2014synthetic-page-two.pngsynthetic-page-one.png",
+            "options": 3
+          },
+          {
+            "label": "",
+            "options": 0
+          },
+          {
+            "label": "Bangla + English (mixed)EnglishBangla",
+            "options": 3
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Extract / Copy Text"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 382
+      },
+      "requests": [
+        ":8452/api/v1/documents"
+      ],
+      "screenshot": "ocr-1366x768.png"
+    },
+    "pdf": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Preview",
+            "disabled": false
+          },
+          {
+            "label": "Preview",
+            "disabled": false
+          },
+          {
+            "label": "Run operation",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "file"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          },
+          {
+            "label": "",
+            "type": "text"
+          }
+        ],
+        "selects": [
+          {
+            "label": "MergeExtract pagesReorderRotateRemove pagesImage to PDFCompressConvert",
+            "options": 10
+          }
+        ],
+        "links": [],
+        "headings": [
+          "PDF workspace"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 381
+      },
+      "requests": [
+        ":8452/api/v1/documents"
+      ],
+      "screenshot": "pdf-1366x768.png"
+    },
+    "documents": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Upload document",
+            "disabled": false
+          },
+          {
+            "label": "Preview",
+            "disabled": false
+          },
+          {
+            "label": "Download",
+            "disabled": false
+          },
+          {
+            "label": "Delete",
+            "disabled": false
+          },
+          {
+            "label": "Preview",
+            "disabled": false
+          },
+          {
+            "label": "Download",
+            "disabled": false
+          },
+          {
+            "label": "Delete",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "file",
+            "type": "file"
+          },
+          {
+            "label": "",
+            "type": "text"
+          },
+          {
+            "label": "",
+            "type": "text"
+          }
+        ],
+        "selects": [
+          {
+            "label": "Professional Workspace (persistent)Quick Tools (temporary, 24h)",
+            "options": 2
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Documents"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 545
+      },
+      "requests": [
+        ":8452/api/v1/documents?search="
+      ],
+      "screenshot": "documents-1366x768.png"
+    },
+    "profiles": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Create profile",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "text"
+          },
+          {
+            "label": "",
+            "type": "text"
+          }
+        ],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Profiles"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 188
+      },
+      "requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles"
+      ],
+      "screenshot": "profiles-1366x768.png"
+    },
+    "cases": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Create case",
+            "disabled": false
+          },
+          {
+            "label": "Generate document from template",
+            "disabled": false
+          },
+          {
+            "label": "Create OCR recipe",
+            "disabled": false
+          },
+          {
+            "label": "Run batch",
+            "disabled": true
+          },
+          {
+            "label": "Create operator account",
+            "disabled": false
+          },
+          {
+            "label": "Preview & create share link",
+            "disabled": false
+          },
+          {
+            "label": "Create collection request",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "text"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          }
+        ],
+        "selects": [
+          {
+            "label": "\u2014",
+            "options": 1
+          },
+          {
+            "label": "\u2014synthetic-page-two.pngsynthetic-page-one.png",
+            "options": 3
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Cases / \u0995\u09c7\u09b8\u09b8\u09ae\u09c2\u09b9",
+          "Templates & batch / \u099f\u09c7\u09ae\u09aa\u09cd\u09b2\u09c7\u099f \u0993 \u09ac\u09cd\u09af\u09be\u099a",
+          "Administration & sharing / \u09aa\u09cd\u09b0\u09b6\u09be\u09b8\u09a8 \u0993 \u09b6\u09c7\u09af\u09bc\u09be\u09b0\u09bf\u0982"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 643
+      },
+      "requests": [
+        ":8452/api/v1/admin/settings",
+        ":8452/api/v1/admin/users",
+        ":8452/api/v1/cases",
+        ":8452/api/v1/documents",
+        ":8452/api/v1/profiles"
+      ],
+      "screenshot": "cases-1366x768.png"
+    },
+    "forms": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Preview",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [
+          {
+            "label": "\u2014",
+            "options": 1
+          },
+          {
+            "label": "\u2014synthetic-page-two.pngsynthetic-page-one.png",
+            "options": 3
+          },
+          {
+            "label": "\u2014",
+            "options": 1
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Fill form"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 231
+      },
+      "requests": [
+        ":8452/api/v1/documents",
+        ":8452/api/v1/forms/templates",
+        ":8452/api/v1/profiles"
+      ],
+      "screenshot": "forms-1366x768.png"
+    },
+    "templates": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Create template",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Templates"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 180
+      },
+      "requests": [
+        ":8452/api/v1/templates"
+      ],
+      "screenshot": "templates-1366x768.png"
+    },
+    "batch": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Run batch",
+            "disabled": true
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "checkbox"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          }
+        ],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Batch & Workflows"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 209
+      },
+      "requests": [
+        ":8452/api/v1/documents"
+      ],
+      "screenshot": "batch-1366x768.png"
+    },
+    "devices": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Re-check devices",
+            "disabled": false
+          },
+          {
+            "label": "Refresh devices",
+            "disabled": false
+          },
+          {
+            "label": "Start scan",
+            "disabled": false
+          },
+          {
+            "label": "Cancel",
+            "disabled": true
+          },
+          {
+            "label": "Turn on mobile capture",
+            "disabled": false
+          }
+        ],
+        "inputs": [
+          {
+            "label": "",
+            "type": "number"
+          },
+          {
+            "label": "",
+            "type": "checkbox"
+          }
+        ],
+        "selects": [
+          {
+            "label": "Synthetic Scanner (development only) \u2014 not real hardware",
+            "options": 1
+          },
+          {
+            "label": "150 dpi200 dpi300 dpi600 dpi",
+            "options": 4
+          },
+          {
+            "label": "colorgrayscaleblackwhite",
+            "options": 3
+          },
+          {
+            "label": "A4LetterLegal",
+            "options": 3
+          },
+          {
+            "label": "FlatbedDocument feeder",
+            "options": 2
+          },
+          {
+            "label": "127.0.0.1 (this computer only)192.168.0.107172.29.64.1172.30.16.1",
+            "options": 4
+          },
+          {
+            "label": "5 minutes10 minutes20 minutes40 minutes60 minutes",
+            "options": 5
+          }
+        ],
+        "links": [],
+        "headings": [
+          "Devices",
+          "Scanner / \u09b8\u09cd\u0995\u09cd\u09af\u09be\u09a8\u09be\u09b0",
+          "Mobile capture / \u09ae\u09cb\u09ac\u09be\u0987\u09b2 \u0995\u09cd\u09af\u09be\u09aa\u099a\u09be\u09b0",
+          "Devices asking to pair",
+          "Paired devices",
+          "Incoming transfers"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 2618
+      },
+      "requests": [
+        ":8452/api/v1/mobile/incoming",
+        ":8452/api/v1/mobile/lan",
+        ":8452/api/v1/mobile/pairings",
+        ":8452/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8452/api/v1/scanner/devices"
+      ],
+      "screenshot": "devices-1366x768.png"
+    },
+    "sharing": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          },
+          {
+            "label": "Create collection request",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Sharing & Collection"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 295
+      },
+      "requests": [
+        ":8452/api/v1/admin/collections"
+      ],
+      "screenshot": "sharing-1366x768.png"
+    },
+    "jobs": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Jobs / \u0995\u09be\u099c"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 163
+      },
+      "requests": [
+        ":8452/api/v1/system/jobs"
+      ],
+      "screenshot": "jobs-1366x768.png"
+    },
+    "audit": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Audit / \u0985\u09a1\u09bf\u099f"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 403
+      },
+      "requests": [
+        ":8452/api/v1/system/audit"
+      ],
+      "screenshot": "audit-1366x768.png"
+    },
+    "settings": {
+      "controls": {
+        "buttons": [
+          {
+            "label": "Toggle sidebar",
+            "disabled": false
+          },
+          {
+            "label": "Toggle theme",
+            "disabled": false
+          },
+          {
+            "label": "\u09ac\u09be\u0982\u09b2\u09be",
+            "disabled": false
+          },
+          {
+            "label": "Lock",
+            "disabled": false
+          },
+          {
+            "label": "Log out",
+            "disabled": false
+          }
+        ],
+        "inputs": [],
+        "selects": [],
+        "links": [],
+        "headings": [
+          "Settings / \u09b8\u09c7\u099f\u09bf\u0982\u09b8"
+        ],
+        "invisible_text_controls": 0,
+        "main_text_length": 233
+      },
+      "requests": [
+        ":8452/api/v1/admin/settings"
+      ],
+      "screenshot": "settings-1366x768.png"
+    }
+  },
+  "static_endpoints_by_component": {
+    "App.tsx": [
+      "/api/v1/admin/settings",
+      "/api/v1/auth/lock",
+      "/api/v1/auth/login",
+      "/api/v1/auth/logout",
+      "/api/v1/auth/me",
+      "/api/v1/auth/setup",
+      "/api/v1/auth/setup-status",
+      "/api/v1/auth/unlock",
+      "/api/v1/cases",
+      "/api/v1/documents",
+      "/api/v1/jobs",
+      "/api/v1/jobs/",
+      "/api/v1/profiles",
+      "/api/v1/system/",
+      "/api/v1/system/info",
+      "/api/v1/system/jobs"
+    ],
+    "BatchPanel.tsx": [
+      "/api/v1/documents",
+      "/api/v1/documents/",
+      "/api/v1/jobs/",
+      "/api/v1/scan/a4/jobs",
+      "/api/v1/scan/a4/jobs/",
+      "/api/v1/scan/batch/jobs",
+      "/api/v1/scan/detect",
+      "/api/v1/scan/export-pdf",
+      "/api/v1/scan/jobs/",
+      "/api/v1/scan/presets",
+      "/api/v1/scan/regions/jobs",
+      "/api/v1/scan/regions/jobs/"
+    ],
+    "Cases.tsx": [
+      "/api/v1/admin/collections",
+      "/api/v1/admin/settings",
+      "/api/v1/admin/shares",
+      "/api/v1/admin/users",
+      "/api/v1/cases",
+      "/api/v1/cases/",
+      "/api/v1/documents",
+      "/api/v1/profiles",
+      "/api/v1/templates",
+      "/api/v1/templates/",
+      "/api/v1/templates/batch",
+      "/api/v1/templates/recipes"
+    ],
+    "Documents.tsx": [
+      "/api/v1/documents",
+      "/api/v1/documents/"
+    ],
+    "ExtractionPanel.tsx": [
+      "/api/v1/extraction/jobs",
+      "/api/v1/extraction/results",
+      "/api/v1/extraction/results/",
+      "/api/v1/extraction/schemas",
+      "/api/v1/jobs/"
+    ],
+    "FillForm.tsx": [
+      "/api/v1/documents",
+      "/api/v1/forms/confirm",
+      "/api/v1/forms/discover/",
+      "/api/v1/forms/preview",
+      "/api/v1/forms/templates",
+      "/api/v1/profiles"
+    ],
+    "IdentityPanel.tsx": [
+      "/api/v1/identity/jobs",
+      "/api/v1/identity/results",
+      "/api/v1/identity/results/",
+      "/api/v1/jobs/",
+      "/api/v1/ocr/results",
+      "/api/v1/profiles/from-identity"
+    ],
+    "main.tsx": [],
+    "MobileCapture.tsx": [
+      "/api/v1/documents/",
+      "/api/v1/jobs/",
+      "/api/v1/mobile/ca-certificate",
+      "/api/v1/mobile/incoming",
+      "/api/v1/mobile/incoming/",
+      "/api/v1/mobile/lan",
+      "/api/v1/mobile/lan/disable",
+      "/api/v1/mobile/lan/enable",
+      "/api/v1/mobile/pairings",
+      "/api/v1/mobile/pairings/",
+      "/api/v1/scanner/acquisitions",
+      "/api/v1/scanner/capabilities",
+      "/api/v1/scanner/devices"
+    ],
+    "OcrStudio.tsx": [
+      "/api/v1/documents",
+      "/api/v1/documents/",
+      "/api/v1/jobs/",
+      "/api/v1/ocr/jobs",
+      "/api/v1/ocr/results",
+      "/api/v1/ocr/results/"
+    ],
+    "PdfTools.tsx": [
+      "/api/v1/documents",
+      "/api/v1/documents/",
+      "/api/v1/jobs/",
+      "/api/v1/pdf/jobs",
+      "/api/v1/pdf/jobs/"
+    ],
+    "Profiles.tsx": [
+      "/api/v1/documents",
+      "/api/v1/profiles",
+      "/api/v1/profiles/",
+      "/api/v1/profiles/search"
+    ],
+    "ScanStudio.tsx": [
+      "/api/v1/documents",
+      "/api/v1/documents/",
+      "/api/v1/jobs/",
+      "/api/v1/scan/detect",
+      "/api/v1/scan/jobs",
+      "/api/v1/scan/jobs/"
+    ],
+    "Workspaces.tsx": [
+      "/api/v1/admin/collections",
+      "/api/v1/admin/collections/",
+      "/api/v1/documents",
+      "/api/v1/mobile/lan",
+      "/api/v1/scanner/devices",
+      "/api/v1/templates",
+      "/api/v1/templates/batch",
+      "/api/v1/templates/recipes"
+    ]
+  },
+  "build": "\u001b[32m\u00e2\u0153\u201c built in 2.52s\u001b[39m"
+}
