@@ -3,14 +3,14 @@
     {
       "step": "1. SCANER started, encrypted workspace",
       "passed": true,
-      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-shd3j586\\workspace",
+      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-s8mfys7b\\workspace",
       "keys": "generated for this run, discarded with it"
     },
     {
       "step": "   synthetic subject created",
       "passed": true,
       "verified_fields": 12,
-      "document_link": "89a32f0a-67f0-48ab-a6bd-6b054092a073",
+      "document_link": "ce7151bb-4ff5-4fc1-ad7b-f23db5fff77f",
       "unverified_on_purpose": "address"
     },
     {
@@ -34,7 +34,7 @@
     {
       "step": "3. synthetic Windows application open",
       "passed": true,
-      "hwnd": 3934290,
+      "hwnd": 18612700,
       "controls": 20,
       "note": "native Win32 EDIT controls, real UIA providers"
     },
@@ -442,7 +442,7 @@
     {
       "step": "   workspace removed",
       "passed": true,
-      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-shd3j586"
+      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-s8mfys7b"
     }
   ],
   "screenshots": [],

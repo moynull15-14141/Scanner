@@ -229,7 +229,21 @@ class Workflow:
         """Every control in the window the operator explicitly chose."""
         if self.target is None:
             self.capture_target()
-        window = uia.top_level_window(self.target, self._automation)
+        # The window captured when the operator pressed the shortcut, not
+        # whichever window happens to be in front now. A control that carries
+        # its own handle -- a Win32 EDIT does -- resolves either way, but one
+        # drawn by an application's own toolkit reports handle 0, and then
+        # uia.top_level_window falls back to the live foreground. With the
+        # panel open, that foreground is the panel, so "every field in this
+        # window" enumerated the panel and found one field. Measured against
+        # a Chromium page: three inputs in the window, one listed. (F-QI-004)
+        handle = int((self.target_binding or {}).get(
+            "foreground_window", 0) or 0)
+        window = None
+        if not int(getattr(self.target, "window_handle", 0) or 0) and handle:
+            window = uia.element_from_handle(handle, self._automation)
+        if window is None:
+            window = uia.top_level_window(self.target, self._automation)
         if window is None:
             return self.rows_for([self.target])
         controls = uia.descendants(window, self._automation)

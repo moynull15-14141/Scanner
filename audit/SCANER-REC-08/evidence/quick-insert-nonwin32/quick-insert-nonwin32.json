@@ -1,0 +1,140 @@
+{
+  "steps": [
+    {
+      "step": "SCANER and the companion are up",
+      "passed": true,
+      "verified_fields": 12,
+      "document_link": "f285f529-5870-45b0-bcc2-100bcbca8a68"
+    },
+    {
+      "step": "a Chromium input has focus and describes itself to UIA",
+      "passed": true,
+      "control_type": "Edit",
+      "control_name": "Full name",
+      "process": "msedge.exe",
+      "patterns": [
+        "value",
+        "legacy",
+        "text"
+      ],
+      "framework": "Chromium renderer, not a Win32 EDIT"
+    },
+    {
+      "step": "the companion accepted it as a destination",
+      "passed": true,
+      "application": "msedge.exe",
+      "verdict": "insertable"
+    },
+    {
+      "step": "the panel was driven through its widgets",
+      "passed": true,
+      "error": "",
+      "mechanism": "Entry.insert, Button.invoke, event_generate"
+    },
+    {
+      "step": "the panel listed the page's fields",
+      "passed": true,
+      "rows": 6,
+      "sample": [
+        [
+          "Address and search bar",
+          "",
+          "",
+          "no match"
+        ],
+        [
+          "Synthetic application form (no",
+          "",
+          "",
+          "blocked \u2014 read_only"
+        ],
+        [
+          "full_name",
+          "0.95",
+          "person record",
+          "ready"
+        ],
+        [
+          "document_number",
+          "0.95",
+          "Synthetic passport \u00b7 current",
+          "ready"
+        ]
+      ]
+    },
+    {
+      "step": "the password input is refused on this framework too",
+      "passed": true,
+      "blocked": {
+        "Synthetic application form (no": "blocked \u2014 read_only",
+        "Password": "blocked \u2014 password_control",
+        "": "blocked \u2014 read_only"
+      }
+    },
+    {
+      "step": "the browser's own address bar is never proposed",
+      "passed": true,
+      "address_bar_rows": [
+        [
+          "Address and search bar",
+          "",
+          "",
+          "no match"
+        ]
+      ],
+      "note": "the Edge frame window contains a real Edit for the address bar; it is in the enumerated window, so what matters is that nothing is offered for it"
+    },
+    {
+      "step": "Fill this field proposed a value and armed Confirm",
+      "passed": true,
+      "proposal": [
+        [
+          "full_name",
+          "ARIF CHOWDHURY",
+          "person record",
+          "replaces nothing"
+        ]
+      ]
+    },
+    {
+      "step": "the value is in the renderer's own input state",
+      "passed": true,
+      "page_value": "ARIF CHOWDHURY",
+      "uia_read_back": "ARIF CHOWDHURY",
+      "read_through": [
+        "UIA ValuePattern",
+        "Runtime.evaluate input.value"
+      ],
+      "status": "Inserted 1, skipped 0, blocked 0, failed 0. The fields above have been read back from the window."
+    },
+    {
+      "step": "the password input stayed empty",
+      "passed": true,
+      "page_value": ""
+    }
+  ],
+  "screenshots": [],
+  "purpose": "REC-08 section 15: Quick Insert against a non-Win32 widget framework",
+  "framework": "Chromium renderer in Microsoft Edge, accessibility forced on, disposable profile, synthetic file:// page",
+  "claim_limits": "One non-Win32 framework was verified. This says nothing about WPF, WinUI, Java, Qt or Electron applications, and nothing about any other machine. Universal Windows compatibility is not claimed.",
+  "observations": {
+    "full_name_row_found": true,
+    "proposal": [
+      [
+        "full_name",
+        "ARIF CHOWDHURY",
+        "person record",
+        "replaces nothing"
+      ]
+    ],
+    "confirm_armed": true,
+    "status": "Inserted 1, skipped 0, blocked 0, failed 0. The fields above have been read back from the window.",
+    "uia_read_back": "ARIF CHOWDHURY"
+  },
+  "scope": {
+    "real_documents": false,
+    "real_sites_opened": false,
+    "registry_changed": false,
+    "software_installed": false
+  }
+}

@@ -391,11 +391,19 @@ def run(keep=False, shortcut="ctrl+shift+f9"):
             widgets = state["widgets"]
             try:
                 if widgets["people"].size():
+                    # Through the widget, not past it. REC-08 section 15
+                    # replaced the panel's callable seam with the controls
+                    # themselves, so selecting a person here is a real
+                    # Listbox selection and a real virtual event -- the same
+                    # pair Tk delivers when an operator clicks the name.
                     widgets["people"].selection_set(0)
-                    widgets["choose_person"]()
-                    widgets["render"](panel_flow.detect_form())
-                    root.update_idletasks()
-                    root.update()
+                    widgets["people"].event_generate("<<ListboxSelect>>")
+                    for _ in range(40):
+                        root.update_idletasks()
+                        root.update()
+                        if widgets["table"].get_children():
+                            break
+                        time.sleep(0.05)
                 panel_shot["rows"] = len(widgets["table"].get_children())
             except Exception as exc:                       # noqa: BLE001
                 panel_shot["error"] = f"{type(exc).__name__}: {exc}"

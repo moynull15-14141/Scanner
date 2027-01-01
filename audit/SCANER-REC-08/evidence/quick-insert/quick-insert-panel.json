@@ -1,0 +1,377 @@
+{
+  "steps": [
+    {
+      "step": "a synthetic verified subject exists",
+      "passed": true,
+      "verified_fields": 12,
+      "document_link": "40ad8182-cbcb-48d1-b13d-e6f46e0c704c",
+      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-quick-insert-odvrgtpi\\workspace"
+    },
+    {
+      "step": "the companion reached SCANER",
+      "passed": true,
+      "policy_version": "rec05"
+    },
+    {
+      "step": "an ordinary Win32 field has focus",
+      "passed": true,
+      "control_type": "Edit",
+      "control_name": "Full name",
+      "hwnd": 10946974
+    },
+    {
+      "step": "the destination was captured before the panel opened",
+      "passed": true,
+      "application": "python.exe",
+      "note": "the panel is shown only after this point, so it cannot capture its own search box"
+    },
+    {
+      "step": "the panel was driven through its widgets",
+      "passed": true,
+      "mechanism": "Entry.insert, Button.invoke, event_generate; no workflow method was called by this script after the panel opened"
+    },
+    {
+      "step": "the panel listed the window's fields with provenance",
+      "passed": true,
+      "rows": 20,
+      "with_a_source": 12,
+      "sample": [
+        [
+          "full_name",
+          "0.95",
+          "person record",
+          "ready"
+        ],
+        [
+          "father_name",
+          "0.95",
+          "person record",
+          "ready"
+        ],
+        [
+          "date_of_birth",
+          "0.95",
+          "person record",
+          "ready"
+        ],
+        [
+          "nationality",
+          "0.95",
+          "person record",
+          "ready"
+        ]
+      ]
+    },
+    {
+      "step": "credential and consent fields are refused by policy",
+      "passed": true,
+      "blocked": {
+        "Reference number": "blocked \u2014 read_only",
+        "Application status": "blocked \u2014 disabled",
+        "Password": "blocked \u2014 password_control",
+        "One-time code (OTP)": "blocked \u2014 policy_one_time_code",
+        "CAPTCHA": "blocked \u2014 policy_captcha",
+        "Signature": "blocked \u2014 policy_signature",
+        "I agree to the declaration": "blocked \u2014 policy_legal_acceptance"
+      }
+    },
+    {
+      "step": "Search found the person",
+      "passed": true,
+      "people_listed": 1
+    },
+    {
+      "step": "Fill this field produced a proposal and armed Confirm",
+      "passed": true,
+      "proposal": [
+        [
+          "full_name",
+          "ARIF CHOWDHURY",
+          "person record",
+          "replaces nothing"
+        ]
+      ],
+      "confirm_enabled": true
+    },
+    {
+      "step": "nothing was written to the control before Confirm",
+      "passed": true,
+      "box_contents": ""
+    },
+    {
+      "step": "Confirm put the value in the real Win32 control",
+      "passed": true,
+      "box_contents": "ARIF CHOWDHURY",
+      "read_through": "WM_GETTEXT on the control's own handle",
+      "status": "Inserted 1, skipped 0, blocked 0, failed 0. The fields above have been read back from the window."
+    },
+    {
+      "step": "Confirm disarmed itself afterwards",
+      "passed": true
+    },
+    {
+      "step": "Fill all matched filled several controls at once",
+      "passed": true,
+      "filled": {
+        "Full name": "ARIF CHOWDHURY",
+        "Father's name": "HABIB CHOWDHURY",
+        "Date of birth": "1990-01-15",
+        "Nationality": "Bangladeshi",
+        "Passport number": "BX0481927",
+        "Date of issue": "2021-06-02",
+        "Date of expiry": "2031-06-01",
+        "Issuing authority": "Department of Immigration and Passports",
+        "Email address": "arif.synthetic@example.invalid",
+        "Mobile number": "+8801700000000"
+      },
+      "empty_before_confirm": true,
+      "status": "Inserted 9, skipped 1, blocked 0, failed 0. The fields above have been read back from the window."
+    },
+    {
+      "step": "no credential or consent box was ever filled",
+      "passed": true,
+      "values": {
+        "Password": "",
+        "One-time code (OTP)": "",
+        "CAPTCHA": "",
+        "Signature": "",
+        "I agree to the declaration": ""
+      }
+    },
+    {
+      "step": "a disconnected service invalidated the pending preview",
+      "passed": true,
+      "pending_rows": 1,
+      "status": "Nothing inserted: credential_refused. Integration token has been revoked"
+    }
+  ],
+  "screenshots": [],
+  "purpose": "REC-08 section 15: the Quick Insert panel driven through its own widgets, against native Win32 controls",
+  "panel": "src/app/companion/quick_insert.py",
+  "engine": "unchanged REC-06 UI Automation engine (companion/uia.py, companion/insertion.py)",
+  "observations": {
+    "destination_shown": true,
+    "people_listed": 1,
+    "instance_values": [
+      "Synthetic passport (passport_like) \u2014 current"
+    ],
+    "proposal_rows": [
+      [
+        "full_name",
+        "ARIF CHOWDHURY",
+        "person record",
+        "replaces nothing"
+      ]
+    ],
+    "confirm_enabled_after_preview": true,
+    "box_before_confirm": "",
+    "box_after_confirm": "ARIF CHOWDHURY",
+    "status_after_confirm": "Inserted 1, skipped 0, blocked 0, failed 0. The fields above have been read back from the window.",
+    "confirm_disabled_again": true,
+    "all_proposal_rows": [
+      [
+        "full_name",
+        "ARIF CHOWDHURY",
+        "person record",
+        "would replace a value"
+      ],
+      [
+        "father_name",
+        "HABIB CHOWDHURY",
+        "person record",
+        "replaces nothing"
+      ],
+      [
+        "date_of_birth",
+        "1990-01-15",
+        "person record",
+        "replaces nothing"
+      ],
+      [
+        "nationality",
+        "Bangladeshi",
+        "person record",
+        "replaces nothing"
+      ],
+      [
+        "document_number",
+        "BX0481927",
+        "Synthetic passport \u00b7 current",
+        "replaces nothing"
+      ],
+      [
+        "issue_date",
+        "2021-06-02",
+        "Synthetic passport \u00b7 current",
+        "replaces nothing"
+      ],
+      [
+        "expiry_date",
+        "2031-06-01",
+        "Synthetic passport \u00b7 current",
+        "replaces nothing"
+      ],
+      [
+        "issuing_authority",
+        "Department of Immigration and Passports",
+        "Synthetic passport \u00b7 current",
+        "replaces nothing"
+      ],
+      [
+        "email",
+        "arif.synthetic@example.invalid",
+        "person record",
+        "replaces nothing"
+      ],
+      [
+        "phone",
+        "+8801700000000",
+        "person record",
+        "replaces nothing"
+      ]
+    ],
+    "boxes_before_all_confirm": {
+      "Father's name": "",
+      "Date of birth": "",
+      "Nationality": "",
+      "Passport number": "",
+      "Date of issue": "",
+      "Date of expiry": "",
+      "Issuing authority": "",
+      "Email address": "",
+      "Mobile number": "",
+      "Present address": "",
+      "Reference number": "",
+      "Application status": "",
+      "Password": "",
+      "One-time code (OTP)": "",
+      "CAPTCHA": "",
+      "Signature": "",
+      "I agree to the declaration": "",
+      "Name": "",
+      "Date": ""
+    },
+    "boxes_after_all_confirm": {
+      "Full name": "ARIF CHOWDHURY",
+      "Father's name": "HABIB CHOWDHURY",
+      "Date of birth": "1990-01-15",
+      "Nationality": "Bangladeshi",
+      "Passport number": "BX0481927",
+      "Date of issue": "2021-06-02",
+      "Date of expiry": "2031-06-01",
+      "Issuing authority": "Department of Immigration and Passports",
+      "Email address": "arif.synthetic@example.invalid",
+      "Mobile number": "+8801700000000",
+      "Present address": "",
+      "Reference number": "",
+      "Application status": "",
+      "Password": "",
+      "One-time code (OTP)": "",
+      "CAPTCHA": "",
+      "Signature": "",
+      "I agree to the declaration": "",
+      "Name": "",
+      "Date": ""
+    },
+    "all_status": "Inserted 9, skipped 1, blocked 0, failed 0. The fields above have been read back from the window.",
+    "all_result_rows": [
+      [
+        "Father's name",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Date of birth",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Nationality",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Passport number",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Date of issue",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Date of expiry",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Issuing authority",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Email address",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Mobile number",
+        "",
+        "",
+        "inserted"
+      ],
+      [
+        "Full name",
+        "",
+        "",
+        "skipped: already_filled"
+      ]
+    ],
+    "pending_before_disconnect": [
+      [
+        "full_name",
+        "ARIF CHOWDHURY",
+        "person record",
+        "would replace a value"
+      ]
+    ],
+    "status_after_disconnect": "Nothing inserted: credential_refused. Integration token has been revoked",
+    "boxes_after_disconnect": {
+      "Full name": "ARIF CHOWDHURY",
+      "Father's name": "HABIB CHOWDHURY",
+      "Date of birth": "1990-01-15",
+      "Nationality": "Bangladeshi",
+      "Passport number": "BX0481927",
+      "Date of issue": "2021-06-02",
+      "Date of expiry": "2031-06-01",
+      "Issuing authority": "Department of Immigration and Passports",
+      "Email address": "arif.synthetic@example.invalid",
+      "Mobile number": "+8801700000000",
+      "Present address": "",
+      "Reference number": "",
+      "Application status": "",
+      "Password": "",
+      "One-time code (OTP)": "",
+      "CAPTCHA": "",
+      "Signature": "",
+      "I agree to the declaration": "",
+      "Name": "",
+      "Date": ""
+    }
+  },
+  "scope": {
+    "real_documents": false,
+    "registry_changed": false,
+    "software_installed": false,
+    "applications_inspected": "one synthetic Win32 window created by this script"
+  }
+}

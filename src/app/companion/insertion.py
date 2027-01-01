@@ -25,6 +25,7 @@ control.
 from __future__ import annotations
 
 import re
+import time
 
 from . import uia
 from .adapter import control_identity
@@ -220,8 +221,20 @@ def insert(control, value: str, *, binding: dict, policy: Policy,
                       explanation=str(exc) or type(exc).__name__)
         return result
 
-    # The only evidence that counts.
+    # The only evidence that counts. Read it more than once before calling it
+    # a failure: a Win32 EDIT answers immediately, but a control drawn by an
+    # application's own toolkit reports through a provider that updates after
+    # the fact -- a Chromium input measured here returned the old value at
+    # 0 ms and the new one at 50 ms. Reading once declared a successful
+    # insertion failed, which is the one kind of wrong answer this function
+    # exists to avoid. The loop is bounded and still fails closed: if the
+    # value never appears, the result is "not_accepted" exactly as before.
+    # (F-QI-003)
     read_back = control.read_value()
+    deadline = time.monotonic() + 0.6
+    while read_back != value and time.monotonic() < deadline:
+        time.sleep(0.05)
+        read_back = control.read_value()
     result["read_back"] = read_back
     if read_back != value:
         result.update(
