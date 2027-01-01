@@ -230,18 +230,23 @@ def build_two_instance_subject(app) -> dict:
         profile_id, title="Passport 2021 (current)", current=True)
     app.post(f"/api/v1/profiles/{profile_id}/documents/{old_link}/lifecycle",
              {"status": "superseded"})
-    status, detail = app.post(
-        f"/api/v1/profiles/{profile_id}/fields",
-        {"field_key": "document_number", "value": "BX0481927",
-         "scope": "document", "link_id": new_link})
-    if status not in (200, 201):
-        raise RuntimeError(f"field create failed: {status} {detail}")
-    for field in detail.get("fields", []):
-        if field["field_key"] == "document_number":
-            app.post(f"/api/v1/profiles/{profile_id}/fields/"
-                     f"{field['id']}/verify",
-                     {"justification": "synthetic verification for the "
-                                       "REC-08 instance journey"})
+    for body in ({"field_key": "document_number", "value": "BX0481927",
+                  "scope": "document", "link_id": new_link},
+                 # Person-scoped and verified, so a template that asks for
+                 # it can be generated. An unverified placeholder is refused
+                 # by the same engine, which the journey also exercises.
+                 {"field_key": "full_name", "value": "ARIF CHOWDHURY",
+                  "scope": "person"}):
+        status, detail = app.post(
+            f"/api/v1/profiles/{profile_id}/fields", body)
+        if status not in (200, 201):
+            raise RuntimeError(f"field create failed: {status} {detail}")
+        for field in detail.get("fields", []):
+            if field["field_key"] == body["field_key"]:
+                app.post(f"/api/v1/profiles/{profile_id}/fields/"
+                         f"{field['id']}/verify",
+                         {"justification": "synthetic verification for the "
+                                           "REC-08 instance journey"})
     return {"profile_id": profile_id, "current": new_link,
             "superseded": old_link}
 
@@ -1199,6 +1204,76 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int,
                      saved and saved_click, save_clicked=bool(saved_click),
                      note="F-UX-004: the old screen posted one fixed body "
                           "typed into the source and could not read it back")
+        # Section 19's "generate or fill a PDF", performed rather than
+        # described. Preview first: the endpoint writes a document only on
+        # the confirmed call, and the confirmed call is refused while any
+        # placeholder is unverified -- so Generate stays disabled until a
+        # preview has come back clean. That is the eligibility engine
+        # reaching the interface, not a second copy of its rules.
+        chosen = ui.select("main select", 1)
+        ui.click_text("Preview")
+        previewed = ui.wait_for("document.querySelector('main .preview pre')",
+                                15)
+        text = ui.js("(() => { const p = document.querySelector("
+                     "'main .preview pre'); return p ? p.innerText : ''; })()"
+                     ) or ""
+        blocked = ui.js("(() => { const w = document.querySelector("
+                        "'main .preview .warning');"
+                        " return w ? w.innerText : ''; })()") or ""
+        journal.step("a template preview is rendered from verified profile "
+                     "values", bool(previewed and chosen)
+                     and text.startswith("Dear ")
+                     and "{{" not in text,
+                     profile_selected=bool(chosen),
+                     placeholder_left=("{{" in text),
+                     blocked_note=blocked[:120])
+
+        generate_enabled = ui.js("""
+          (() => {
+            const b = Array.from(document.querySelectorAll('main button'))
+              .find(x => (x.textContent || '').trim()
+                          .includes('Generate document'));
+            return b ? !b.disabled : null;
+          })()""")
+        generated = False
+        if generate_enabled:
+            ui.click_text("Generate document")
+            generated = ui.wait_for(
+                "Array.from(document.querySelectorAll('main .ok'))"
+                ".some(p => p.innerText.includes('Saved'))", 20)
+        journal.step("the generated document is written only on the "
+                     "confirmed call", bool(generated),
+                     generate_was_enabled=generate_enabled,
+                     note="a preview writes nothing; this step is the "
+                          "second call, and it is the one that saves")
+        shoot(ui, browser, session, "journey-template-generated")
+
+        # The same screen, asked for a value nobody has verified. The
+        # engine refuses and the interface says which field and why --
+        # it does not quietly render a blank where the value should be.
+        ui.fill("main textarea[name=template-body-en]",
+                "Dear {{full_name}}, issued at {{place_of_issue}}.")
+        time.sleep(0.4)
+        ui.click_text("Save as new version")
+        time.sleep(1.0)
+        ui.select("main select", 1)
+        ui.click_text("Preview")
+        refused = ui.wait_for(
+            "document.querySelector('main .preview .warning')", 15)
+        locked = ui.js("""
+          (() => {
+            const b = Array.from(document.querySelectorAll('main button'))
+              .find(x => (x.textContent || '').trim()
+                          .includes('Generate document'));
+            return b ? b.disabled : null;
+          })()""")
+        journal.step("an unverified placeholder blocks generation and is "
+                     "named", bool(refused) and locked is True,
+                     blocked=(ui.js(
+                         "(() => { const w = document.querySelector("
+                         "'main .preview .warning');"
+                         " return w ? w.innerText : ''; })()") or "")[:140],
+                     generate_disabled=locked)
     else:
         journal.step("a template created through the editor is listed back",
                      False, reason="no template editor rendered")
