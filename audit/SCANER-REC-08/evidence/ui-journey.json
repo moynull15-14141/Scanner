@@ -22,9 +22,9 @@
         "Recent activity"
       ],
       "requests": [
-        ":57660/api/v1/mobile/incoming",
-        ":57660/api/v1/system/audit",
-        ":57660/api/v1/system/jobs"
+        ":57775/api/v1/mobile/incoming",
+        ":57775/api/v1/system/audit",
+        ":57775/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 829,
@@ -44,8 +44,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/scan/presets"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -63,7 +63,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":57660/api/v1/documents"
+        ":57775/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -83,7 +83,7 @@
         "Operation"
       ],
       "requests": [
-        ":57660/api/v1/documents"
+        ":57775/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -101,8 +101,8 @@
         "Documents"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/documents?search="
+        ":57775/api/v1/documents",
+        ":57775/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 747,
@@ -120,8 +120,8 @@
         "Profiles"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -141,10 +141,10 @@
         "Cases"
       ],
       "requests": [
-        ":57660/api/v1/cases",
-        ":57660/api/v1/cases/templates",
-        ":57660/api/v1/documents",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/cases",
+        ":57775/api/v1/cases/templates",
+        ":57775/api/v1/documents",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -162,9 +162,9 @@
         "Fill form"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/forms/templates",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/forms/templates",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -184,8 +184,8 @@
         "New template"
       ],
       "requests": [
-        ":57660/api/v1/profiles",
-        ":57660/api/v1/templates"
+        ":57775/api/v1/profiles",
+        ":57775/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -205,8 +205,8 @@
         "Workflow"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/templates/recipes"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -226,11 +226,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":57660/api/v1/mobile/incoming",
-        ":57660/api/v1/mobile/lan",
-        ":57660/api/v1/mobile/pairings",
-        ":57660/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":57660/api/v1/scanner/devices"
+        ":57775/api/v1/mobile/incoming",
+        ":57775/api/v1/mobile/lan",
+        ":57775/api/v1/mobile/pairings",
+        ":57775/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":57775/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -250,7 +250,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":57660/api/v1/admin/collections"
+        ":57775/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -268,7 +268,7 @@
         "Jobs"
       ],
       "requests": [
-        ":57660/api/v1/system/jobs"
+        ":57775/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -286,7 +286,7 @@
         "Audit"
       ],
       "requests": [
-        ":57660/api/v1/system/audit"
+        ":57775/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -306,7 +306,7 @@
         "OCR"
       ],
       "requests": [
-        ":57660/api/v1/admin/settings"
+        ":57775/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
@@ -325,7 +325,7 @@
         "Two-step sign-in"
       ],
       "requests": [
-        ":57660/api/v1/auth/mfa/status"
+        ":57775/api/v1/auth/mfa/status"
       ],
       "nameless_controls": 0,
       "text_chars": 547,
@@ -521,6 +521,20 @@
       "screenshot": "shell-390x844.png"
     },
     {
+      "step": "  [125% scaling, emulated] the shell fits without horizontal scrolling",
+      "passed": true,
+      "overflow": false,
+      "screenshot": "shell-scale-125.png",
+      "note": "browser-emulated device scale factor; this machine reports 96 DPI and its Windows scaling was not changed"
+    },
+    {
+      "step": "  [150% scaling, emulated] the shell fits without horizontal scrolling",
+      "passed": true,
+      "overflow": false,
+      "screenshot": "shell-scale-150.png",
+      "note": "browser-emulated device scale factor; this machine reports 96 DPI and its Windows scaling was not changed"
+    },
+    {
       "step": "Smart Scan opens with a source to import from",
       "passed": true
     },
@@ -658,8 +672,8 @@
     {
       "step": "two instances of one document type are told apart",
       "passed": true,
-      "instances": "Passport 2015 (old) passport_like Superseded \u00b7 superseded \u00b7 v:8fe54259Select as current active expired superseded archived || Passport 2021 (current) passport_like Current \u00b7 active \u00b7 v:80d6591cSelect as current active expired superseded archived",
-      "profile": "d413c200"
+      "instances": "Passport 2015 (old) passport_like Superseded \u00b7 superseded \u00b7 v:00de5254Select as current active expired superseded archived || Passport 2021 (current) passport_like Current \u00b7 active \u00b7 v:514c089dSelect as current active expired superseded archived",
+      "profile": "f73995dd"
     },
     {
       "step": "a document-scoped value names the instance it came from",
@@ -839,6 +853,8 @@
     "shell-dark-en.png",
     "shell-light-bn.png",
     "shell-light-en.png",
+    "shell-scale-125.png",
+    "shell-scale-150.png",
     "templates-1366x768.png",
     "vault-grid.png"
   ],
@@ -853,9 +869,9 @@
         "Recent activity"
       ],
       "requests": [
-        ":57660/api/v1/mobile/incoming",
-        ":57660/api/v1/system/audit",
-        ":57660/api/v1/system/jobs"
+        ":57775/api/v1/mobile/incoming",
+        ":57775/api/v1/system/audit",
+        ":57775/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 829,
@@ -873,8 +889,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/scan/presets"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -890,7 +906,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":57660/api/v1/documents"
+        ":57775/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -908,7 +924,7 @@
         "Operation"
       ],
       "requests": [
-        ":57660/api/v1/documents"
+        ":57775/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -924,8 +940,8 @@
         "Documents"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/documents?search="
+        ":57775/api/v1/documents",
+        ":57775/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 747,
@@ -941,8 +957,8 @@
         "Profiles"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -960,10 +976,10 @@
         "Cases"
       ],
       "requests": [
-        ":57660/api/v1/cases",
-        ":57660/api/v1/cases/templates",
-        ":57660/api/v1/documents",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/cases",
+        ":57775/api/v1/cases/templates",
+        ":57775/api/v1/documents",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -979,9 +995,9 @@
         "Fill form"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/forms/templates",
-        ":57660/api/v1/profiles"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/forms/templates",
+        ":57775/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -999,8 +1015,8 @@
         "New template"
       ],
       "requests": [
-        ":57660/api/v1/profiles",
-        ":57660/api/v1/templates"
+        ":57775/api/v1/profiles",
+        ":57775/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -1018,8 +1034,8 @@
         "Workflow"
       ],
       "requests": [
-        ":57660/api/v1/documents",
-        ":57660/api/v1/templates/recipes"
+        ":57775/api/v1/documents",
+        ":57775/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -1037,11 +1053,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":57660/api/v1/mobile/incoming",
-        ":57660/api/v1/mobile/lan",
-        ":57660/api/v1/mobile/pairings",
-        ":57660/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":57660/api/v1/scanner/devices"
+        ":57775/api/v1/mobile/incoming",
+        ":57775/api/v1/mobile/lan",
+        ":57775/api/v1/mobile/pairings",
+        ":57775/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":57775/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -1059,7 +1075,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":57660/api/v1/admin/collections"
+        ":57775/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -1075,7 +1091,7 @@
         "Jobs"
       ],
       "requests": [
-        ":57660/api/v1/system/jobs"
+        ":57775/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -1091,7 +1107,7 @@
         "Audit"
       ],
       "requests": [
-        ":57660/api/v1/system/audit"
+        ":57775/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -1109,7 +1125,7 @@
         "OCR"
       ],
       "requests": [
-        ":57660/api/v1/admin/settings"
+        ":57775/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
@@ -1126,7 +1142,7 @@
         "Two-step sign-in"
       ],
       "requests": [
-        ":57660/api/v1/auth/mfa/status"
+        ":57775/api/v1/auth/mfa/status"
       ],
       "nameless_controls": 0,
       "text_chars": 547,
@@ -1135,5 +1151,5 @@
       "exceptions": []
     }
   },
-  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-DpdxfRzd.css                      24.14 kB \u00e2\u201d\u201a gzip:  5.59 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/SecurityWorkspace-DMM-yYCx.js            3.41 kB \u00e2\u201d\u201a gzip:  1.18 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-BkVRPZZH.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.29 kB\ndist/assets/OcrStudio-B0utgcjs.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-DmsWODCM.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-k42-Jhem.js                      255.74 kB \u00e2\u201d\u201a gzip: 80.11 kB\ndist/assets/pdf-BfRc_0ec.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.67s"
+  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-DpdxfRzd.css                      24.14 kB \u00e2\u201d\u201a gzip:  5.59 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/SecurityWorkspace-DMM-yYCx.js            3.41 kB \u00e2\u201d\u201a gzip:  1.18 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-BkVRPZZH.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.29 kB\ndist/assets/OcrStudio-B0utgcjs.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-DmsWODCM.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-k42-Jhem.js                      255.74 kB \u00e2\u201d\u201a gzip: 80.11 kB\ndist/assets/pdf-BfRc_0ec.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.29s"
 }

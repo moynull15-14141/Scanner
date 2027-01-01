@@ -694,6 +694,32 @@ def main() -> int:
                 not state["horizontal_overflow"],
                 overflow=state["horizontal_overflow"],
                 buttons=len(state["buttons"]), screenshot=shot.name)
+        # Display scaling. This machine reports 96 DPI with no per-monitor
+        # override, so 100% is the only scaling it offers and changing the
+        # Windows setting is not authorised. What IS measurable is the
+        # effect scaling has on the rendered layout, which a Chromium app
+        # receives as a device scale factor -- so 125% and 150% are
+        # EMULATED here and labelled as emulated. This is frontend
+        # evidence about layout, not evidence that the owner's desktop at
+        # 150% looks like this.
+        for factor in (1.25, 1.5):
+            browser.send("Emulation.setDeviceMetricsOverride", {
+                "width": 1366, "height": 768, "deviceScaleFactor": factor,
+                "mobile": False}, session=session)
+            time.sleep(0.8)
+            state = ui.state()
+            shot = SHOTS / f"shell-scale-{int(factor * 100)}.png"
+            browser.screenshot(session, str(shot))
+            journal.step(
+                f"  [{int(factor * 100)}% scaling, emulated] the shell "
+                "fits without horizontal scrolling",
+                not state["horizontal_overflow"],
+                overflow=state["horizontal_overflow"],
+                screenshot=shot.name,
+                note="browser-emulated device scale factor; this machine "
+                     "reports 96 DPI and its Windows scaling was not "
+                     "changed")
+
         browser.send("Emulation.setDeviceMetricsOverride", {
             "width": 1366, "height": 768, "deviceScaleFactor": 1,
             "mobile": False}, session=session)
