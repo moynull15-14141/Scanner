@@ -207,6 +207,43 @@ def _readable_png() -> bytes:
     return buffer.getvalue()
 
 
+def build_two_instance_subject(app) -> dict:
+    """A person holding two passports: one current, one superseded.
+
+    Section 11 is written about exactly this case, and it cannot be shown
+    with one document. The API enforces one current instance per document
+    type -- select-current is exclusive -- so the second link is made
+    current first and then the first one is, which leaves the second one
+    not current; its lifecycle is then set to superseded, which is the state
+    an operator would actually record.
+    """
+    status, created = app.post("/api/v1/profiles", {
+        "display_name": "Two Passport Subject", "fields": {}})
+    if status not in (200, 201):
+        raise RuntimeError(f"profile create failed: {status} {created}")
+    profile_id = created["id"]
+    old_link = app.attach_passport(
+        profile_id, title="Passport 2015 (old)", current=True)
+    new_link = app.attach_passport(
+        profile_id, title="Passport 2021 (current)", current=True)
+    app.post(f"/api/v1/profiles/{profile_id}/documents/{old_link}/lifecycle",
+             {"status": "superseded"})
+    status, detail = app.post(
+        f"/api/v1/profiles/{profile_id}/fields",
+        {"field_key": "document_number", "value": "BX0481927",
+         "scope": "document", "link_id": new_link})
+    if status not in (200, 201):
+        raise RuntimeError(f"field create failed: {status} {detail}")
+    for field in detail.get("fields", []):
+        if field["field_key"] == "document_number":
+            app.post(f"/api/v1/profiles/{profile_id}/fields/"
+                     f"{field['id']}/verify",
+                     {"justification": "synthetic verification for the "
+                                       "REC-08 instance journey"})
+    return {"profile_id": profile_id, "current": new_link,
+            "superseded": old_link}
+
+
 def shoot(ui, browser, session, name: str) -> str:
     """Photograph the running page, named for the step it belongs to."""
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -318,9 +355,20 @@ def main() -> int:
     try:
         app.start()
         app.sign_in()
+        first = None
         for name in ("synthetic-page-one.png", "synthetic-page-two.png"):
-            app.upload(f"/api/v1/documents?filename={name}&title={name}"
-                       f"&storage_area=persistent", _png())
+            status, created = app.upload(
+                f"/api/v1/documents?filename={name}&title={name}"
+                f"&storage_area=persistent", _png())
+            if first is None and status in (200, 201):
+                first = created["id"]
+        # Two derivatives, so "version history" has a history to show. One
+        # version is not a history, and a run that showed one row was not
+        # evidence that earlier versions can be reached.
+        for step_no, label in ((2, "deskew"), (3, "contrast")):
+            app.upload(f"/api/v1/documents/{first}/versions"
+                       f"?filename=page-v{step_no}.png&operation={label}",
+                       _png(f"SYNTHETIC PAGE -- {label.upper()}"))
 
         info = browser.launch()
         journal.step("the browser launched", True,
@@ -632,7 +680,7 @@ def main() -> int:
         # ---------------------------------------------------------------
         # 5. The synthetic workflow, each step asserted.
         # ---------------------------------------------------------------
-        journey(ui, browser, session, journal, port)
+        journey(ui, browser, session, journal, port, app)
 
         # ---------------------------------------------------------------
         # 6. Negative tests.
@@ -662,7 +710,8 @@ def main() -> int:
     return 0 if journal.ok else 1
 
 
-def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
+def journey(ui: Ui, browser, session, journal: Journal, port: int,
+            app) -> None:
     """The document journey, clicked rather than described."""
     # --- import -----------------------------------------------------
     ui.click_nav("scan")
@@ -960,10 +1009,139 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
                  documents_before=before_docs, documents_after=after_docs)
     shoot(ui, browser, session, "pdf-saved-derivative")
 
+    # --- section 11: the vault, and which instance a value came from ----
+    ui.click_nav("documents")
+    ui.wait_for("document.querySelector('main table tbody tr')", 20)
+    all_rows = ui.js("document.querySelectorAll('main table tbody tr').length")
+    ui.js("""
+      (() => {
+        const sel = Array.from(document.querySelectorAll('main select'))
+          .find(s => Array.from(s.options).some(
+            o => o.value === 'temporary') && s.value === '');
+        if (!sel) return false;
+        sel.value = 'temporary';
+        sel.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""")
+    time.sleep(1.0)
+    filtered_rows = ui.js(
+        "document.querySelectorAll('main table tbody tr').length")
+    journal.step("a vault filter actually narrows the list",
+                 (all_rows or 0) > 0 and (filtered_rows or 0) < (all_rows or 0),
+                 rows_unfiltered=all_rows, rows_filtered=filtered_rows,
+                 note="the filter goes to the server, which already "
+                      "supported it; nothing is thinned in the browser")
+
+    ui.js("""
+      (() => {
+        const sel = Array.from(document.querySelectorAll('main select'))
+          .find(s => s.value === 'temporary');
+        if (!sel) return false;
+        sel.value = 'persistent';
+        sel.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""")
+    time.sleep(1.0)
+    persistent_rows = ui.js(
+        "document.querySelectorAll('main table tbody tr').length")
+    journal.step("the filter discriminates, rather than merely emptying",
+                 (persistent_rows or 0) >= 1
+                 and (persistent_rows or 0) == (all_rows or 0),
+                 rows_persistent=persistent_rows, rows_all=all_rows,
+                 note="a filter that returns nothing for every value would "
+                      "satisfy a 'fewer rows' check; this one keeps the "
+                      "matching documents and drops only the rest")
+    ui.js("""
+      (() => {
+        const sel = Array.from(document.querySelectorAll('main select'))
+          .find(s => s.value === 'persistent'
+                     && Array.from(s.options).some(o => o.value === ''));
+        if (!sel) return false;
+        sel.value = '';
+        sel.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""")
+    time.sleep(1.0)
+    # The row that actually has a history, not whichever row is first:
+    # clicking the top row found a one-version PDF and reported that version
+    # history does not work.
+    ui.js("""
+      (() => {
+        const row = Array.from(document.querySelectorAll('main table tbody tr'))
+          .find(r => r.innerText.includes('synthetic-page-one.png'));
+        if (!row) return false;
+        const b = Array.from(row.querySelectorAll('button'))
+          .find(x => x.textContent.includes('Version history'));
+        if (!b) return false;
+        b.click();
+        return true;
+      })()""")
+    versions_shown = ui.wait_for(
+        "document.querySelectorAll('.version-list li').length >= 3", 15)
+    journal.step("a document's earlier versions can be seen",
+                 versions_shown,
+                 versions=ui.js(
+                     "document.querySelectorAll('.version-list li').length"),
+                 operations=ui.js(
+                     "Array.from(document.querySelectorAll("
+                     "'.version-list li')).map(li => li.innerText).join(' | ')"
+                 ),
+                 note="the vault showed 'v3' and no way to see v1 or v2")
+
+    ui.click_text("Grid")
+    grid = ui.wait_for("document.querySelector('.vault-grid .candidate')", 10)
+    journal.step("the vault has a grid view as well as a list",
+                 grid,
+                 cards=ui.js(
+                     "document.querySelectorAll('.vault-grid .candidate')"
+                     ".length"))
+    shoot(ui, browser, session, "vault-grid")
+    ui.click_text("List")
+
     ui.click_nav("profiles")
     profiles_ready = ui.wait_for("document.querySelector('main input')", 12)
     journal.step("the profile workspace opens with a way to create one",
                  profiles_ready)
+
+    # A person with two document instances of the same type: one current,
+    # one superseded. §11 asks that the interface say which is which, and
+    # that a document-scoped value name the instance it came from.
+    two = build_two_instance_subject(app)
+    ui.js("location.reload()")
+    time.sleep(1.5)
+    ui.click_nav("profiles")
+    ui.wait_for("document.querySelector('main .controls button')", 15)
+    opened_person = ui.js("""
+      (() => {
+        const b = Array.from(document.querySelectorAll('main button'))
+          .find(x => (x.textContent || '').includes('Two Passport Subject'));
+        if (!b) return false;
+        b.click();
+        return true;
+      })()""")
+    ui.wait_for("document.querySelector('.instance-list li')", 20)
+    instance_text = ui.js(
+        "Array.from(document.querySelectorAll('.instance-list li'))"
+        ".map(li => li.innerText.split(String.fromCharCode(10))"
+        ".join(' ')).join(' || ')") or ""
+    journal.step("two instances of one document type are told apart",
+                 bool(opened_person)
+                 and "Current" in instance_text
+                 and ("Superseded" in instance_text
+                      or "Not current" in instance_text),
+                 instances=instance_text[:300],
+                 profile=two["profile_id"][:8])
+
+    field_text = ui.js(
+        "Array.from(document.querySelectorAll('main .candidate .badges'))"
+        ".map(b => b.innerText.split(String.fromCharCode(10))"
+        ".join(' ')).join(' || ')") or ""
+    journal.step("a document-scoped value names the instance it came from",
+                 "From document" in field_text,
+                 badges=field_text[:300],
+                 note="section 11: values are never reused across instances, "
+                      "and the interface has to show which one is in play")
+    shoot(ui, browser, session, "profile-instances")
 
     ui.click_nav("cases")
     case_form = ui.wait_for(

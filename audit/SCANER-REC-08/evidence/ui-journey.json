@@ -22,12 +22,12 @@
         "Recent activity"
       ],
       "requests": [
-        ":53004/api/v1/mobile/incoming",
-        ":53004/api/v1/system/audit",
-        ":53004/api/v1/system/jobs"
+        ":54370/api/v1/mobile/incoming",
+        ":54370/api/v1/system/audit",
+        ":54370/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
-      "text_chars": 717,
+      "text_chars": 829,
       "failed_requests": "(none)",
       "screenshot": "dashboard-1366x768.png",
       "exceptions": []
@@ -44,8 +44,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/scan/presets"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -63,7 +63,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":53004/api/v1/documents"
+        ":54370/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -83,7 +83,7 @@
         "Operation"
       ],
       "requests": [
-        ":53004/api/v1/documents"
+        ":54370/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -94,17 +94,18 @@
     {
       "step": "  [documents] opened, every control has an accessible name",
       "passed": true,
-      "buttons": 12,
+      "buttons": 16,
       "inputs": 3,
-      "selects": 1,
+      "selects": 3,
       "headings": [
         "Documents"
       ],
       "requests": [
-        ":53004/api/v1/documents?search="
+        ":54370/api/v1/documents",
+        ":54370/api/v1/documents?search="
       ],
       "nameless_controls": 0,
-      "text_chars": 549,
+      "text_chars": 747,
       "failed_requests": "(none)",
       "screenshot": "documents-1366x768.png",
       "exceptions": []
@@ -119,8 +120,8 @@
         "Profiles"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -140,10 +141,10 @@
         "Cases"
       ],
       "requests": [
-        ":53004/api/v1/cases",
-        ":53004/api/v1/cases/templates",
-        ":53004/api/v1/documents",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/cases",
+        ":54370/api/v1/cases/templates",
+        ":54370/api/v1/documents",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -161,9 +162,9 @@
         "Fill form"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/forms/templates",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/forms/templates",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -183,8 +184,8 @@
         "New template"
       ],
       "requests": [
-        ":53004/api/v1/profiles",
-        ":53004/api/v1/templates"
+        ":54370/api/v1/profiles",
+        ":54370/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -204,8 +205,8 @@
         "Workflow"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/templates/recipes"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -225,11 +226,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":53004/api/v1/mobile/incoming",
-        ":53004/api/v1/mobile/lan",
-        ":53004/api/v1/mobile/pairings",
-        ":53004/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":53004/api/v1/scanner/devices"
+        ":54370/api/v1/mobile/incoming",
+        ":54370/api/v1/mobile/lan",
+        ":54370/api/v1/mobile/pairings",
+        ":54370/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":54370/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -249,7 +250,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":53004/api/v1/admin/collections"
+        ":54370/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -267,7 +268,7 @@
         "Jobs"
       ],
       "requests": [
-        ":53004/api/v1/system/jobs"
+        ":54370/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -285,10 +286,10 @@
         "Audit"
       ],
       "requests": [
-        ":53004/api/v1/system/audit"
+        ":54370/api/v1/system/audit"
       ],
       "nameless_controls": 0,
-      "text_chars": 689,
+      "text_chars": 953,
       "failed_requests": "(none)",
       "screenshot": "audit-1366x768.png",
       "exceptions": []
@@ -305,7 +306,7 @@
         "OCR"
       ],
       "requests": [
-        ":53004/api/v1/admin/settings"
+        ":54370/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
@@ -332,7 +333,7 @@
       "passed": true,
       "theme": "light",
       "bangla_characters": 5,
-      "latin_words": 68,
+      "latin_words": 72,
       "screenshot": "shell-light-en.png"
     },
     {
@@ -368,7 +369,7 @@
       "passed": true,
       "theme": "dark",
       "bangla_characters": 5,
-      "latin_words": 68,
+      "latin_words": 72,
       "screenshot": "shell-dark-en.png"
     },
     {
@@ -404,7 +405,7 @@
       "passed": true,
       "theme": "light",
       "bangla_characters": 320,
-      "latin_words": 21,
+      "latin_words": 25,
       "screenshot": "shell-light-bn.png"
     },
     {
@@ -440,7 +441,7 @@
       "passed": true,
       "theme": "dark",
       "bangla_characters": 320,
-      "latin_words": 21,
+      "latin_words": 25,
       "screenshot": "shell-dark-bn.png"
     },
     {
@@ -606,8 +607,46 @@
       "documents_after": 5
     },
     {
+      "step": "a vault filter actually narrows the list",
+      "passed": true,
+      "rows_unfiltered": 5,
+      "rows_filtered": 0,
+      "note": "the filter goes to the server, which already supported it; nothing is thinned in the browser"
+    },
+    {
+      "step": "the filter discriminates, rather than merely emptying",
+      "passed": true,
+      "rows_persistent": 5,
+      "rows_all": 5,
+      "note": "a filter that returns nothing for every value would satisfy a 'fewer rows' check; this one keeps the matching documents and drops only the rest"
+    },
+    {
+      "step": "a document's earlier versions can be seen",
+      "passed": true,
+      "versions": 3,
+      "operations": "v3 \u00b7 contrast \u00b7 image/png \u00b7 6649 B | v2 \u00b7 deskew \u00b7 image/png \u00b7 6847 B | v1 \u00b7 original \u00b7 image/png \u00b7 7013 B",
+      "note": "the vault showed 'v3' and no way to see v1 or v2"
+    },
+    {
+      "step": "the vault has a grid view as well as a list",
+      "passed": true,
+      "cards": 5
+    },
+    {
       "step": "the profile workspace opens with a way to create one",
       "passed": true
+    },
+    {
+      "step": "two instances of one document type are told apart",
+      "passed": true,
+      "instances": "Passport 2015 (old) passport_like Superseded \u00b7 superseded \u00b7 v:49b26a18Select as current active expired superseded archived || Passport 2021 (current) passport_like Current \u00b7 active \u00b7 v:6df4aba6Select as current active expired superseded archived",
+      "profile": "7e688cb2"
+    },
+    {
+      "step": "a document-scoped value names the instance it came from",
+      "passed": true,
+      "badges": "From document: Passport 2021 (current) Current Human verified",
+      "note": "section 11: values are never reused across instances, and the interface has to show which one is in play"
     },
     {
       "step": "a case created through the form appears in the list",
@@ -633,7 +672,7 @@
     {
       "step": "the audit workspace shows the events this run generated",
       "passed": true,
-      "rows": 18,
+      "rows": 20,
       "note": "these rows are this journey's own actions, which is why they are evidence that the journey happened"
     },
     {
@@ -690,6 +729,7 @@
     "pdf-1366x768.png",
     "pdf-saved-derivative.png",
     "pdf-viewer.png",
+    "profile-instances.png",
     "profiles-1366x768.png",
     "scan-1366x768.png",
     "settings-1366x768.png",
@@ -701,7 +741,8 @@
     "shell-dark-en.png",
     "shell-light-bn.png",
     "shell-light-en.png",
-    "templates-1366x768.png"
+    "templates-1366x768.png",
+    "vault-grid.png"
   ],
   "captured": {
     "dashboard": {
@@ -714,12 +755,12 @@
         "Recent activity"
       ],
       "requests": [
-        ":53004/api/v1/mobile/incoming",
-        ":53004/api/v1/system/audit",
-        ":53004/api/v1/system/jobs"
+        ":54370/api/v1/mobile/incoming",
+        ":54370/api/v1/system/audit",
+        ":54370/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
-      "text_chars": 717,
+      "text_chars": 829,
       "failed_requests": "(none)",
       "screenshot": "dashboard-1366x768.png",
       "exceptions": []
@@ -734,8 +775,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/scan/presets"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -751,7 +792,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":53004/api/v1/documents"
+        ":54370/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -769,7 +810,7 @@
         "Operation"
       ],
       "requests": [
-        ":53004/api/v1/documents"
+        ":54370/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -778,17 +819,18 @@
       "exceptions": []
     },
     "documents": {
-      "buttons": 12,
+      "buttons": 16,
       "inputs": 3,
-      "selects": 1,
+      "selects": 3,
       "headings": [
         "Documents"
       ],
       "requests": [
-        ":53004/api/v1/documents?search="
+        ":54370/api/v1/documents",
+        ":54370/api/v1/documents?search="
       ],
       "nameless_controls": 0,
-      "text_chars": 549,
+      "text_chars": 747,
       "failed_requests": "(none)",
       "screenshot": "documents-1366x768.png",
       "exceptions": []
@@ -801,8 +843,8 @@
         "Profiles"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -820,10 +862,10 @@
         "Cases"
       ],
       "requests": [
-        ":53004/api/v1/cases",
-        ":53004/api/v1/cases/templates",
-        ":53004/api/v1/documents",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/cases",
+        ":54370/api/v1/cases/templates",
+        ":54370/api/v1/documents",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -839,9 +881,9 @@
         "Fill form"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/forms/templates",
-        ":53004/api/v1/profiles"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/forms/templates",
+        ":54370/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -859,8 +901,8 @@
         "New template"
       ],
       "requests": [
-        ":53004/api/v1/profiles",
-        ":53004/api/v1/templates"
+        ":54370/api/v1/profiles",
+        ":54370/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -878,8 +920,8 @@
         "Workflow"
       ],
       "requests": [
-        ":53004/api/v1/documents",
-        ":53004/api/v1/templates/recipes"
+        ":54370/api/v1/documents",
+        ":54370/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -897,11 +939,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":53004/api/v1/mobile/incoming",
-        ":53004/api/v1/mobile/lan",
-        ":53004/api/v1/mobile/pairings",
-        ":53004/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":53004/api/v1/scanner/devices"
+        ":54370/api/v1/mobile/incoming",
+        ":54370/api/v1/mobile/lan",
+        ":54370/api/v1/mobile/pairings",
+        ":54370/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":54370/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -919,7 +961,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":53004/api/v1/admin/collections"
+        ":54370/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -935,7 +977,7 @@
         "Jobs"
       ],
       "requests": [
-        ":53004/api/v1/system/jobs"
+        ":54370/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -951,10 +993,10 @@
         "Audit"
       ],
       "requests": [
-        ":53004/api/v1/system/audit"
+        ":54370/api/v1/system/audit"
       ],
       "nameless_controls": 0,
-      "text_chars": 689,
+      "text_chars": 953,
       "failed_requests": "(none)",
       "screenshot": "audit-1366x768.png",
       "exceptions": []
@@ -969,7 +1011,7 @@
         "OCR"
       ],
       "requests": [
-        ":53004/api/v1/admin/settings"
+        ":54370/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
@@ -978,5 +1020,5 @@
       "exceptions": []
     }
   },
-  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-Cgu78ym2.css                      23.68 kB \u00e2\u201d\u201a gzip:  5.51 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-K7FMLsnn.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.30 kB\ndist/assets/OcrStudio-SbPi5O-V.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-Dd-2_ym4.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-DqTtlf14.js                      245.41 kB \u00e2\u201d\u201a gzip: 76.77 kB\ndist/assets/pdf-rePGxwGX.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.68s"
+  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-DpdxfRzd.css                      24.14 kB \u00e2\u201d\u201a gzip:  5.59 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-xns8wC9G.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.30 kB\ndist/assets/OcrStudio-DqsXZTbL.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-G-dg_9vO.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-VZIzrul-.js                      250.51 kB \u00e2\u201d\u201a gzip: 78.19 kB\ndist/assets/pdf-Df<owner>SyOM.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.91s"
 }

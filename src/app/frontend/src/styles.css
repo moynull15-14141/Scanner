@@ -855,3 +855,16 @@ button.stat:hover { border-color: var(--accent); background: var(--surface-hover
 .thumb-strip .thumb.viewing { border-color: var(--accent); }
 .thumb-strip .thumb.chosen { outline: 2px solid var(--ok);
                              outline-offset: 1px; }
+
+/* --- vault and profile instances (§11) ---------------------------------- */
+.vault-grid { display: grid; gap: var(--s3);
+              grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.version-list, .instance-list { list-style: none; padding: 0;
+                                display: flex; flex-direction: column;
+                                gap: var(--s2); }
+.version-list li { font-size: var(--text-sm); color: var(--text-muted);
+                   border-left: 2px solid var(--border);
+                   padding-left: var(--s2); }
+.instance-list li { border: var(--border-width) solid var(--border);
+                    border-radius: var(--radius); padding: var(--s3);
+                    background: var(--bg-raised); }

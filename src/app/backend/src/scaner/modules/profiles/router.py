@@ -130,17 +130,36 @@ def _detail(db, profile: Profile) -> dict:
         ProfileField.profile_id == profile.id)).all()
     links = db.scalars(select(ProfileDocumentLink).where(
         ProfileDocumentLink.profile_id == profile.id)).all()
+    # The same descriptors the browser panel and Quick Insert show, from the
+    # one function that works them out. Section 11 wants a person with two
+    # passports to see which is current, which is expired and which has been
+    # superseded, and a document-scoped value to name the instance it came
+    # from; neither was visible here, where the only clue was eight
+    # characters of a document id. A second implementation of "which
+    # instance is current" is exactly what the shared-engine rule forbids.
+    from scaner.modules.integration.contract import describe_instances
+    described = describe_instances(db, profile=profile)
     history = db.scalars(select(ProfileFieldHistory).where(
         ProfileFieldHistory.profile_id == profile.id)
         .order_by(ProfileFieldHistory.created_at.desc()).limit(100)).all()
     return {"id": profile.id, "display_name": profile.display_name,
             "status": profile.status, "version": profile.version,
-            "fields": [_serialize_field(f) for f in fields],
+            "fields": [{**_serialize_field(f),
+                        "document_title": described.get(
+                            f.link_id or "", {}).get("document_title", ""),
+                        "document_state": described.get(
+                            f.link_id or "", {}).get("state", "")}
+                       for f in fields],
             "documents": [{"id": link.id, "document_id": link.document_id,
                            "version_id": link.version_id,
                            "document_type": link.document_type,
                            "role": link.role, "status": link.status,
                            "is_current": link.is_current,
+                           "document_title": described.get(
+                               link.id, {}).get("document_title", ""),
+                           "state": described.get(link.id, {}).get("state", ""),
+                           "expires_at": described.get(
+                               link.id, {}).get("expires_at"),
                            "identity_result_id": link.identity_result_id}
                           for link in links],
             "history": [{"field_key": h.field_key, "action": h.action,

@@ -4,11 +4,13 @@ import type { Strings } from "./i18n";
 
 interface Field { id: string; field_key: string; scope: string;
   link_id: string | null; value: string; status: string;
-  human_verified: boolean; autofill_eligible: boolean }
+  human_verified: boolean; autofill_eligible: boolean;
+  document_title?: string; document_state?: string }
 interface ProfileDetail { id: string; display_name: string; fields: Field[];
   documents: { id: string; document_id: string; version_id: string;
     document_type: string; role: string; status: string;
-    is_current: boolean }[];
+    is_current: boolean; document_title?: string; state?: string;
+    expires_at?: string | null }[];
   history: { field_key: string; action: string }[] }
 
 /** The label for a field key, or the key itself when this build has no
@@ -17,6 +19,19 @@ interface ProfileDetail { id: string; display_name: string; fields: Field[];
 function fieldLabel(t: Strings, key: string): string {
   const label = t[`field_${key}` as keyof Strings];
   return label ?? key;
+}
+
+/** Which instance this is, in one word the operator can act on. §11 asks
+ *  for current, expired and superseded to be distinguishable; the server
+ *  works the state out once, in the shared descriptor, and this only
+ *  colours it. */
+function stateBadge(t: Strings, state: string | undefined) {
+  const word = { current: t.currentDoc, expired: t.expiredDoc,
+    superseded: t.supersededDoc, not_current: t.notCurrentDoc
+  }[state || ""] || state || "";
+  const tone = { current: "badge-ok", expired: "badge-danger",
+    superseded: "badge-warn" }[state || ""] || "";
+  return word ? <span className={"badge " + tone}>{word}</span> : null;
 }
 
 export default function Profiles({ t }: { t: Strings }) {
@@ -80,7 +95,18 @@ export default function Profiles({ t }: { t: Strings }) {
         <div className="candidate-list">
           {detail.fields.map((f) => (
             <div key={f.id} className="candidate">
-              <strong>{fieldLabel(t, f.field_key)}</strong>
+              <div className="field-head">
+                <strong>{fieldLabel(t, f.field_key)}</strong>
+                <span className="badges">
+                  {f.scope === "document"
+                    ? <><span className="badge badge-info">
+                        {t.fromDocument}: {f.document_title || "—"}</span>
+                      {stateBadge(t, f.document_state)}</>
+                    : <span className="badge">{t.personLevelValue}</span>}
+                  {f.human_verified &&
+                    <span className="badge badge-ok">{t.verified}</span>}
+                </span>
+              </div>
               <span>{f.value} <button onClick={() =>
                 navigator.clipboard?.writeText(f.value)}>{t.copy}</button></span>
               <small>{f.scope === "person" ? t.personField : t.documentField}
@@ -92,10 +118,16 @@ export default function Profiles({ t }: { t: Strings }) {
         <h4>{t.linkedDocuments} ({detail.documents.length})</h4>
         {readiness && <p>{t.readiness}: {readiness.reusable_count}/
           {readiness.total_fields} {t.reusable}</p>}
-        <ul>{detail.documents.map((d) => (
-          <li key={d.id}>{d.document_type} {d.role} · {d.status}
-            {d.is_current ? ` · ${t.current} ✓` : ""}
-            {" "}· {d.document_id.slice(0, 8)} · v:{d.version_id.slice(0, 8)}
+        <p><small>{t.instanceNote}</small></p>
+        <ul className="instance-list">{detail.documents.map((d) => (
+          <li key={d.id}>
+            <strong>{d.document_title || d.document_id.slice(0, 8)}</strong>
+            {" "}<span className="badge">{d.document_type}</span>
+            {" "}{stateBadge(t, d.state)}
+            {d.expires_at && <span className="badge badge-warn">
+              {t.expiresOn} {String(d.expires_at).slice(0, 10)}</span>}
+            <br /><small>{d.role} · {d.status} ·
+              v:{d.version_id.slice(0, 8)}</small>
             <button disabled={d.status !== "active"} onClick={async () => setDetail(await api<ProfileDetail>(
               `/api/v1/profiles/${detail.id}/documents/${d.id}/select-current`,
               { method: "POST" }))}>{t.selectCurrent}</button>
