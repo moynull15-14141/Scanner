@@ -1,0 +1,139 @@
+{
+  "steps": [
+    {
+      "step": "package validates with the side panel declared",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "side_panel": {
+        "default_path": "popup.html"
+      }
+    },
+    {
+      "step": "the real field policy was fetched from SCANER",
+      "passed": true,
+      "patterns": 5,
+      "field_types": [
+        "/Sig",
+        "signature"
+      ]
+    },
+    {
+      "step": "extension loaded",
+      "passed": true,
+      "mechanism": "--load-extension",
+      "extension_id": "nkmfhbjmanmpignmmmjceemdmfmaoeof"
+    },
+    {
+      "step": "the extension's service worker is running",
+      "passed": true,
+      "mechanism": "--load-extension",
+      "targets": [
+        "service_worker:chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+        "service_worker:chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.",
+        "service_worker:chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+        "service_worker:chrome-extension://nkmfhbjmanmpignmmmjceemdmfmaoeof/background.js",
+        "page:about:blank",
+        "background_page:chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_backgro",
+        "background_page:chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_backgro",
+        "background_page:chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_backgro",
+        "background_page:chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_backgro"
+      ]
+    },
+    {
+      "step": "the extension page has its privileged APIs",
+      "passed": true,
+      "extension_id": "nkmfhbjmanmpignmmmjceemdmfmaoeof",
+      "attempts": 1,
+      "url": "chrome-extension://nkmfhbjmanmpignmmmjceemdmfmaoeof/popup.html",
+      "chrome_keys": "loadTimes,csi,action,dom,extension,i18n,management,permissions,runtime,scripting,sidePanel,storage,tabs,windows",
+      "title": "SCANER Autofill"
+    },
+    {
+      "step": "the content script detected the form",
+      "passed": true,
+      "injection": "OK",
+      "controls": 28,
+      "policy_loaded": true
+    },
+    {
+      "step": "the affordance offers this field and all matched fields",
+      "passed": true,
+      "buttons": [
+        "Fill this field",
+        "Fill all matched (16)"
+      ],
+      "node_count": 1
+    },
+    {
+      "step": "no confirm button is placed in the page (F-BRW-008)",
+      "passed": true,
+      "panel_text": "SCANERFill this fieldFill all matched (16)"
+    },
+    {
+      "step": "nothing is offered for a blocked control",
+      "passed": true,
+      "offered_for": {
+        "pw": false,
+        "otp": false,
+        "captcha": false,
+        "sig": false,
+        "consent": false,
+        "declaration": false
+      }
+    },
+    {
+      "step": "twenty appearances produced one node, not twenty",
+      "passed": true,
+      "nodes": 1
+    },
+    {
+      "step": "clicking Fill this field hands the request to the panel",
+      "passed": true,
+      "affordance_visible": true,
+      "button": "Fill this field",
+      "refused": "no",
+      "affordance_says": "Open SCANER from the toolbar to continueFill this fieldFill all matched (16)",
+      "intent_mode": "one",
+      "intent_has_no_value": true
+    },
+    {
+      "step": "the handover carries a field and an origin, no value",
+      "passed": true,
+      "keys": [
+        "at",
+        "fingerprint",
+        "key",
+        "mode",
+        "origin",
+        "tabId"
+      ]
+    },
+    {
+      "step": "a refused panel-open is disclosed, not swallowed",
+      "passed": true,
+      "affordance_says": "Open SCANER from the toolbar to continueFill this fieldFill all matched (16)",
+      "note": "synthesised clicks are not a user gesture; an operator-witnessed open is an owner action"
+    },
+    {
+      "step": "a click dispatched by page script is ignored",
+      "passed": true,
+      "page_script_result": null
+    },
+    {
+      "step": "a material form change retires the suggestion",
+      "passed": true,
+      "visible_before": true,
+      "hidden_after": true
+    },
+    {
+      "step": "single-page navigation retires the suggestion",
+      "passed": true,
+      "hidden_after": true
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "scratch": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-inline-msedge-itmmlcnn",
+  "kept": false
+}

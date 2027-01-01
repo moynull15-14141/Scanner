@@ -35,6 +35,9 @@ const state = {
   frameId: 0,
   selected: new Set(),
   previewed: null,
+  /* An intent handed over by the inline affordance, applied once the fields
+     are detected. */
+  intent: null,
   /* Which document instance the operator picked, "" meaning they have not
      picked one. A person can hold two passports; SCANER refuses to choose
      between them, so this is how the operator does it. */
@@ -212,6 +215,10 @@ async function chooseProfile(profile) {
   }
   renderDocuments();
   if (state.detection) renderFields();
+  // Opened from the page: the operator has already said which field and which
+  // workflow, so the one remaining step before they see a proposal is reading
+  // the form. Detecting is read-only and changes nothing on the page.
+  if (state.intent && !state.detection) await detect();
 }
 
 /* ----------------------------------------------------- document instances */
@@ -426,7 +433,52 @@ async function detect() {
   }
 
   renderFields();
+  applyPanelIntent();
   show("preview-section", true);
+}
+
+/* The panel opened from the page rather than the toolbar.
+ *
+ * The inline affordance records which control the operator was in and which
+ * workflow they chose. That is a *selection*, not an approval: the panel
+ * still proposes, still shows where each value came from and still waits for
+ * the confirm button. An intent is read once and then forgotten, so opening
+ * the panel by hand afterwards does not silently inherit it. */
+function applyPanelIntent() {
+  const intent = state.intent;
+  state.intent = null;
+  if (!intent) return;
+  const note = ui("panel-intent");
+
+  // The page the intent came from must be the page in front of us, and the
+  // form must not have changed since the operator clicked.
+  if (intent.tabId !== state.tabId ||
+      intent.origin !== state.detection?.origin ||
+      intent.fingerprint !== state.detection?.fingerprint) {
+    note.textContent = "The page changed after you asked SCANER to fill, so "
+      + "nothing was pre-selected. Choose the fields here.";
+    show("panel-intent", true);
+    return;
+  }
+
+  const fields = state.detection.fields || [];
+  if (intent.mode === "all") {
+    for (const f of fields) if (bulkEligible(f)) state.selected.add(f.key);
+    note.textContent = `${state.selected.size} matched field(s) selected, `
+      + "from the page.";
+  } else {
+    const field = fields.find((f) => f.key === intent.key);
+    if (field && bulkEligible(field)) {
+      state.selected.add(field.key);
+      note.textContent = `Selected from the page: ${field.label
+        || field.target}.`;
+    } else {
+      note.textContent = "That field has no confident, eligible match, so it "
+        + "was not pre-selected.";
+    }
+  }
+  show("panel-intent", true);
+  renderFields();
 }
 
 /** Fields that can take part in a bulk action. */
@@ -931,4 +983,21 @@ ui("discard").onclick = () => {
   showPreviewMessage("Preview discarded.");
 };
 
-refreshConnection();
+/* Boot.
+ *
+ * The panel may have been opened by the operator (toolbar) or by their click
+ * on the inline affordance in the page. In the second case an intent is
+ * waiting; it is read here, before anything is detected, and applied when the
+ * fields arrive. */
+(async function start() {
+  const { intent } = await send({ type: "panel-intent" });
+  state.intent = intent || null;
+  if (state.intent) {
+    ui("panel-intent").textContent =
+      "Opened from the page. Choose the person, then detect the fields: "
+      + "SCANER will select what you asked for and show the proposal before "
+      + "anything is filled.";
+    show("panel-intent", true);
+  }
+  await refreshConnection();
+})();

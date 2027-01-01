@@ -1,0 +1,61 @@
+{
+  "steps": [
+    {
+      "step": "package validates with the side panel declared",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "side_panel": {
+        "default_path": "popup.html"
+      }
+    },
+    {
+      "step": "the real field policy was fetched from SCANER",
+      "passed": true,
+      "patterns": 5,
+      "field_types": [
+        "/Sig",
+        "signature"
+      ]
+    },
+    {
+      "step": "extension loaded",
+      "passed": true,
+      "mechanism": "Extensions.loadUnpacked",
+      "extension_id": "ehepcmfnnpndfmabmlgjonihfiicdepp",
+      "expected": "ehepcmfnnpndfmabmlgjonihfiicdepp"
+    },
+    {
+      "step": "the extension's service worker is running",
+      "passed": false,
+      "mechanism": "Extensions.loadUnpacked",
+      "targets": [
+        "service_worker:chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+        "service_worker:chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+        "service_worker:chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+        "page:about:blank",
+        "browser_ui:chrome://omnibox-popup.top-chrome/",
+        "browser_ui:chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html"
+      ]
+    },
+    {
+      "step": "the extension page has its privileged APIs",
+      "passed": false,
+      "extension_id": "ehepcmfnnpndfmabmlgjonihfiicdepp",
+      "attempts": 6,
+      "url": "chrome-error://chromewebdata/",
+      "chrome_keys": "loadTimes,csi,app",
+      "title": "chrome-extension://ehepcmfnnpndfmabmlgjonihfiicdepp/popup.html"
+    },
+    {
+      "step": "inline affordance verified in this browser",
+      "passed": false,
+      "blocked": "the browser did not serve the unpacked package's pages; an operator-witnessed journey is required for this browser",
+      "extension_id": "ehepcmfnnpndfmabmlgjonihfiicdepp"
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "scratch": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-inline-chrome-168hu1ft",
+  "kept": false
+}

@@ -342,6 +342,56 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return;
       }
 
+      /* The inline affordance asking the privileged panel to take over.
+       *
+       * Nothing is proposed or filled here. The intent -- which control, and
+       * which of the two workflows -- is recorded in session storage, which
+       * does not survive a browser restart and holds no value, and the side
+       * panel is opened so the operator can see the proposal, its provenance,
+       * and confirm it. If the browser refuses to open the panel (it requires
+       * a user gesture it recognises, and a message relayed from a content
+       * script is not always one), the refusal is reported back so the page
+       * can say "open SCANER from the toolbar" instead of appearing broken. */
+      case "inline-autofill": {
+        const tabId = sender.tab && sender.tab.id;
+        if (!tabId) { sendResponse({ opened: false, reason: "no_tab" }); return; }
+        await setSession({
+          panelIntent: {
+            mode: msg.mode === "all" ? "all" : "one",
+            key: msg.key,
+            origin: msg.origin,
+            fingerprint: msg.fingerprint,
+            tabId,
+            at: Date.now(),
+          },
+        });
+        let opened = false;
+        let reason = "";
+        try {
+          if (chrome.sidePanel && chrome.sidePanel.open) {
+            await chrome.sidePanel.setOptions(
+              { tabId, path: "popup.html", enabled: true });
+            await chrome.sidePanel.open({ tabId });
+            opened = true;
+          } else {
+            reason = "side_panel_unavailable";
+          }
+        } catch (err) {
+          reason = String(err && err.message ? err.message : err).slice(0, 160);
+        }
+        sendResponse({ opened, reason });
+        return;
+      }
+
+      case "panel-intent": {
+        // Read once. An intent that has been acted on must not be replayed
+        // into the next panel the operator opens by hand.
+        const held = (await getSession("panelIntent")).panelIntent || null;
+        await chrome.storage.session.remove("panelIntent").catch(() => {});
+        sendResponse({ intent: held });
+        return;
+      }
+
       case "site-mappings": {
         sendResponse({ record: await loadMappings(msg.origin) });
         return;

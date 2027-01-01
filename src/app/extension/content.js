@@ -166,6 +166,191 @@
     return report;
   }
 
+  /* --------------------------------------------------- inline Smart Autofill
+   *
+   * A small affordance anchored to the control the operator is actually in,
+   * offering the two workflows section 14 names: this field, or every matched
+   * field. It is a *trigger*, not a panel:
+   *
+   * * **It holds no value.** It names the field and the actions. Putting a
+   *   proposed passport number into the page's own DOM would hand identity
+   *   data to the page before anybody approved anything, which is the one
+   *   thing the preview-then-confirm design exists to prevent. The proposal,
+   *   the provenance and the confirmation stay in the privileged panel.
+   * * **There is exactly one of it, ever** (F-BRW-008). The node is created
+   *   once per frame and moved; it is never appended a second time, and it
+   *   has no confirm button to accumulate. The defect the finding describes
+   *   -- a confirm button added on each render -- cannot occur in a surface
+   *   that renders once and confirms nothing.
+   * * **It goes stale loudly.** It is removed when the control loses focus,
+   *   when the form changes materially, and on navigation, so a suggestion
+   *   never outlives the field it was anchored to.
+   * * **It offers nothing the policy refuses.** Eligibility is read from the
+   *   same detection and the same compiled policy the panel uses; there is no
+   *   second matcher and no second policy here.
+   */
+  let inlineWired = false;    // listeners installed once per frame
+  let inline = null;          // the single host node, or null
+  let inlineParts = null;     // its shadow-root children, kept by reference
+  let inlineFor = null;       // the control it is anchored to
+
+  function inlineBuild() {
+    const host = document.createElement("div");
+    // An attribute a page author can see, so a site that genuinely does not
+    // want an overlay can style it away -- but nothing a page can read a
+    // value out of, because there is no value in it.
+    host.setAttribute("data-scaner-inline", "");
+    // `all:initial` first, then the positioning. The other way round it
+    // resets what precedes it: the first runtime journey found the host laid
+    // out in normal flow at the foot of the document, visible, clickable in
+    // principle and nowhere near the field it claimed to belong to.
+    host.style.cssText = "all:initial;position:absolute;display:block;" +
+      "z-index:2147483647;pointer-events:auto";
+    // Open, not closed. The affordance carries no value and no authority --
+    // its buttons only ask SCANER's own panel to open -- so hiding it from
+    // the page buys little, while an open root lets accessibility tooling and
+    // the runtime journey see the actual controls rather than guess at their
+    // coordinates. A page that reaches in and clicks one gets nothing: the
+    // handler below ignores untrusted events, and the browser will not open a
+    // side panel without a gesture it recognises.
+    const root = host.attachShadow({ mode: "open" });
+    const box = document.createElement("div");
+    box.style.cssText = "font:12px/1.4 'Segoe UI',system-ui,sans-serif;" +
+      "background:#10223a;color:#fff;border-radius:6px;padding:6px 8px;" +
+      "box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:6px;" +
+      "align-items:center;white-space:nowrap";
+    const label = document.createElement("span");
+    const one = document.createElement("button");
+    const all = document.createElement("button");
+    for (const [button, text] of [[one, "Fill this field"],
+                                  [all, "Fill all matched"]]) {
+      button.textContent = text;
+      button.type = "button";
+      button.style.cssText = "font:inherit;cursor:pointer;border:none;" +
+        "border-radius:4px;padding:3px 8px;background:#2b5f9e;color:#fff";
+    }
+    box.append(label, one, all);
+    root.append(box);
+    document.documentElement.appendChild(host);
+    return { host, parts: { label, one, all } };
+  }
+
+  /* The detection record for a control, or null. The inline surface must not
+     decide for itself what is fillable. */
+  function inlineCandidate(el, state) {
+    if (!compiledPolicy) return null;            // panel has not detected yet
+    const key = controlKeyOf(el);
+    if (!key) return null;
+    const found = state.fields.find((f) => f.key === key);
+    if (!found || found.blocked || !found.supported) return null;
+    return found;
+  }
+
+  function controlKeyOf(el) {
+    const controls = Array.from(
+      document.querySelectorAll("input, select, textarea"));
+    const index = controls.indexOf(el);
+    return index === -1 ? null : Fields.controlKey(el, index);
+  }
+
+  function inlineHide() {
+    if (inline) inline.style.display = "none";
+    inlineFor = null;
+  }
+
+  function inlineShow(el) {
+    // One detection read per appearance, reused for both the candidate and
+    // the matched count.
+    const state = snapshot();
+    const found = inlineCandidate(el, state);
+    if (!found) return inlineHide();
+
+    if (!inline) {
+      const built = inlineBuild();
+      inline = built.host;
+      inlineParts = built.parts;
+    }
+    inlineFor = el;
+
+    const matched = state.fields.filter(
+      (f) => f.sourceKey && !f.blocked && f.supported).length;
+    inlineParts.label.textContent = "SCANER";
+    inlineParts.one.disabled = !found.sourceKey;
+    inlineParts.one.title = found.sourceKey
+      ? "Open SCANER's panel with this field selected"
+      : "SCANER holds no matched field for this control";
+    inlineParts.all.disabled = matched === 0;
+    inlineParts.all.textContent = `Fill all matched (${matched})`;
+
+    // Only a real click. A synthetic one dispatched by page script is not the
+    // operator asking for anything.
+    inlineParts.one.onclick = (e) => {
+      if (e.isTrusted) inlineAsk("one", found.key);
+    };
+    inlineParts.all.onclick = (e) => {
+      if (e.isTrusted) inlineAsk("all", found.key);
+    };
+
+    inlinePosition();
+    inline.style.display = "block";
+  }
+
+  function inlinePosition() {
+    if (!inline || !inlineFor) return;
+    const rect = inlineFor.getBoundingClientRect();
+    inline.style.left = `${Math.round(rect.left + window.scrollX)}px`;
+    inline.style.top = `${Math.round(rect.bottom + window.scrollY + 4)}px`;
+  }
+
+  /* Ask the privileged panel to take it from here.
+   *
+   * Nothing is filled by this click. It carries which control was in focus
+   * and which workflow the operator chose; the panel does the proposal, shows
+   * the provenance and takes the confirmation. If the panel cannot be opened
+   * -- the browser refuses a programmatic open outside a gesture it
+   * recognises -- the operator is told to open it from the toolbar rather
+   * than left with a button that silently does nothing. */
+  function inlineAsk(mode, key) {
+    const now = snapshot();
+    chrome.runtime.sendMessage({
+      type: "inline-autofill", mode, key,
+      origin: now.origin, fingerprint: now.fingerprint,
+    }).then((reply) => {
+      if (reply && reply.opened) return inlineHide();
+      if (inlineParts) {
+        inlineParts.label.textContent =
+          "Open SCANER from the toolbar to continue";
+      }
+    }).catch(() => {
+      if (inlineParts) inlineParts.label.textContent = "SCANER is not running";
+    });
+  }
+
+  function startInline() {
+    // Detect is pressed more than once in a session. Installing these
+    // listeners on each press is the F-BRW-007 defect with a different name.
+    if (inlineWired) return;
+    inlineWired = true;
+    document.addEventListener("focusin", (event) => {
+      const el = event.target;
+      if (el && el.matches && el.matches("input, select, textarea")) {
+        inlineShow(el);
+      }
+    }, true);
+    // A blur that moves into the affordance itself must not dismiss it; a
+    // blur that leaves the field entirely must.
+    document.addEventListener("focusout", (event) => {
+      setTimeout(() => {
+        if (inlineFor && document.activeElement !== inlineFor) inlineHide();
+      }, 150);
+    }, true);
+    // Scrolling moves the control, so the affordance follows it. It must not
+    // re-run detection to do that: a full document scan on every scroll event
+    // is how a helpful overlay becomes a janky page.
+    window.addEventListener("scroll", inlinePosition, true);
+    window.addEventListener("resize", inlinePosition);
+  }
+
   // --- F-BRW-006: coalesce mutations, report material change once ----------
   function startWatching() {
     if (watching) return;
@@ -180,6 +365,9 @@
         const now = snapshot();
         if (now.fingerprint === lastFingerprint) return;   // nothing material
         lastFingerprint = now.fingerprint;
+        // A suggestion anchored to a control that may no longer be the same
+        // control is a stale suggestion.
+        inlineHide();
         chrome.runtime.sendMessage({
           type: "form-changed",
           fingerprint: now.fingerprint,
@@ -196,6 +384,7 @@
     // origin may stay the same while the form becomes a different form, so a
     // preview taken before the route change must not survive it.
     const announce = () => {
+      inlineHide();
       const now = snapshot();
       lastFingerprint = now.fingerprint;
       chrome.runtime.sendMessage({
@@ -220,7 +409,16 @@
     if (msg.type === "detect") {
       compiledPolicy = Fields.compilePolicy(msg.policy);
       startWatching();
+      startInline();
       sendResponse(snapshot());
+      return;
+    }
+    if (msg.type === "dismiss-inline") {
+      // The panel lost its connection, or the operator closed it. An
+      // affordance that offers to fill from a service that is not there is a
+      // lie the page is telling on SCANER's behalf.
+      inlineHide();
+      sendResponse({ dismissed: true });
       return;
     }
     if (msg.type === "verify-fingerprint") {

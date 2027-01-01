@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "SCANER Autofill",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Preview-first autofill of human-verified fields from a local SCANER workspace.",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
     "scripting",
     "nativeMessaging",
+    "sidePanel",
     "storage",
     "tabs"
   ],
@@ -19,6 +20,9 @@
   "action": {
     "default_popup": "popup.html",
     "default_title": "SCANER Autofill"
+  },
+  "side_panel": {
+    "default_path": "popup.html"
   },
   "background": {
     "service_worker": "background.js"
