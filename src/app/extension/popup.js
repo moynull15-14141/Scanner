@@ -35,6 +35,10 @@ const state = {
   frameId: 0,
   selected: new Set(),
   previewed: null,
+  /* Which document instance the operator picked, "" meaning they have not
+     picked one. A person can hold two passports; SCANER refuses to choose
+     between them, so this is how the operator does it. */
+  instanceChoice: "",
 };
 
 /* ------------------------------------------------------------------ utils */
@@ -201,6 +205,11 @@ async function chooseProfile(profile) {
     return;
   }
   state.profileDetail = detail;
+  // A choice belongs to the person it was made for.
+  if (!(detail.document_instances || []).some(
+        (i) => i.link_id === state.instanceChoice)) {
+    state.instanceChoice = "";
+  }
   renderDocuments();
   if (state.detection) renderFields();
 }
@@ -220,19 +229,70 @@ function renderDocuments() {
     return;
   }
 
+  // The list used to be a read-out: it named the instances and gave the
+  // operator no way to say which one to fill from, so a person holding two
+  // eligible passports could not be filled for at all -- the server refuses
+  // to choose, and nothing in the panel could choose either (F-BRW-019).
+  list.appendChild(instanceButton({
+    link_id: "",
+    document_title: "Decide automatically",
+    state: "auto",
+  }, "SCANER fills from the one eligible instance. If a person holds more "
+   + "than one, it refuses rather than guessing, and asks you here."));
+
   for (const instance of instances) {
-    const item = document.createElement("li");
-    const label = [instance.document_title || "Untitled document",
-      instance.document_type, instance.role].filter(Boolean).join(" · ");
-    const line = el("div", label);
-    const meta = el("span", instance.is_current
-      ? `current · ${instance.status}`
-      : `not current · ${instance.status} · fields from this document are ` +
-        "not eligible until it is made current in SCANER", "meta");
-    line.appendChild(meta);
-    item.appendChild(line);
-    list.appendChild(item);
+    list.appendChild(instanceButton(instance, instanceMeta(instance)));
   }
+}
+
+/* What an instance's state means for filling, in the operator's terms. */
+function instanceMeta(instance) {
+  const expiry = instance.expires_at
+    ? ` · expires ${String(instance.expires_at).slice(0, 10)}` : "";
+  switch (instance.state) {
+    case "current":
+      return `current · ${instance.status}${expiry}`;
+    case "superseded":
+      return "superseded by a newer document of the same type · fields from "
+        + "this instance are not eligible";
+    case "expired":
+      return `expired${expiry} · fields from this instance are not eligible`;
+    default:
+      return `not current · ${instance.status} · fields from this document `
+        + "are not eligible until it is made current in SCANER";
+  }
+}
+
+function instanceButton(instance, meta) {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  const chooseable = instance.state === "auto" || instance.state === "current";
+
+  const label = instance.state === "auto"
+    ? instance.document_title
+    : [instance.document_title || "Untitled document",
+       instance.document_type, instance.role].filter(Boolean).join(" · ");
+  button.appendChild(el("span", label));
+  button.appendChild(el("span", meta, "meta"));
+  button.setAttribute("aria-selected",
+    state.instanceChoice === instance.link_id ? "true" : "false");
+
+  // An instance that cannot lawfully be filled from is shown with its reason
+  // and is not selectable: "do not permit ambiguous or incompatible document
+  // selection".
+  button.disabled = !chooseable;
+  if (chooseable) {
+    button.onclick = () => {
+      state.instanceChoice = instance.link_id;
+      // A choice changes what would be proposed, so anything previewed under
+      // the old choice is no longer what the operator approved.
+      discardPreview("document-instance-changed");
+      renderDocuments();
+      if (state.detection) renderFields();
+    };
+  }
+  item.appendChild(button);
+  return item;
 }
 
 /* Permission for one site, asked for at the moment it is needed.
@@ -374,6 +434,15 @@ function bulkEligible(field) {
   return Boolean(field.sourceKey) && !field.blocked && !field.ambiguous &&
     field.supported && field.confidence >= 0.8 &&
     sourceKeyState(field.sourceKey)?.eligible;
+}
+
+/* Whether a SCANER field belongs to a document instance rather than to the
+   person. Read from the profile's own metadata, not guessed from the key. */
+function documentScoped(key) {
+  if (!key) return false;
+  const known = sourceKeyState(key);
+  return Boolean(known && (known.scope === "document" ||
+                           known.document_instance));
 }
 
 function sourceKeyState(key) {
@@ -589,6 +658,7 @@ function planFor(fields) {
     label: field.label,
     field_type: field.fieldType,
     overwrite: overwrite || !field.hasValue,
+    link_id: documentScoped(field.sourceKey) ? state.instanceChoice : "",
   }));
 }
 
@@ -619,6 +689,10 @@ async function doPreview(which) {
     source_key: p.source_key,
     label: p.label,
     field_type: p.field_type,
+    // Only a document-scoped field has an instance to choose, and only the
+    // operator's explicit choice is sent. An empty link_id leaves the
+    // decision where it belongs: with the server, which refuses ambiguity.
+    ...(p.link_id ? { link_id: p.link_id } : {}),
   }));
 
   const result = await send({
@@ -650,6 +724,55 @@ function showPreviewMessage(text) {
   show("confirm-row", false);
 }
 
+/* One proposed value's source, in words.
+
+   "person-level" and a named document are genuinely different things, and an
+   operator cannot judge a passport number without knowing which passport it
+   came from. */
+function sourceCell(where) {
+  const cell = document.createElement("td");
+  if (!where) {
+    cell.appendChild(el("span", "source not reported", "provenance"));
+    return cell;
+  }
+  if (!where.link_id) {
+    cell.appendChild(el("div", "person-level"));
+    cell.appendChild(el("div", "held on the person, not on a document",
+                        "provenance"));
+    return cell;
+  }
+  cell.appendChild(el("div", where.document_title
+    || where.document_type || "document"));
+  const detail = [where.document_type, where.role, where.state]
+    .filter(Boolean).join(" · ");
+  cell.appendChild(el("div", detail, "provenance"));
+  return cell;
+}
+
+/* A refusal the operator can act on.
+
+   "multiple_document_instances" with a list of identifiers is not something
+   anyone can act on; the same refusal with the documents named, and a
+   sentence saying where to choose, is. */
+function blockedLine(b) {
+  const reason = b.category || b.reason;
+  if (Array.isArray(b.choices) && b.choices.length) {
+    const named = b.choices.map((c) =>
+      `${c.document_title || c.document_type || c.link_id} (${c.state})`)
+      .join(", ");
+    return `${b.target}: ${reason} — ${named}. Choose one under `
+      + "\u201cDocument instance\u201d above and preview again.";
+  }
+  if (b.instance) {
+    return `${b.target}: ${reason} — `
+      + `${b.instance.document_title || b.instance.document_type} is `
+      + `${b.instance.state}, so its fields are not eligible.`;
+  }
+  return `${b.target}: ${reason} — ${
+    Array.isArray(b.explanation) ? b.explanation.join(", ")
+      : (b.explanation || "")}`;
+}
+
 function renderPreview(result, plan) {
   const host = ui("preview-table");
   clear(host);
@@ -658,7 +781,7 @@ function renderPreview(result, plan) {
   if (proposed.length) {
     const table = document.createElement("table");
     const head = document.createElement("tr");
-    for (const t of ["Field", "Value to be filled", "Existing value"]) {
+    for (const t of ["Field", "Value to be filled", "From", "Existing value"]) {
       head.appendChild(el("th", t));
     }
     table.appendChild(head);
@@ -669,6 +792,11 @@ function renderPreview(result, plan) {
       const row = document.createElement("tr");
       row.appendChild(el("td", decision?.label || target, "target"));
       row.appendChild(el("td", value));
+      // The operator approves values at this step, so this is the step that
+      // has to say where each one came from -- naming the document the value
+      // was read from, not its identifier (F-BRW-019).
+      row.appendChild(sourceCell(
+        (result.provenance_detail || {})[target]));
       row.appendChild(el("td", field?.hasValue
         ? (decision?.overwrite ? "will be replaced" : "kept — will skip")
         : "empty", "provenance"));
@@ -680,10 +808,7 @@ function renderPreview(result, plan) {
   }
 
   for (const [title, rows] of [
-    ["Blocked", (result.blocked || []).map((b) =>
-      `${b.target}: ${b.category || b.reason} — ${
-        Array.isArray(b.explanation) ? b.explanation.join(", ")
-          : (b.explanation || "")}`)],
+    ["Blocked", (result.blocked || []).map(blockedLine)],
     ["No value held", result.missing || []],
   ]) {
     if (!rows.length) continue;
@@ -755,7 +880,17 @@ async function confirm() {
     for (const row of rows) {
       const name = row.target || row;
       const why = row.reason || row.category || "";
-      list.appendChild(el("li", why ? `${name} — ${why}` : String(name)));
+      const item = el("li", why ? `${name} — ${why}` : String(name));
+      // A filled field says which document it was filled from, so the record
+      // on screen matches the record in the audit log.
+      const where = (response.provenance || {})[row.target || row];
+      if (title === "Filled" && where) {
+        item.appendChild(el("div", where.link_id
+          ? `from ${where.document_title || where.document_type
+              || "a document"} · ${where.state}`
+          : "from person-level fields", "provenance"));
+      }
+      list.appendChild(item);
     }
     host.appendChild(list);
   }

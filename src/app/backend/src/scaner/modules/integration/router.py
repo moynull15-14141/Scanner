@@ -35,8 +35,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from scaner.core import paths
 from scaner.core.errors import ApiError
-from scaner.db.models import (Document, Profile, ProfileDocumentLink,
-                              ProfileField)
+from scaner.db.models import Profile, ProfileDocumentLink, ProfileField
 from scaner.db.session import get_db
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.forms import field_policy
@@ -495,16 +494,10 @@ def discover_fields(profile_id: str, db: DbSession = Depends(get_db),
     readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
     links = {link.id: link for link in db.scalars(select(ProfileDocumentLink)
              .where(ProfileDocumentLink.profile_id == profile.id)).all()}
-    titles = {}
-    for link in links.values():
-        document = db.get(Document, link.document_id)
-        # The title is operator-authored and names the evidence ("Passport
-        # 2024"). It is what makes a document instance choosable. If the
-        # document is not readable under this workspace, say so rather than
-        # inventing a label.
-        titles[link.id] = (document.title if document is not None
-                           and document.workspace_id == token.workspace_id
-                           else "")
+    # One describer for both the per-field provenance and the instance list,
+    # so the chooser and the field table cannot disagree about whether an
+    # instance is current, superseded or expired (F-BRW-019).
+    described = contract.describe_instances(db, profile=profile)
 
     fields = []
     for field in db.scalars(select(ProfileField).where(
@@ -521,14 +514,8 @@ def discover_fields(profile_id: str, db: DbSession = Depends(get_db),
             "status": field.status,
             # Provenance, so a client can show WHERE a value came from
             # before anyone agrees to fill it.
-            "document_instance": ({
-                "link_id": link.id,
-                "document_title": titles.get(link.id, ""),
-                "document_type": link.document_type,
-                "role": link.role,
-                "is_current": bool(link.is_current),
-                "status": link.status,
-            } if link is not None else None),
+            "document_instance": (described.get(link.id)
+                                  if link is not None else None),
             # A profile field whose own key is a blocked category must never
             # be offered as a fill source, however verified it is. consent_given
             # is the case F-SEC-007 was registered for.
@@ -539,14 +526,8 @@ def discover_fields(profile_id: str, db: DbSession = Depends(get_db),
     return {"profile_id": profile.id, "display_name": profile.display_name,
             "profile_version": profile.version, "status": profile.status,
             "fields": fields,
-            "document_instances": [{
-                "link_id": link.id,
-                "document_title": titles.get(link.id, ""),
-                "document_type": link.document_type,
-                "role": link.role,
-                "is_current": bool(link.is_current),
-                "status": link.status,
-            } for link in links.values()],
+            "document_instances": [described[link_id] for link_id in links
+                                   if link_id in described],
             "note": "Field metadata and provenance only; no values are "
                     "disclosed by discovery."}
 

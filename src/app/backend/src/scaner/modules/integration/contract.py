@@ -38,7 +38,8 @@ from sqlalchemy import select, update
 from scaner.core.config import settings
 from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
 from scaner.core.errors import ApiError
-from scaner.db.models import PendingFill, ProfileField
+from scaner.db.models import (Document, PendingFill, ProfileDocumentLink,
+                             ProfileField)
 from scaner.core import field_registry
 from scaner.modules.forms import field_policy
 from scaner.modules.identity_access.service import audit
@@ -61,6 +62,58 @@ def _binding_hash(payload: dict) -> str:
         json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
+def describe_instances(db, *, profile) -> dict[str, dict]:
+    """Readable descriptors for a profile's document instances, display only.
+
+    F-BRW-019: a panel that prints ``link_id`` next to a proposed value has
+    not told the operator where that value came from. A descriptor names the
+    evidence the way the operator named it ("Passport 2024"), and says whether
+    that instance is the current one, superseded by a newer instance of the
+    same type, or past its expiry date -- the distinction section 11 asks for
+    when a person holds more than one passport.
+
+    Deliberately **not** part of the binding hash and never written into the
+    pending payload. A title is presentation: retitling a document must not
+    silently invalidate a preview that draws on the same bytes, and a label
+    must not become something a confirmation is checked against.
+    """
+    links = db.scalars(select(ProfileDocumentLink).where(
+        ProfileDocumentLink.profile_id == profile.id,
+        ProfileDocumentLink.workspace_id == profile.workspace_id)).all()
+    current_types = {link.document_type for link in links if link.is_current}
+    now = datetime.now(UTC)
+
+    out: dict[str, dict] = {}
+    for link in links:
+        document = db.get(Document, link.document_id)
+        readable = (document is not None
+                    and document.workspace_id == profile.workspace_id)
+        expires = _aware(document.expires_at) if readable else None
+
+        if expires is not None and expires <= now:
+            state = "expired"
+        elif link.is_current:
+            state = "current"
+        elif link.document_type in current_types:
+            state = "superseded"
+        else:
+            state = "not_current"
+
+        out[link.id] = {
+            "link_id": link.id,
+            # An unreadable document is said to be unreadable rather than
+            # given an invented label.
+            "document_title": (document.title if readable else ""),
+            "document_type": link.document_type,
+            "role": link.role,
+            "is_current": bool(link.is_current),
+            "status": link.status,
+            "state": state,
+            "expires_at": expires.isoformat() if expires else None,
+        }
+    return out
+
+
 def propose(db, *, profile, mappings: list[dict], target_kind: str,
             context: dict | None = None) -> dict:
     """Decide what may be filled. The single decision point for every surface.
@@ -77,6 +130,10 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
     readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
     fields = db.scalars(select(ProfileField).where(
         ProfileField.profile_id == profile.id)).all()
+
+    #: Display-only descriptors, so every refusal that turns on "which
+    #: document instance" can name the instances instead of their identifiers.
+    instances = describe_instances(db, profile=profile)
 
     proposed: dict[str, str] = {}
     blocked: list[dict] = []
@@ -133,6 +190,7 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
                     "target": target,
                     "reason": "document_instance_not_eligible",
                     "category": "provenance",
+                    "instance": instances.get(requested_link),
                     "policy": "shared_readiness"})
                 continue
         elif field_registry.is_document_field(str(source_key)) and \
@@ -141,6 +199,13 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
                 "target": target, "reason": "multiple_document_instances",
                 "category": "provenance",
                 "explanation": sorted({f.link_id for f in eligible if f.link_id}),
+                # The operator cannot resolve an ambiguity described only by
+                # identifier, so the eligible instances are handed back
+                # described. Choosing one is still the operator's act: the
+                # chosen link_id comes back on the mapping.
+                "choices": [instances[link] for link
+                            in sorted({f.link_id for f in eligible if f.link_id})
+                            if link in instances],
                 "policy": "shared_readiness"})
             continue
 
@@ -178,6 +243,8 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
                 "target": target, "reason": "mixed_document_instances",
                 "category": "provenance",
                 "explanation": sorted(instances_used),
+                "choices": [instances[link] for link in sorted(instances_used)
+                            if link in instances],
                 "policy": "shared_readiness"})
             proposed.pop(target, None)
             provenance.pop(target, None)
@@ -192,6 +259,16 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
     })
     return {"proposed": proposed, "blocked": blocked, "missing": missing,
             "provenance": provenance, "binding": binding,
+            # Where each proposed value actually came from, said in words.
+            # Outside the binding on purpose -- see describe_instances.
+            "provenance_detail": {
+                target: (instances.get(where["link_id"]) if where["link_id"]
+                         else {"link_id": "", "state": "person",
+                               "document_title": "", "document_type": "",
+                               "role": "", "is_current": False,
+                               "status": "", "expires_at": None})
+                for target, where in provenance.items()},
+            "instances": list(instances.values()),
             "target_kind": target_kind,
             "registry_version": field_registry.version(),
             "policy_version": "rec06"}
@@ -345,6 +422,10 @@ def confirm(db, *, nonce: str, binding: str, workspace_id: str, user_id: str,
     db.commit()
     return {
         "approved_fields": dict(proposed),
+        # The source of each released value, so a result summary can say what
+        # was filled AND where it came from (F-BRW-019).
+        "provenance_detail": {target: recomputed["provenance_detail"].get(target)
+                              for target in proposed},
         # Kept in the response shape for clients built against REC-03; it is
         # now always empty, because a withdrawal invalidates the whole
         # confirmation instead of quietly shrinking it.

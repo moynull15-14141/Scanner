@@ -320,6 +320,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({
           report,
           blocked: released.blocked,
+          // Where each released value came from, so the result summary can
+          // say what was filled and from which document (F-BRW-019). Labels
+          // only; no value and no identifier of a person.
+          provenance: released.provenance_detail || {},
           automatic_submission: released.automatic_submission,
           note: released.note,
         });
