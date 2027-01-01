@@ -39,6 +39,72 @@ async function getSession(keys) {
   try { return await chrome.storage.session.get(keys); } catch (e) { return {}; }
 }
 
+
+/* ---------------------------------------------------------- site mappings
+ *
+ * When somebody resolves an ambiguous field by hand, that decision is worth
+ * keeping: the same visa form will be filled again next week, and making a
+ * person re-answer the same question is how a tool trains them to click
+ * through without reading.
+ *
+ * What is stored is a mapping only -- which control on which origin the
+ * operator said corresponds to which SCANER field. No value, no person, no
+ * document, no token. Nothing here identifies whose data was filled, or what
+ * was filled with it; it is a statement about the shape of a website.
+ *
+ * Each site's record carries a version, bumped on every correction, and the
+ * policy version in force when it was saved. A remembered mapping is a
+ * matching hint and never a permission: every field still goes through the
+ * field policy and the server still re-decides at preview and again at
+ * confirm. A stored mapping cannot make a blocked field fillable.
+ */
+const MAP_PREFIX = "sitemap:";
+const MAP_LIMIT = 200;          // per origin; a form that large is not a form
+
+function mapKey(origin) { return MAP_PREFIX + origin; }
+
+async function loadMappings(origin) {
+  try {
+    const store = await chrome.storage.local.get(mapKey(origin));
+    const record = store[mapKey(origin)];
+    if (!record || typeof record !== "object") return null;
+    return record;
+  } catch (err) { return null; }
+}
+
+async function saveMapping(origin, controlKey, sourceKey, policyVersion) {
+  if (!origin || !controlKey || !sourceKey) return { saved: false };
+  const existing = (await loadMappings(origin))
+    || { version: 0, entries: {}, policyVersion: "" };
+  const entries = existing.entries || {};
+  if (!(controlKey in entries) && Object.keys(entries).length >= MAP_LIMIT) {
+    return { saved: false, reason: "too_many_fields_for_one_site" };
+  }
+  entries[controlKey] = { sourceKey, savedAt: Date.now() };
+  const record = {
+    version: (existing.version || 0) + 1,
+    policyVersion: policyVersion || existing.policyVersion || "",
+    updatedAt: Date.now(),
+    entries,
+  };
+  try {
+    await chrome.storage.local.set({ [mapKey(origin)]: record });
+    return { saved: true, version: record.version,
+             fields: Object.keys(entries).length };
+  } catch (err) {
+    return { saved: false, reason: "storage_unavailable" };
+  }
+}
+
+async function forgetMappings(origin) {
+  try {
+    const had = await loadMappings(origin);
+    await chrome.storage.local.remove(mapKey(origin));
+    return { forgotten: Boolean(had),
+             fields: had ? Object.keys(had.entries || {}).length : 0 };
+  } catch (err) { return { forgotten: false }; }
+}
+
 /** One native request. The port is opened per request and closed after. */
 function nativeRequest(payload) {
   return new Promise((resolve) => {
@@ -269,6 +335,27 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             ? "spa_navigation" : "dom_change");
         }
         sendResponse({ acknowledged: true });
+        return;
+      }
+
+      case "site-mappings": {
+        sendResponse({ record: await loadMappings(msg.origin) });
+        return;
+      }
+      case "remember-mapping": {
+        sendResponse(await saveMapping(msg.origin, msg.controlKey,
+                                       msg.sourceKey, msg.policyVersion));
+        return;
+      }
+      case "forget-mappings": {
+        // A correction the operator no longer wants must be removable without
+        // uninstalling anything, and removing it must also retire any preview
+        // that was built on it.
+        const result = await forgetMappings(msg.origin);
+        if (preview && preview.origin === msg.origin) {
+          await invalidatePreview("site_mappings_forgotten");
+        }
+        sendResponse(result);
         return;
       }
 

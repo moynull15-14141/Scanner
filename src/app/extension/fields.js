@@ -48,7 +48,8 @@
    * Label aliases per source key, English and Bangla.
    *
    * Order matters only for reporting; matching tries exact, then whole-token,
-   * then substring, and records the strongest hit.
+   * and records the strongest hit. There is deliberately no substring rule --
+   * see the note in the matching loop for the defect one caused.
    */
   const ALIASES = {
     full_name: ["full name", "name", "applicant name", "name in full",

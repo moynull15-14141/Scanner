@@ -91,3 +91,30 @@ td.target { font-family: ui-monospace, Consolas, monospace; word-break: break-al
 
 .provenance { color: var(--muted); font-size: 11px; }
 .empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+
+/* A control that removes saved state should look like an action, not a
+   primary one: forgetting corrections is occasional and reversible only by
+   making them again. */
+button.link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  color: #2b5f9e;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+button.link:hover { color: #1b3f6e; }
+
+/* The match-correction control sits in a dense table, so it must not dominate
+   the row it explains. */
+select.source-choice {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 4px;
+  border: 1px solid #d7dee8;
+  border-radius: 3px;
+  background: #fff;
+}

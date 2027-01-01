@@ -4,6 +4,6 @@
     "path":  "D:\\office\\scaner\\src\\app\\extension\\native-host\\scaner-host.bat",
     "type":  "stdio",
     "allowed_origins":  [
-                            "chrome-extension://einlcmjmnajnoopcgkgmhnnnjfnbheci/"
+                            "chrome-extension://kkfjnldgegjaicnhoakkonldkihpocjb/"
                         ]
 }

@@ -25,6 +25,8 @@ const ui = (id) => document.getElementById(id);
 const state = {
   connected: false,
   policy: null,
+  siteMappings: null,
+  detailReady: null,
   profiles: [],
   profile: null,
   profileDetail: null,
@@ -185,7 +187,12 @@ async function chooseProfile(profile) {
   chosen.textContent = `Filling from: ${profile.display_name}`;
   chosen.hidden = false;
 
-  const detail = await send({ type: "profile-fields", profileId: profile.id });
+  // Detect may be pressed while this is still in flight. Hold the promise so
+  // detect can wait for it: without the person's field list the table cannot
+  // say where a value would come from, and every row reads "not held for this
+  // person" -- which is not a slower answer, it is a wrong one.
+  state.detailReady = send({ type: "profile-fields", profileId: profile.id });
+  const detail = await state.detailReady;
   if (detail.error) {
     ui("document-list").replaceChildren(
       el("li", `Could not read this person's fields: ` +
@@ -322,6 +329,12 @@ async function detect() {
     }
   }
 
+  // The person's field list is what the Source column and the correction
+  // chooser are built from.
+  if (state.detailReady) {
+    try { await state.detailReady; } catch (err) { /* reported by chooseProfile */ }
+  }
+
   let detection;
   try {
     detection = await chrome.tabs.sendMessage(tab.id,
@@ -334,6 +347,7 @@ async function detect() {
 
   state.detection = detection;
   state.selected.clear();
+  await applyRememberedMappings(detection);
   ui("page-origin").textContent = `${detection.origin} · ` +
     `${detection.controlCount} control(s) on the page`;
 
@@ -394,24 +408,9 @@ function renderFields() {
         else state.selected.delete(field.key);
       };
       pick.appendChild(box);
-    } else if (field.ambiguous) {
-      // Ambiguous fields are selectable only after a person resolves them.
-      const choose = document.createElement("select");
-      choose.appendChild(el("option", "choose…", ""));
-      for (const candidate of field.candidates) {
-        const option = el("option", candidate);
-        option.value = candidate;
-        choose.appendChild(option);
-      }
-      choose.onchange = () => {
-        field.sourceKey = choose.value || null;
-        field.ambiguous = Boolean(!choose.value);
-        field.confidence = choose.value ? 0.9 : 0.4;
-        field.basis = "chosen by the operator";
-        renderFields();
-      };
-      pick.appendChild(choose);
     }
+    // No chooser here any more: correction lives in the SCANER field column,
+    // on every fillable row rather than only on a declared tie.
     row.appendChild(pick);
 
     // Page field
@@ -424,8 +423,56 @@ function renderFields() {
       (field.supported ? "" : " · not fillable"), "provenance"));
     row.appendChild(target);
 
-    // SCANER field
-    row.appendChild(el("td", field.sourceKey || "—"));
+    // SCANER field -- and the place a person corrects it.
+    //
+    // This used to be plain text, with a chooser offered only where the
+    // matcher had declared a two-way tie. That left the commonest case
+    // uncorrectable: a control labelled only "Name" gets a weak match, no tie
+    // is declared, and the operator could accept the guess or ignore the row,
+    // but not say what the field actually is. Section 4 asks for explicit
+    // user correction, so the control is present on every field a person is
+    // allowed to fill.
+    const cell = document.createElement("td");
+    if (field.blocked || !field.supported) {
+      cell.appendChild(el("span", field.sourceKey || "—"));
+    } else {
+      const choose = document.createElement("select");
+      choose.className = "source-choice";
+      choose.setAttribute("aria-label",
+        `SCANER field for ${field.label || field.target}`);
+      const none = el("option",
+        field.sourceKey ? "— none —" : "choose…");
+      none.value = "";
+      choose.appendChild(none);
+
+      // Everything this person actually holds, plus whatever the matcher
+      // suggested, so a suggestion is never lost from the list.
+      const available = new Set((state.profileDetail?.fields || [])
+        .map((f) => f.field_key));
+      for (const candidate of field.candidates || []) available.add(candidate);
+      if (field.sourceKey) available.add(field.sourceKey);
+
+      for (const key of [...available].sort()) {
+        const known = sourceKeyState(key);
+        const option = el("option",
+          known && !known.eligible ? `${key} (not eligible)` : key);
+        option.value = key;
+        if (known && !known.eligible) option.disabled = true;
+        choose.appendChild(option);
+      }
+      choose.value = field.sourceKey || "";
+      choose.onchange = () => {
+        field.sourceKey = choose.value || null;
+        field.ambiguous = false;
+        field.confidence = choose.value ? 0.97 : 0;
+        field.basis = "chosen by you";
+        state.selected.delete(field.key);
+        if (choose.value) rememberCorrection(field);
+        renderFields();
+      };
+      cell.appendChild(choose);
+    }
+    row.appendChild(cell);
 
     // Match
     const match = document.createElement("td");
@@ -458,6 +505,74 @@ function renderFields() {
 
   host.appendChild(table);
   show("bulk-actions", true);
+}
+
+/* Corrections this operator has already made on this site.
+ *
+ * A remembered mapping is a matching hint, never a permission. It is applied
+ * only to a control the matcher left unresolved or matched weakly, it is
+ * shown as remembered so the operator can see where it came from, and it is
+ * still subject to the field policy and to the server's own decision at
+ * preview and at confirm. A mapping cannot make a blocked field fillable, and
+ * it carries no value -- only which control the operator said corresponds to
+ * which SCANER field.
+ */
+async function applyRememberedMappings(detection) {
+  const { record } = await send({ type: "site-mappings",
+                                  origin: detection.origin });
+  state.siteMappings = record || null;
+  const entries = (record && record.entries) || {};
+  let applied = 0;
+
+  for (const field of detection.fields || []) {
+    const remembered = entries[field.key];
+    if (!remembered) continue;
+    // Never over a blocked or unsupported control, and never over a match the
+    // matcher is already confident about: the operator's past correction
+    // settles ambiguity, it does not overrule present evidence.
+    if (field.blocked || !field.supported) continue;
+    if (field.sourceKey && field.confidence >= 0.9) continue;
+    field.sourceKey = remembered.sourceKey;
+    field.ambiguous = false;
+    field.confidence = 0.97;
+    field.basis = "remembered from your earlier correction on this site";
+    field.remembered = true;
+    applied += 1;
+  }
+
+  const note = ui("remembered");
+  if (applied) {
+    note.textContent = `${applied} field(s) matched from corrections you made `
+      + `on this site earlier (version ${record.version}).`;
+    show("remembered", true);
+    show("forget-mappings", true);
+  } else {
+    show("remembered", Boolean(Object.keys(entries).length));
+    if (Object.keys(entries).length) {
+      note.textContent = "Corrections saved for this site did not apply to "
+        + "any field on this page.";
+    }
+    show("forget-mappings", Boolean(Object.keys(entries).length));
+  }
+  return applied;
+}
+
+async function rememberCorrection(field) {
+  if (!state.detection || !field.sourceKey) return;
+  const result = await send({
+    type: "remember-mapping",
+    origin: state.detection.origin,
+    controlKey: field.key,
+    sourceKey: field.sourceKey,
+    policyVersion: (state.policy && state.policy.policy_version) || "",
+  });
+  if (result && result.saved) {
+    const note = ui("remembered");
+    note.textContent = `Saved for this site: "${field.label || field.target}" `
+      + `means ${field.sourceKey}. Version ${result.version}.`;
+    show("remembered", true);
+    show("forget-mappings", true);
+  }
 }
 
 /* --------------------------------------------------------------- preview */
@@ -649,6 +764,17 @@ async function confirm() {
 }
 
 /* ------------------------------------------------------------------ wire */
+
+ui("forget-mappings").onclick = async () => {
+  if (!state.detection) return;
+  const result = await send({ type: "forget-mappings",
+                              origin: state.detection.origin });
+  ui("remembered").textContent = result.forgotten
+    ? `Forgot ${result.fields} saved correction(s) for this site.`
+    : "There was nothing saved for this site.";
+  show("forget-mappings", false);
+  await detect();
+};
 
 ui("profile-search").oninput = renderProfiles;
 ui("detect").onclick = detect;
