@@ -155,8 +155,7 @@ export default function App() {
         <h3>Devices &amp; Integrations</h3>
         <button className={view === "devices" ? "active" : ""}
           onClick={() => setView("devices")}>⬡ Devices</button>
-        <button className={view === "mobile" ? "active" : ""}
-          onClick={() => setView("mobile")}>▯ Mobile Capture</button>
+
         <h3>Administration</h3>
         <button className={view === "sharing" ? "active" : ""}
           onClick={() => setView("sharing")}>⇪ Sharing &amp; Collection</button>
@@ -261,7 +260,7 @@ function Dashboard({ info, setView }: { info: any; setView: (v: any) => void }) 
         <button onClick={() => setView("ocr")}>Extract &amp; Copy Text</button>
         <button onClick={() => setView("pdf")}>PDF &amp; Image Tools</button>
         <button onClick={() => setView("forms")}>Form Filling</button>
-        <button onClick={() => setView("mobile")}>Mobile Capture</button>
+        <button onClick={() => setView("devices")}>Devices</button>
       </div>
       <p>Integrations: Browser extension, Windows companion and scanner
         are environment-blocked until PH-12.05 device validation.</p>

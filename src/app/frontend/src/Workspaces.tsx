@@ -80,22 +80,103 @@ export function SharingWorkspace() {
       and revocation. View-only links cannot download.</p></main>);
 }
 
+/**
+ * Device diagnostics and controls (REC-07 section 8, F-UX-003).
+ *
+ * What was here before was a list of four sentences written at build time:
+ * "hardware verified: no", "Environment-blocked: desktop Chrome/Edge
+ * validation pending (PH-12.05)", "Source-only: Windows UIA validation
+ * pending (PH-12.05)". None of them was measured. They were accurate when
+ * they were typed and would have stayed on the screen unchanged if a
+ * scanner had been plugged in, if the extension had been installed, or if
+ * any of it had broken -- which is what section 8 means by a fabricated
+ * health indicator.
+ *
+ * Every state below is read from an endpoint that measures it, and where
+ * something genuinely is not measured here, it says that instead of
+ * guessing.
+ */
+const DIAGNOSTIC_WORDS: Record<string, string> = {
+  connected: "Connected", available: "Available", busy: "Busy",
+  offline: "Offline", unsupported: "Unsupported",
+  not_configured: "Not configured",
+  permission_required: "Permission required",
+  environment_blocked: "Blocked by this environment",
+  hardware_unverified: "Hardware unverified",
+};
+
+function tone(status: string) {
+  if (status === "connected" || status === "available") return "ok";
+  if (status === "unsupported" || status === "offline") return "error";
+  return "warning";
+}
+
 export function DevicesWorkspace() {
-  const [devices, setDevices] = useState<any[]>([]);
-  useEffect(() => { api("/api/v1/scanner/devices").then((r: any) =>
-    setDevices(r.devices || [])).catch(() => {}); }, []);
-  return (<main className="card"><h2>Device Integrations</h2>
-    <div className="stats">
-      <div className="stat"><b>Scanner</b>
-        {devices.map((d) => <p key={d.id}>{d.name} — hardware verified: no</p>)}
-      </div>
-      <div className="stat"><b>Browser Extension</b>
-        <p>Environment-blocked: desktop Chrome/Edge validation pending (PH-12.05)</p></div>
-      <div className="stat"><b>Desktop Autofill</b>
-        <p>Source-only: Windows UIA validation pending (PH-12.05)</p></div>
-      <div className="stat"><b>Mobile Capture</b>
-        <p>Local pairing implemented; real-phone validation pending</p></div>
+  const [scanner, setScanner] = useState<any>(null);
+  const [mobile, setMobile] = useState<any>(null);
+  const [error, setError] = useState("");
+
+  const load = () => Promise.all([
+    api("/api/v1/scanner/devices"),
+    api("/api/v1/mobile/lan"),
+  ]).then(([s, m]: any[]) => { setScanner(s); setMobile(m); setError(""); })
+    .catch((e: Error) => setError(String(e.message)));
+
+  useEffect(() => { void load(); }, []);
+
+  const adapters: any[] = scanner?.adapters ?? [];
+  const found: any[] = scanner?.devices ?? [];
+
+  return (<main className="card"><h2>Devices</h2>
+    {error && <p className="error">{error}</p>}
+    <div className="controls">
+      <button onClick={() => void load()}>Re-check devices</button>
     </div>
+    <div className="stats">
+      {adapters.map((a: any) => (
+        <div className="stat" key={a.adapter}>
+          <b>{a.adapter === "wia" ? "Scanner (Windows)"
+            : a.adapter === "twain" ? "Scanner (TWAIN)"
+            : "Scanner (test device)"}</b>{" "}
+          <span className={`badge ${tone(a.status)}`}>
+            {DIAGNOSTIC_WORDS[a.status] ?? a.status}
+          </span>
+          <p>{a.devices} device{a.devices === 1 ? "" : "s"} found</p>
+          {a.detail && <p className="tagline">{a.detail}</p>}
+        </div>))}
+      <div className="stat"><b>Mobile capture</b>{" "}
+        <span className={`badge ${tone(mobile?.status ?? "not_configured")}`}>
+          {DIAGNOSTIC_WORDS[mobile?.status ?? "not_configured"]
+            ?? mobile?.status}
+        </span>
+        <p>{mobile?.enabled
+          ? `Listening on ${mobile.base_url}`
+          : (mobile?.detail ?? "Off.")}</p>
+      </div>
+      <div className="stat"><b>Browser extension</b>{" "}
+        <span className="badge">Not measured here</span>
+        <p className="tagline">
+          Whether the extension is installed is something only the browser
+          knows, and SCANER is not asked. Open the extension to see its
+          own connection state.
+        </p>
+      </div>
+      <div className="stat"><b>Desktop autofill companion</b>{" "}
+        <span className="badge">Not measured here</span>
+        <p className="tagline">
+          The companion connects to SCANER rather than the other way round.
+          Its state is shown in the companion window.
+        </p>
+      </div>
+    </div>
+    {found.length > 0 && (
+      <p className={found.some((d: any) => d.hardware) ? "ok" : "warning"}>
+        {found.some((d: any) => d.hardware)
+          ? "A real scanner is connected."
+          : "No real scanner is connected. Only SCANER's built-in test "
+            + "device is available, and it generates pages rather than "
+            + "scanning them."}
+      </p>)}
     <MobileCapture /></main>);
 }
 
