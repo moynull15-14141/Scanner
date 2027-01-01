@@ -31,11 +31,37 @@ UIA_VALUE_PATTERN = 10002
 UIA_LEGACY_PATTERN = 10018
 UIA_TEXT_PATTERN = 10014
 
+#: GetAncestor(hwnd, GA_ROOT): the top-level window a control belongs to.
+GA_ROOT = 2
+
+#: UIA control type ids (UIAutomationClient.h), so the type a control reports
+#: does not depend on the language Windows is installed in.
+CONTROL_TYPES = {
+    50000: "Button", 50001: "Calendar", 50002: "CheckBox", 50003: "ComboBox",
+    50004: "Edit", 50005: "Hyperlink", 50006: "Image", 50007: "ListItem",
+    50008: "List", 50009: "Menu", 50010: "MenuBar", 50011: "MenuItem",
+    50012: "ProgressBar", 50013: "RadioButton", 50014: "ScrollBar",
+    50015: "Slider", 50016: "Spinner", 50017: "StatusBar", 50018: "Tab",
+    50019: "TabItem", 50020: "Text", 50021: "ToolBar", 50022: "ToolTip",
+    50023: "Tree", 50024: "TreeItem", 50025: "Custom", 50026: "Group",
+    50027: "Thumb", 50028: "DataGrid", 50029: "DataItem", 50030: "Document",
+    50031: "SplitButton", 50032: "Window", 50033: "Pane", 50034: "Header",
+    50035: "HeaderItem", 50036: "Table", 50037: "TitleBar",
+    50038: "Separator", 50039: "SemanticZoom", 50040: "AppBar",
+}
+
 #: Control types we will consider inserting into at all. Anything else is
 #: reported unsupported rather than attempted.
 INSERTABLE_CONTROL_TYPES = {
-    "Edit", "Document", "ComboBox", "Text",
+    "Edit", "Document", "ComboBox",
 }
+# "Text" was in this set and has been taken out. A UIA Text element is a
+# label, not an input -- and a Windows STATIC label exposes the legacy
+# pattern, so a legacy SetValue on one returns without error and erases the
+# label. Observed on the synthetic form: the caption "Full name" was blanked.
+# The read-back check would have reported it as not inserted, but the damage
+# was already done, which is the difference between reporting a failure and
+# not causing one.
 
 #: Processes that own an interactive authentication surface. Never touched,
 #: whatever the control looks like.
@@ -97,7 +123,26 @@ class Control:
 
     @property
     def control_type(self) -> str:
-        return self._text("CurrentLocalizedControlType") or "Unknown"
+        """The canonical UIA control type name, from its id.
+
+        Not ``CurrentLocalizedControlType``, which is what this used to read.
+        That property is a string for a person to read: it is lower-cased
+        ("edit", not "Edit") and it is translated, so on a Windows installed
+        in another language it would not match anything in
+        ``INSERTABLE_CONTROL_TYPES`` and every control on the machine would
+        have been reported as an unsupported type. The numeric id is the same
+        in every locale.
+        """
+        try:
+            type_id = int(self._element.CurrentControlType)
+        except Exception:                                  # noqa: BLE001
+            return "Unknown"
+        return CONTROL_TYPES.get(type_id, "Unknown")
+
+    @property
+    def localized_control_type(self) -> str:
+        """What Windows calls this control, for showing to the operator."""
+        return self._text("CurrentLocalizedControlType")
 
     # -- state ------------------------------------------------------------
     @property
@@ -192,6 +237,11 @@ class Control:
             return
         legacy = self._pattern(UIA_LEGACY_PATTERN)
         if legacy is not None:
+            # The legacy path gets the same read-only check as the value
+            # path. It did not have one, and a legacy SetValue on a label
+            # erased the label instead of refusing.
+            if bool(getattr(legacy, "CurrentIsReadOnly", True)):
+                raise RuntimeError("control_read_only")
             legacy.SetValue(value)
             return
         raise RuntimeError("no_supported_insertion_pattern")
@@ -208,15 +258,52 @@ class Control:
             return ""
 
     def _pattern(self, pattern_id: int):
+        """The pattern as its own interface, not as a bare IUnknown.
+
+        ``GetCurrentPattern`` returns ``IUnknown``. Returning that directly
+        looked like it worked -- the object is not None, so ``supports()``
+        said yes -- but every typed property on it raised AttributeError,
+        which ``read_only`` caught and turned into "read only", which made
+        ``set_value`` refuse every real control in the world. The synthetic
+        controls in the tests have real attributes, so nothing noticed until
+        a native Win32 edit box was put in front of it. Hence the
+        QueryInterface here, and hence a runtime test against a real control.
+        """
+        interface = PATTERN_INTERFACES.get(pattern_id)
         try:
             pattern = self._element.GetCurrentPattern(pattern_id)
         except Exception:                                  # noqa: BLE001
             return None
-        return pattern or None
+        if not pattern:
+            return None
+        if interface is None:
+            return pattern
+        try:
+            return pattern.QueryInterface(_interface(interface))
+        except Exception:                                  # noqa: BLE001
+            # A pattern whose own interface cannot be obtained is not a
+            # usable pattern. Saying None means "unsupported", which is the
+            # honest answer and makes the caller refuse.
+            return None
+
+
+#: Pattern id -> the name of the interface that pattern's properties live on.
+PATTERN_INTERFACES = {
+    UIA_VALUE_PATTERN: "IUIAutomationValuePattern",
+    UIA_LEGACY_PATTERN: "IUIAutomationLegacyIAccessiblePattern",
+    UIA_TEXT_PATTERN: "IUIAutomationTextPattern",
+}
 
 
 def available() -> bool:
     return sys.platform == "win32"
+
+
+def _interface(name: str):
+    """One named interface from the UIAutomationCore type library."""
+    import comtypes.client
+    module = comtypes.client.GetModule("UIAutomationCore.dll")
+    return getattr(module, name)
 
 
 def automation():
@@ -347,7 +434,11 @@ def top_level_window(control, uia=None) -> Control | None:
         or foreground_window()
     if not handle:
         return None
-    return element_from_handle(handle, uia)
+    # A child control carries its own window handle, which is not the window
+    # the operator chose. GA_ROOT walks up to the top-level window; without
+    # it, "fill every field in this window" found one control and stopped.
+    root = int(ctypes.windll.user32.GetAncestor(handle, GA_ROOT) or 0)
+    return element_from_handle(root or handle, uia)
 
 
 def foreground_window() -> int:
