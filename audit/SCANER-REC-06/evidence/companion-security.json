@@ -20,9 +20,10 @@
       "step": "the session file is readable only by this account",
       "passed": true,
       "principals_including_inherited": [
-        "DESKTOP-OKI7KM6\\hi"
+        "<HOST>\\<owner>"
       ],
-      "other_principals": []
+      "other_principals": [],
+      "note": "host and account redacted; see redact()"
     },
     {
       "step": "the credential is not written into this report",
@@ -64,7 +65,7 @@
     {
       "step": "   workspace removed",
       "passed": true,
-      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-security-i_aktlgr"
+      "detail": "removed C:\\Users\\<owner>\\AppData\\Local\\Temp\\scaner-rec04-rec06-security-43cn3gyw"
     }
   ],
   "screenshots": []

@@ -51,6 +51,25 @@ def principals(path) -> list[str]:
     return names
 
 
+def redact(name: str) -> str:
+    """Replace this machine's identity with placeholders.
+
+    The comparison below runs on the real names; only what is written into
+    the published evidence is redacted. REC-06 section 11 requires checking
+    for machine-specific data before pushing to a public repository, and the
+    observation's meaning -- exactly one principal, the workspace owner --
+    survives the substitution intact.
+    """
+    host = os.environ.get("COMPUTERNAME", "")
+    user = os.environ.get("USERNAME", "")
+    out = name
+    if host:
+        out = out.replace(host, "<HOST>")
+    if user:
+        out = out.replace(user, "<owner>")
+    return out
+
+
 def run(keep=False):
     from companion.service import NotConnected, Scaner, ServiceError
 
@@ -95,8 +114,9 @@ def run(keep=False):
                    if not p.endswith("\\" + expected) and p != expected]
         journal.step("the session file is readable only by this account",
                      acl != ["__unreadable__"] and not only_me,
-                     principals_including_inherited=acl,
-                     other_principals=only_me)
+                     principals_including_inherited=[redact(p) for p in acl],
+                     other_principals=[redact(p) for p in only_me],
+                     note="host and account redacted; see redact()")
 
         token = json.loads(session_file.read_text(encoding="utf-8-sig"))[
             "companion_token"]
@@ -176,7 +196,7 @@ def run(keep=False):
             pass
         service.stop()
         journal.step("   workspace removed", True,
-                     detail=cleanup_scratch(scratch, keep=keep))
+                     detail=redact(str(cleanup_scratch(scratch, keep=keep))))
         journal.write()
     return journal
 

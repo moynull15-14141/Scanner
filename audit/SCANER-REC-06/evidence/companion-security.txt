@@ -5,8 +5,9 @@
          token_returned_in_response: false
          scopes: ["autofill:confirm", "autofill:discover", "autofill:preview"]
   [PASS] the session file is readable only by this account
-         principals_including_inherited: ["DESKTOP-OKI7KM6\\hi"]
+         principals_including_inherited: ["<HOST>\\<owner>"]
          other_principals: []
+         note: host and account redacted; see redact()
   [PASS] the credential is not written into this report
          token_length: 43
          token_recorded: false
@@ -24,7 +25,7 @@
   [PASS] a session file that points off this machine is refused
          reason: session_not_loopback
   [PASS]    workspace removed
-         detail: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-security-i_aktlgr
+         detail: removed C:\Users\<owner>\AppData\Local\Temp\scaner-rec04-rec06-security-43cn3gyw
 
 11/11 observations PASS
 evidence: D:\office\scaner\audit\SCANER-REC-06\evidence\companion-security.json
