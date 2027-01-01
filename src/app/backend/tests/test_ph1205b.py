@@ -1,6 +1,7 @@
 """PH-12.05B behavior evidence (mocked Windows boundaries)."""
 from pathlib import Path
 import pathlib
+import re
 
 APP = pathlib.Path(__file__).resolve().parents[2]
 
@@ -70,9 +71,35 @@ def test_previewing_never_confirms():
 
 
 def test_mobile_token_not_in_path():
+    """PH-12.05: a pairing credential travels in a header, never in a path.
+
+    This test used to read the desktop mobile router and look for the literal
+    header name `x-scaner-pairing`. REC-07 moved transfer off the desktop
+    router entirely -- onto a separate, narrowly scoped capture service -- and
+    split the one pairing token into a request secret and a capture
+    credential, so that literal no longer exists anywhere. Asserting on it
+    would now be asserting on a name rather than on the property.
+
+    The property is asserted where it now lives, and more strictly than
+    before: no route in either file takes a credential as a path parameter,
+    the desktop router carries no transfer route at all, and every authorized
+    capture route reads its credential from a header.
+    """
     router = (APP / "backend/src/scaner/modules/mobile/router.py").read_text(encoding="utf-8")
-    assert "/upload/{token}" not in router
-    assert "x-scaner-pairing" in router
+    capture = (APP / "backend/src/scaner/modules/mobile/capture_app.py").read_text(encoding="utf-8")
+
+    # No route anywhere declares a credential-shaped path parameter.
+    secretish = re.compile(r"\{(token|secret|code|credential|key)\}")
+    for name, text in (("router", router), ("capture_app", capture)):
+        for route in re.findall(r'@\w+\.(?:get|post|put|delete)\("([^"]+)"', text):
+            assert not secretish.search(route), \
+                f"{name} puts a credential in a path: {route}"
+
+    # The desktop surface carries no transfer route at all.
+    assert "/upload" not in router
+
+    # And the capture service reads its credential from a header.
+    assert 'request.headers.get("x-scaner-capture"' in capture
 
 
 def test_installer_builds_frontend_and_app_package():
