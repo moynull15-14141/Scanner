@@ -1,0 +1,71 @@
+SCANER-REC-06 -- section 10 regression checks
+=============================================
+Recorded on the machine described in the implementation report.
+
+Backend suite (full)
+  368 passed, 2 warnings, 192.54s
+  Baseline at REC-05 was 334. REC-06 adds 20 provenance tests
+  (test_rec06_provenance.py) and 14 registry parity tests
+  (test_rec06_field_registry_parity.py). test_ph1205b.py's companion test
+  was rewritten to assert behaviour rather than identifiers; the count is
+  unchanged by that rewrite.
+
+Companion suite (new in REC-06)
+  91 passed, 1.10s
+  test_adapter.py 10, test_insertion.py 29, test_workflow.py 22,
+  test_clipboard.py 19, test_hotkey.py 7, test_parity_with_browser.py 4.
+
+Browser matcher suite
+  31 passed, 0 failed (node --test src/app/extension/tests/match.test.mjs)
+  Unchanged from REC-05's 31. The matcher's semantics did not move; the
+  desktop's were brought to meet them.
+
+Extension package
+  PACKAGE VALID, 9 files, host_permissions: []
+  (audit/SCANER-REC-05/scripts/package_extension.py)
+
+Shared field registry artifacts
+  generated artifacts current (registry 1.0.0)
+  (src/shared/generate_field_artifacts.py --check)
+
+Frontend
+  typecheck: tsc --noEmit, clean
+  build: 46 modules transformed, built in 2.28s, dist written
+
+Extraction accuracy against synthetic ground truth
+  53/78 correct (0.6795), 0 wrong, 7/7 required abstentions
+  REC-04 baseline: 51/78 (0.654), 0 wrong, 7/7.
+  The registry alias merge moved this up by two fields and introduced no
+  wrong answers. It was not a goal of this batch and is not claimed as one.
+  (audit/SCANER-REC-04/measure_extraction.py --i-understand-this-is-synthetic)
+
+Windows runtime, desktop companion
+  40/40 observations PASS, four consecutive runs
+  (audit/SCANER-REC-06/evidence/desktop-journey.json)
+
+Companion credential security, revocation, restart
+  11/11 observations PASS
+  (audit/SCANER-REC-06/evidence/companion-security.json)
+
+Real browser runtime (Edge 159 / Chrome 159)
+  Edge   60/60 steps passed
+  Chrome 60/60 steps passed
+  Re-run with the owner's authorization after REC-06 changed a shared
+  component (label normalisation now applies Unicode NFC on both surfaces).
+  The HKCU com.scaner.host keys were registered for the run and removed
+  again afterwards; both keys and the generated host directory were
+  confirmed gone.
+
+  The first re-run failed 59/60 in both browsers, on "the controls actually
+  hold the verified values": document_number, issue_date and expiry_date
+  came back empty. That was not a regression. Those three are exactly the
+  fields the addendum fix now requires a linked, current document instance
+  for, and the REC-05 harness wrote every field at person scope -- which is
+  the state that produced the addendum's original observation. The fixture
+  was corrected to link a passport and set those three against it, and both
+  browsers returned to 60/60. The failing run is the clearest evidence in
+  this batch that the fix reaches the browser surface too.
+
+  F-BRW-017 and F-BRW-018 remain open. This run used the verification build
+  and the operator-granted permission path as REC-05 did; neither finding
+  is closed by it.

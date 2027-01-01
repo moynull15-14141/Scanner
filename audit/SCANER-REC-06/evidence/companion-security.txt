@@ -1,0 +1,30 @@
+  [PASS] a companion with no session says so
+         reason: not_connected
+  [PASS] connecting writes a session file
+         protection: acl_owner_only
+         token_returned_in_response: false
+         scopes: ["autofill:confirm", "autofill:discover", "autofill:preview"]
+  [PASS] the session file is readable only by this account
+         principals_including_inherited: ["DESKTOP-OKI7KM6\\hi"]
+         other_principals: []
+  [PASS] the credential is not written into this report
+         token_length: 43
+         token_recorded: false
+  [PASS] the credential works while it is current
+         profiles_visible: 1
+  [PASS] disconnecting revokes and removes
+         tokens_revoked: 1
+         session_file_removed: true
+  [PASS] the revoked credential is refused when replayed
+         reason: credential_refused
+  [PASS] a restart issues a new credential, not the old one
+         same_token: false
+  [PASS] the old credential is still refused after a restart
+         reason: credential_refused
+  [PASS] a session file that points off this machine is refused
+         reason: session_not_loopback
+  [PASS]    workspace removed
+         detail: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-security-i_aktlgr
+
+11/11 observations PASS
+evidence: D:\office\scaner\audit\SCANER-REC-06\evidence\companion-security.json

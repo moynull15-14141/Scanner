@@ -276,17 +276,86 @@ class Scaner:
         self.csrf = login["csrf_token"]
         return login
 
+    #: Keys that describe a document rather than a person. They are written
+    #: against a linked document instance, never at person scope -- see
+    #: build_subject.
+    DOCUMENT_KEYS = ("document_number", "issue_date", "expiry_date",
+                     "issuing_authority", "place_of_issue")
+
+    def upload(self, path, payload: bytes):
+        request = urllib.request.Request(self.base + path, data=payload,
+                                         method="POST")
+        request.add_header("Content-Type", "application/octet-stream")
+        if self.cookies:
+            request.add_header("Cookie", "; ".join(
+                f"{k}={v}" for k, v in self.cookies.items()))
+        if self.csrf:
+            request.add_header("x-csrf-token", self.csrf)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                text = response.read().decode()
+                return response.status, (json.loads(text) if text else {})
+        except urllib.error.HTTPError as exc:
+            try:
+                return exc.code, json.loads(exc.read().decode())
+            except Exception:                              # noqa: BLE001
+                return exc.code, {}
+
+    def attach_passport(self, profile_id, *, title="Synthetic passport",
+                        document_type="passport_like", current=True):
+        """Upload a synthetic image and link it to the profile."""
+        from PIL import Image
+        import io as _io
+        buffer = _io.BytesIO()
+        Image.new("RGB", (64, 40), (235, 235, 235)).save(buffer, format="PNG")
+        status, document = self.upload(
+            "/api/v1/documents?filename=passport.png&title="
+            + title.replace(" ", "%20"), buffer.getvalue())
+        if status not in (200, 201):
+            raise RuntimeError(f"document upload failed: {status} {document}")
+        status, linked = self.post(
+            f"/api/v1/profiles/{profile_id}/documents",
+            {"document_id": document["id"], "document_type": document_type})
+        if status != 201:
+            raise RuntimeError(f"document link failed: {status} {linked}")
+        link = [d for d in linked["documents"]
+                if d["document_id"] == document["id"]][0]
+        if current:
+            self.post(f"/api/v1/profiles/{profile_id}/documents/"
+                      f"{link['id']}/select-current")
+        return link["id"]
+
     def build_subject(self):
         """A profile whose fields are human-verified, which is the only kind
-        autofill will ever propose."""
+        autofill will ever propose.
+
+        Every field was originally written at person scope, passport number
+        and its dates included. That produced exactly the state REC-06's
+        addendum was asked to explain: a browser form receiving passport
+        values while the panel truthfully reported no linked documents. The
+        values were reusable because the shared service only reached its
+        document checks when the caller said the field was document-scoped,
+        and this fixture said "person". The service now refuses a
+        document-level key written that way, which is why this re-run failed
+        on document_number, issue_date and expiry_date until the fixture was
+        corrected to the state the architecture permits: a linked, current
+        passport, with those three fields set against it.
+        """
         status, created = self.post("/api/v1/profiles", {
             "display_name": "Synthetic Verification Subject", "fields": {}})
         if status not in (200, 201):
             raise RuntimeError(f"profile create failed: {status} {created}")
         pid = created["id"]
+        link_id = self.attach_passport(pid)
         for key, value in SUBJECT.items():
-            self.post(f"/api/v1/profiles/{pid}/fields",
-                      {"field_key": key, "value": value, "scope": "person"})
+            if key in self.DOCUMENT_KEYS:
+                body = {"field_key": key, "value": value,
+                        "scope": "document", "link_id": link_id}
+            else:
+                body = {"field_key": key, "value": value, "scope": "person"}
+            code, detail = self.post(f"/api/v1/profiles/{pid}/fields", body)
+            if code not in (200, 201):
+                raise RuntimeError(f"{key}: {code} {detail}")
         status, detail = self.get(f"/api/v1/profiles/{pid}")
         verified = 0
         for field in detail["fields"]:

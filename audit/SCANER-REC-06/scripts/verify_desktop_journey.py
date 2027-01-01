@@ -145,6 +145,20 @@ def screenshot(hwnd, path) -> bool:
 class Workspace(Scaner):
     """The REC-05 service bootstrap, plus a linked passport and a companion."""
 
+    def env(self):
+        """The same environment every time this workspace starts.
+
+        The base class generates fresh keys per call, which is right for a
+        single run and wrong for a restart: the second start got new keys and
+        SCANER refused to open its own database -- correctly, and that
+        refusal is worth knowing, but it is not what the restart test is
+        asking about. The keys are generated once and reused for the life of
+        this object, and still thrown away with the workspace.
+        """
+        if getattr(self, "_fixed_env", None) is None:
+            self._fixed_env = super().env()
+        return dict(self._fixed_env)
+
     def build_subject_with_passport(self):
         status, created = self.post("/api/v1/profiles", {
             "display_name": "Synthetic Desktop Subject", "fields": {}})
@@ -182,55 +196,10 @@ class Workspace(Scaner):
             verified += 1 if code == 200 else 0
         return profile_id, link_id, verified
 
-    def attach_passport(self, profile_id, *, title="Synthetic passport",
-                        document_type="passport_like", current=True):
-        """Upload a synthetic image and link it as a passport."""
-        image = self._synthetic_image()
-        status, document = self.upload(
-            "/api/v1/documents?filename=passport.png&title="
-            + title.replace(" ", "%20"), image)
-        if status not in (200, 201):
-            raise RuntimeError(f"document upload failed: {status} {document}")
-        status, linked = self.post(
-            f"/api/v1/profiles/{profile_id}/documents",
-            {"document_id": document["id"], "document_type": document_type})
-        if status != 201:
-            raise RuntimeError(f"document link failed: {status} {linked}")
-        link = [d for d in linked["documents"]
-                if d["document_id"] == document["id"]][0]
-        if current:
-            self.post(f"/api/v1/profiles/{profile_id}/documents/"
-                      f"{link['id']}/select-current")
-        return link["id"]
-
-    @staticmethod
-    def _synthetic_image() -> bytes:
-        from PIL import Image
-        import io
-        buffer = io.BytesIO()
-        Image.new("RGB", (64, 40), (235, 235, 235)).save(buffer, format="PNG")
-        return buffer.getvalue()
-
-    def upload(self, path, payload: bytes):
-        import urllib.error
-        import urllib.request
-        request = urllib.request.Request(self.base + path, data=payload,
-                                         method="POST")
-        request.add_header("Content-Type", "application/octet-stream")
-        if self.cookies:
-            request.add_header("Cookie", "; ".join(
-                f"{k}={v}" for k, v in self.cookies.items()))
-        if self.csrf:
-            request.add_header("x-csrf-token", self.csrf)
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                text = response.read().decode()
-                return response.status, (json.loads(text) if text else {})
-        except urllib.error.HTTPError as exc:
-            try:
-                return exc.code, json.loads(exc.read().decode())
-            except Exception:                              # noqa: BLE001
-                return exc.code, {}
+    # attach_passport, _synthetic_image and upload used to live here as
+    # copies. They are now inherited from the REC-05 Scaner, which needed
+    # the same thing once its fixture was corrected to link a passport --
+    # one copy, in the place both callers can reach.
 
     def connect_companion(self):
         status, body = self.post("/api/v1/integration/session/companion", {})
