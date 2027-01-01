@@ -1,0 +1,72 @@
+{
+  "steps": [
+    {
+      "step": "a companion with no session says so",
+      "passed": true,
+      "reason": "not_connected"
+    },
+    {
+      "step": "connecting writes a session file",
+      "passed": true,
+      "protection": "acl_owner_only",
+      "token_returned_in_response": false,
+      "scopes": [
+        "autofill:confirm",
+        "autofill:discover",
+        "autofill:preview"
+      ]
+    },
+    {
+      "step": "the session file is readable only by this account",
+      "passed": true,
+      "principals_including_inherited": [
+        "<HOST>\\<owner>"
+      ],
+      "other_principals": [],
+      "note": "host and account redacted; see redact()"
+    },
+    {
+      "step": "the credential is not written into this report",
+      "passed": true,
+      "token_length": 43,
+      "token_recorded": false
+    },
+    {
+      "step": "the credential works while it is current",
+      "passed": true,
+      "profiles_visible": 1
+    },
+    {
+      "step": "disconnecting revokes and removes",
+      "passed": true,
+      "tokens_revoked": 1,
+      "session_file_removed": true
+    },
+    {
+      "step": "the revoked credential is refused when replayed",
+      "passed": true,
+      "reason": "credential_refused"
+    },
+    {
+      "step": "a restart issues a new credential, not the old one",
+      "passed": true,
+      "same_token": false
+    },
+    {
+      "step": "the old credential is still refused after a restart",
+      "passed": true,
+      "reason": "credential_refused"
+    },
+    {
+      "step": "a session file that points off this machine is refused",
+      "passed": true,
+      "reason": "session_not_loopback"
+    },
+    {
+      "step": "   workspace removed",
+      "passed": true,
+      "detail": "removed C:\\Users\\<owner>\\AppData\\Local\\Temp\\scaner-rec04-rec06-security-55t4a9fe"
+    }
+  ],
+  "screenshots": []
+}

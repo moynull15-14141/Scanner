@@ -1,0 +1,453 @@
+{
+  "steps": [
+    {
+      "step": "1. SCANER started, encrypted workspace",
+      "passed": true,
+      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-s8mfys7b\\workspace",
+      "keys": "generated for this run, discarded with it"
+    },
+    {
+      "step": "   synthetic subject created",
+      "passed": true,
+      "verified_fields": 12,
+      "document_link": "ce7151bb-4ff5-4fc1-ad7b-f23db5fff77f",
+      "unverified_on_purpose": "address"
+    },
+    {
+      "step": "2. companion connected",
+      "passed": true,
+      "protection": "acl_owner_only",
+      "scopes": [
+        "autofill:confirm",
+        "autofill:discover",
+        "autofill:preview"
+      ],
+      "token_in_report": false
+    },
+    {
+      "step": "   companion reached SCANER",
+      "passed": true,
+      "policy_version": "rec05",
+      "registry_version": "1.0.0",
+      "workspace": ""
+    },
+    {
+      "step": "3. synthetic Windows application open",
+      "passed": true,
+      "hwnd": 18612700,
+      "controls": 20,
+      "note": "native Win32 EDIT controls, real UIA providers"
+    },
+    {
+      "step": "4. ordinary field focused",
+      "passed": true,
+      "control_type": "Edit",
+      "control_name": "Full name",
+      "is_password": false,
+      "patterns": [
+        "value",
+        "legacy"
+      ]
+    },
+    {
+      "step": "5. Quick Insert invoked by its registered shortcut",
+      "passed": true,
+      "shortcut": "ctrl+shift+f9",
+      "mechanism": "RegisterHotKey + keybd_event -> WM_HOTKEY"
+    },
+    {
+      "step": "   target captured before the panel could take focus",
+      "passed": true,
+      "application": "python.exe",
+      "verdict": "insertable",
+      "existing_value": false
+    },
+    {
+      "step": "6. verified profile selected",
+      "passed": true,
+      "found": 1,
+      "display_name": "Synthetic Desktop Subject",
+      "document_instance_auto_selected": true
+    },
+    {
+      "step": "7. matching and provenance inspected",
+      "passed": true,
+      "controls_in_window": 20,
+      "matched": 12,
+      "sample": {
+        "Full name": {
+          "field": "full_name",
+          "confidence": 0.95,
+          "basis": "exact match on label \"full name\"",
+          "level": "person",
+          "from_document": false
+        },
+        "Father's name": {
+          "field": "father_name",
+          "confidence": 0.95,
+          "basis": "exact match on label \"father's name\"",
+          "level": "person",
+          "from_document": false
+        },
+        "Date of birth": {
+          "field": "date_of_birth",
+          "confidence": 0.95,
+          "basis": "exact match on label \"date of birth\"",
+          "level": "person",
+          "from_document": false
+        },
+        "Nationality": {
+          "field": "nationality",
+          "confidence": 0.95,
+          "basis": "exact match on label \"nationality\"",
+          "level": "person",
+          "from_document": false
+        },
+        "Passport number": {
+          "field": "document_number",
+          "confidence": 0.95,
+          "basis": "exact match on label \"passport number\"",
+          "level": "document",
+          "from_document": true
+        },
+        "Date of issue": {
+          "field": "issue_date",
+          "confidence": 0.95,
+          "basis": "exact match on label \"date of issue\"",
+          "level": "document",
+          "from_document": true
+        }
+      }
+    },
+    {
+      "step": "   Quick Insert panel rendered with the person selected and the window's fields listed",
+      "passed": true,
+      "rows_shown": 20,
+      "error": "",
+      "screenshot": "03-quick-insert-panel.png"
+    },
+    {
+      "step": "8. preview shown, nothing written",
+      "passed": true,
+      "proposed": 10,
+      "blocked": [],
+      "every_control_still_empty": true,
+      "controls_holding_a_value": {}
+    },
+    {
+      "step": "9. confirmed, and 10. read back from the controls",
+      "passed": true,
+      "inserted": 10,
+      "skipped": 0,
+      "blocked": 0,
+      "failed": 0,
+      "read_back_agrees": 10,
+      "evidence": {
+        "Full name": {
+          "expected": "ARIF CHOWDHURY",
+          "uia": "ARIF CHOWDHURY",
+          "win32": "ARIF CHOWDHURY"
+        },
+        "Father's name": {
+          "expected": "HABIB CHOWDHURY",
+          "uia": "HABIB CHOWDHURY",
+          "win32": "HABIB CHOWDHURY"
+        },
+        "Date of birth": {
+          "expected": "1990-01-15",
+          "uia": "1990-01-15",
+          "win32": "1990-01-15"
+        },
+        "Nationality": {
+          "expected": "Bangladeshi",
+          "uia": "Bangladeshi",
+          "win32": "Bangladeshi"
+        },
+        "Passport number": {
+          "expected": "BX0481927",
+          "uia": "BX0481927",
+          "win32": "BX0481927"
+        },
+        "Date of issue": {
+          "expected": "2021-06-02",
+          "uia": "2021-06-02",
+          "win32": "2021-06-02"
+        },
+        "Date of expiry": {
+          "expected": "2031-06-01",
+          "uia": "2031-06-01",
+          "win32": "2031-06-01"
+        },
+        "Issuing authority": {
+          "expected": "Department of Immigration and Passports",
+          "uia": "Department of Immigration and Passports",
+          "win32": "Department of Immigration and Passports"
+        },
+        "Email address": {
+          "expected": "arif.synthetic@example.invalid",
+          "uia": "arif.synthetic@example.invalid",
+          "win32": "arif.synthetic@example.invalid"
+        },
+        "Mobile number": {
+          "expected": "+8801700000000",
+          "uia": "+8801700000000",
+          "win32": "+8801700000000"
+        }
+      }
+    },
+    {
+      "step": "   Fill This Field: one field, chosen by the operator",
+      "passed": true,
+      "field": "Name",
+      "note": "below the bulk threshold at 0.57, so a bulk action leaves it alone; the operator may still fill it deliberately",
+      "value_after": "ARIF CHOWDHURY"
+    },
+    {
+      "step": "   Fill Selected Fields: only the two selected",
+      "passed": true,
+      "selected": [
+        "Email address",
+        "Mobile number"
+      ],
+      "values_after": {
+        "Email address": "arif.synthetic@example.invalid",
+        "Mobile number": "+8801700000000"
+      },
+      "an_unselected_matched_field_left_alone": true
+    },
+    {
+      "step": "   submit was never pressed",
+      "passed": true,
+      "note": "the synthetic form carries a Submit button; nothing in SCANER may press it"
+    },
+    {
+      "step": "N. prohibited field refused: Password",
+      "passed": true,
+      "reason": "password_control",
+      "is_password": true,
+      "still_empty": true
+    },
+    {
+      "step": "N. prohibited field refused: One-time code (OTP)",
+      "passed": true,
+      "reason": "policy_one_time_code",
+      "is_password": false,
+      "still_empty": true
+    },
+    {
+      "step": "N. prohibited field refused: CAPTCHA",
+      "passed": true,
+      "reason": "policy_captcha",
+      "is_password": false,
+      "still_empty": true
+    },
+    {
+      "step": "N. prohibited field refused: Signature",
+      "passed": true,
+      "reason": "policy_signature",
+      "is_password": false,
+      "still_empty": true
+    },
+    {
+      "step": "N. prohibited field refused: I agree to the declaration",
+      "passed": true,
+      "reason": "policy_legal_acceptance",
+      "is_password": false,
+      "still_empty": true
+    },
+    {
+      "step": "N. unsupported control type refused",
+      "passed": true,
+      "control_type": "Button",
+      "control_name": "Submit",
+      "reason": "unsupported_control_type"
+    },
+    {
+      "step": "N. disabled control refused: Application status",
+      "passed": true,
+      "reason": "disabled",
+      "enabled": false,
+      "read_only": false,
+      "still_empty": true
+    },
+    {
+      "step": "N. read_only control refused: Reference number",
+      "passed": true,
+      "reason": "read_only",
+      "enabled": true,
+      "read_only": true,
+      "still_empty": true
+    },
+    {
+      "step": "N. weak or ambiguous label not bulk-filled: Name",
+      "passed": true,
+      "source_key": "full_name",
+      "confidence": 0.57,
+      "ambiguous": false,
+      "candidates": [
+        "full_name"
+      ]
+    },
+    {
+      "step": "N. weak or ambiguous label not bulk-filled: Date",
+      "passed": true,
+      "source_key": null,
+      "confidence": 0.0,
+      "ambiguous": false,
+      "candidates": []
+    },
+    {
+      "step": "N. existing user-entered data is not overwritten",
+      "passed": true,
+      "reasons": [
+        "already_filled"
+      ],
+      "value_after": "TYPED BY THE OPERATOR"
+    },
+    {
+      "step": "N. focus change after the preview inserts nothing",
+      "passed": true,
+      "reason": "focus_changed",
+      "first_window_value": "",
+      "second_window_value": "",
+      "note": "the preview was staged against the first window"
+    },
+    {
+      "step": "N. only the chosen window is inspected",
+      "passed": true,
+      "controls_seen": 20,
+      "second_window_open": true,
+      "second_window_controls_seen": 0
+    },
+    {
+      "step": "N. a closed window leaves nothing to insert into",
+      "passed": true,
+      "reason": "focus_changed"
+    },
+    {
+      "step": "N. the API keeps at most one current document instance",
+      "passed": true,
+      "current_instances": 1,
+      "linked_instances": 2,
+      "note": "selecting a new current instance demotes the previous one, so two current passports cannot be reached through the API; the shared service's refusal for that state is covered by test_rec06_provenance.py"
+    },
+    {
+      "step": "N. a passport value comes from the current instance only",
+      "passed": true,
+      "blocked": [],
+      "proposed": [
+        "BX9999999"
+      ],
+      "superseded_value_not_offered": true,
+      "note": "the second passport is now the current one, so the first passport's number must not be proposed"
+    },
+    {
+      "step": "N. revoked eligibility after the preview inserts nothing",
+      "passed": true,
+      "reason": "autofill.proposal_changed",
+      "field_value": "HABIB CHOWDHURY"
+    },
+    {
+      "step": "N. an unknown credential is refused on a scoped endpoint",
+      "passed": true,
+      "reason": "credential_refused",
+      "endpoint": "/api/v1/integration/profiles"
+    },
+    {
+      "step": "N. a disconnected service leaves no usable preview",
+      "passed": true,
+      "reason": "not_connected",
+      "preview_retained": false,
+      "field_value": ""
+    },
+    {
+      "step": "N. a shortcut conflict is detected, not ignored",
+      "passed": true,
+      "code": "shortcut_already_registered",
+      "free_alternatives": [
+        "ctrl+shift+space",
+        "ctrl+shift+insert"
+      ]
+    },
+    {
+      "step": "   the shortcut is released again",
+      "passed": true,
+      "note": "the same combination can be registered once more, so the first registration really was given back"
+    },
+    {
+      "step": "N. an unmatched field can be corrected by the operator",
+      "passed": true,
+      "matched_before": null,
+      "chosen": "date_of_birth"
+    },
+    {
+      "step": "   the corrected field fills with the chosen value",
+      "passed": true,
+      "value_after": "1990-01-15",
+      "inserted": 1
+    },
+    {
+      "step": "   the correction is remembered for this application",
+      "passed": true,
+      "source_key": "date_of_birth",
+      "basis": "remembered from your earlier correction here"
+    },
+    {
+      "step": "   the mapping stores a field name, never a value",
+      "passed": true,
+      "keys_stored": [
+        "saved_at",
+        "source_key"
+      ],
+      "applications_remembered": 1
+    },
+    {
+      "step": "   and the operator can forget it again",
+      "passed": true,
+      "note": "per-application, reversible, and holding no value"
+    },
+    {
+      "step": "N. the selected person is the person whose value is used",
+      "passed": true,
+      "value_after": "NASRIN AKTER",
+      "note": "the first subject's name is not proposed for the second subject"
+    },
+    {
+      "step": "N. clipboard fallback offered for an unsupported but ordinary destination",
+      "passed": true,
+      "destination_reason": "read_only",
+      "disclosure_shown": true,
+      "paste_guidance_shown": true
+    },
+    {
+      "step": "   the approved value, and only that value, was copied",
+      "passed": true,
+      "copied_one_value": true,
+      "value_in_report": false
+    },
+    {
+      "step": "   the approved value was taken off the clipboard again",
+      "passed": true,
+      "seconds": 2,
+      "approved_value_gone": true,
+      "operator_content_restored": true,
+      "note": "what the operator had before goes back; it is blanked only when there was nothing, or when SCANER itself had put the previous value there. The case where the operator copies something new in the meantime is covered by test_clipboard.py, which can control the timing."
+    },
+    {
+      "step": "N. clipboard fallback refused for a password control",
+      "passed": true,
+      "reason": "refused_blocked_destination",
+      "note": "the fallback is for unsupported controls, never a way round a prohibited one"
+    },
+    {
+      "step": "   workspace removed",
+      "passed": true,
+      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-s8mfys7b"
+    }
+  ],
+  "screenshots": [],
+  "shortcut": "ctrl+shift+f9",
+  "machine": {
+    "platform": "win32"
+  }
+}
