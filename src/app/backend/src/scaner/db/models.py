@@ -458,14 +458,107 @@ class CollectionRequest(Base):
 
 
 class MobilePairing(Base):
+    """One pairing session between this workspace and one mobile device.
+
+    Two secrets, deliberately (REC-07 section 6.3). ``token_hash`` is the
+    pairing request secret, the thing carried in the QR code: presenting it
+    lets a device *ask* to be paired and does nothing else. ``capture_hash``
+    is the capture credential, minted only when an operator approves, and it
+    is the only secret that can transfer a page. A QR code is not permission
+    to access the document vault, so the code cannot be the credential.
+
+    The previous model had one secret, and confirm_pairing set
+    ``status = "confirmed"`` without looking at the current status -- so a
+    revoked pairing could be confirmed back into service.
+    """
+
     __tablename__ = "mobile_pairings"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    status: Mapped[str] = mapped_column(String(30), default="pending")
+    #: "awaiting_device" -> "pending_approval" -> "approved", or
+    #: "rejected" / "revoked" / "expired". Terminal states are terminal.
+    status: Mapped[str] = mapped_column(String(30), default="awaiting_device")
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     received_document_ids_json: Mapped[str] = mapped_column(Text, default="[]")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+    # -- the device that asked (section 6.3 step 4) ------------------------
+    #: A short label the operator can recognise the request by. Derived from
+    #: the user agent, never the full string: a user agent is a fingerprint.
+    device_label: Mapped[str] = mapped_column(String(80), default="")
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                          nullable=True)
+    #: Hash only. Used to notice a different device presenting the same
+    #: pairing secret; the value itself is never stored or logged.
+    device_fingerprint: Mapped[str] = mapped_column(String(64), default="")
+
+    # -- approval (section 6.3 step 5) -------------------------------------
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                         nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"),
+                                                    nullable=True)
+    #: The capture credential's hash, and its own, shorter expiry.
+    capture_hash: Mapped[str | None] = mapped_column(String(64),
+                                                     nullable=True)
+    capture_expires_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                                nullable=True)
+    capture_issued_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                          nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                        nullable=True)
+
+
+class MobileCaptureBatch(Base):
+    """A set of pages captured together, in the order the operator chose.
+
+    Section 6.4 requires page order to survive transfer, retries and desktop
+    review, which means the order has to live somewhere other than the
+    arrival sequence of HTTP requests -- those interleave under concurrency
+    and reorder under retry.
+    """
+
+    __tablename__ = "mobile_capture_batches"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
+    pairing_id: Mapped[str] = mapped_column(ForeignKey("mobile_pairings.id"))
+    #: "open" while pages arrive, "complete" when the device says it is done,
+    #: then "accepted" or "rejected" by the reviewing operator.
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    #: What the device said it would send, so a short transfer is visible.
+    declared_pages: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                          nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime,
+                                                         nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"),
+                                                    nullable=True)
+    review_note: Mapped[str] = mapped_column(String(300), default="")
+
+
+class MobileCapturePage(Base):
+    """One page of a batch, at one position.
+
+    ``(batch_id, page_no)`` is unique: a retake replaces the page at that
+    position rather than appending a second copy of it, which is what makes
+    "retake page 3" mean page 3 and not page 5.
+    """
+
+    __tablename__ = "mobile_capture_pages"
+    __table_args__ = (UniqueConstraint("batch_id", "page_no",
+                                       name="uq_capture_page_position"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    batch_id: Mapped[str] = mapped_column(ForeignKey(
+        "mobile_capture_batches.id"))
+    page_no: Mapped[int] = mapped_column(Integer)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"))
+    sha256: Mapped[str] = mapped_column(String(64), default="")
+    received_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    #: How many times this position was replaced. Evidence that a retake
+    #: happened, without keeping the superseded bytes around.
+    replaced_count: Mapped[int] = mapped_column(Integer, default=0)
 
 
 # --- Shared integration boundary (REC-03) ---------------------------------

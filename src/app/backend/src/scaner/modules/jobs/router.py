@@ -42,19 +42,28 @@ RESULT_PUBLIC_KEYS = (
     "operation", "format", "page_count", "page_numbers", "word_count",
     "mean_confidence", "language", "engine", "sources", "title",
     "storage_area", "pending", "output_sha256",
+    # Scanner acquisition (REC-07). document_ids is plural because one
+    # acquisition produces one document per page.
+    "document_ids", "pages",
 )
 
 #: Nested blocks published whole. Each is an operator-facing report with no
 #: document content and no secrets in it. "redaction" is here because its
 #: fidelity disclosure is useless if the operator cannot see it: they are
 #: deciding whether the output is safe to hand over.
-RESULT_PUBLIC_BLOCKS = ("redaction",)
+RESULT_PUBLIC_BLOCKS = ("redaction", "acquisition")
 
 #: Keys allowed inside a published block, so a later change to a report
 #: cannot quietly start publishing something else.
 BLOCK_KEYS = {
     "redaction": ("pages", "pages_redacted", "regions", "words_removed",
                   "paths", "per_page", "method", "irreversible", "note"),
+    # Requested and applied are both published because the difference
+    # between them is the operator's answer to "did the scanner do what I
+    # asked?" (F-SCAN-004). Neither contains document content.
+    "acquisition": ("device_id", "device_name", "hardware", "adapter",
+                    "requested", "applied", "cancelled", "partial_reason",
+                    "pages_acquired", "pages_requested", "review_status"),
 }
 
 

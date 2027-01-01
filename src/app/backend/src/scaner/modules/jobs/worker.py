@@ -65,9 +65,15 @@ def _pdf_handler(db, job):
     run_pdf_job(db, job)
 
 
+def _scanner_acquire_handler(db, job):
+    from scaner.modules.scanner.router import run_acquisition_job
+    run_acquisition_job(db, job)
+
+
 HANDLERS = {"demo_progress": run_demo_job, "scan_process": _scan_handler,
             "scan_regions": _regions_handler, "scan_a4": _a4_handler,
-            "ocr_extract": _ocr_handler, "extraction_run": _extraction_handler, "identity_extract": _identity_handler, "pdf_operation": _pdf_handler, "batch_recipe": lambda db, job: None}
+            "ocr_extract": _ocr_handler, "extraction_run": _extraction_handler, "identity_extract": _identity_handler, "pdf_operation": _pdf_handler, "batch_recipe": lambda db, job: None,
+            "scanner_acquire": _scanner_acquire_handler}
 
 
 def recover_stale(db) -> int:
