@@ -22,12 +22,20 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const source = fs.readFileSync(path.join(here, "..", "fields.js"), "utf8");
+const read = (name) => fs.readFileSync(path.join(here, "..", name), "utf8");
 
-function load() {
+// The generated registry is loaded first, exactly as the content script loads
+// it in the page. Loading fields.js without it is a supported state and is
+// tested on its own below -- the matcher must refuse rather than match on an
+// empty table.
+const generated = read("field-registry.generated.js");
+const source = read("fields.js");
+
+function load({ withRegistry = true } = {}) {
   const sandbox = { self: {}, module: undefined, CSS: { escape: (s) => s } };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
+  if (withRegistry) vm.runInContext(generated, sandbox);
   vm.runInContext(source, sandbox);
   return sandbox.self.ScanerFields;
 }
@@ -299,4 +307,49 @@ test("the fingerprint changes when field order changes", () => {
 test("the fingerprint carries a length, so collisions need equal length", () => {
   const value = Fields.hash("anything");
   assert.match(value, /^[0-9a-f]{8}:\d+$/);
+});
+
+// ---------------------------------------------------------------- registry
+
+test("the matcher refuses to work without the generated registry", () => {
+  // F-DOC-001's consolidation has a failure mode the three copies did not:
+  // one missing file and the matcher has no field names at all. Silently
+  // matching nothing would look like "this form has no fields we know",
+  // which is indistinguishable from a form SCANER genuinely cannot help
+  // with. It has to say so instead.
+  const bare = load({ withRegistry: false });
+  assert.equal(bare.REGISTRY_LOADED, false);
+  assert.deepEqual({ ...bare.ALIASES }, {});
+  assert.equal(Object.keys(bare.AUTOCOMPLETE_MAP).length, 0);
+  // And with no aliases, nothing can match.
+  assert.equal(
+    bare.matchSignals([{ kind: "label", text: "full name" }], {}).sourceKey,
+    null, "a matcher with no field names must match nothing");
+});
+
+test("the matcher reports which registry version it is using", () => {
+  assert.match(Fields.REGISTRY_VERSION, /^\d+\.\d+\.\d+$/);
+});
+
+test("document-level keys are known to be document-level", () => {
+  // The extension does not decide whether a document value may be reused --
+  // the backend's readiness service does -- but it must know which fields
+  // carry that question, or it cannot show provenance honestly.
+  for (const key of ["document_number", "issue_date", "expiry_date"]) {
+    assert.equal(Fields.isDocumentField(key), true, key);
+  }
+  for (const key of ["full_name", "date_of_birth", "nationality", "email"]) {
+    assert.equal(Fields.isDocumentField(key), false, key);
+  }
+});
+
+test("Bangla aliases survived the consolidation", () => {
+  // The registry is the only place these now live, so a generator that
+  // mangled the encoding would lose Bangla matching silently.
+  const bn = Fields.matchSignals(
+    [{ kind: "label", text: "\u099c\u09a8\u09cd\u09ae \u09a4\u09be\u09b0\u09bf\u0996" }], {});
+  assert.equal(bn.sourceKey, "date_of_birth");
+  const name = Fields.matchSignals(
+    [{ kind: "label", text: "\u09aa\u09c1\u09b0\u09cb \u09a8\u09be\u09ae" }], {});
+  assert.equal(name.sourceKey, "full_name");
 });

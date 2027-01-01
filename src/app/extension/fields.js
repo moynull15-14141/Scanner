@@ -26,111 +26,72 @@
 (function (root) {
   "use strict";
 
-  /** autocomplete tokens are a standard, so they are the strongest signal. */
-  const AUTOCOMPLETE_MAP = {
-    "name": "full_name",
-    "given-name": "given_names",
-    "additional-name": "middle_name",
-    "family-name": "surname",
-    "bday": "date_of_birth",
-    "email": "email",
-    "tel": "phone",
-    "tel-national": "phone",
-    "country": "nationality",
-    "country-name": "nationality",
-    "street-address": "address",
-    "address-line1": "address",
-    "postal-code": "postal_code",
-    "sex": "sex",
-  };
 
   /**
-   * Label aliases per source key, English and Bangla.
+   * Field definitions come from the canonical registry, not from here.
    *
-   * Order matters only for reporting; matching tries exact, then whole-token,
-   * and records the strongest hit. There is deliberately no substring rule --
-   * see the note in the matching loop for the defect one caused.
+   * REC-06 resolves F-DOC-001. Until this batch the aliases, the
+   * autocomplete map, the generic-alias list, the disqualifiers and the
+   * confidence tiers were written out in this file, again in the backend's
+   * extraction vocabulary and a third time in the desktop adapter. Three
+   * copies are three answers to "what is this field called", and nothing
+   * made them agree.
+   *
+   * They now all derive from src/shared/field-registry.json. Python reads it
+   * directly; this file cannot, because the matcher runs inside the page and
+   * needs its table synchronously, so the same registry is generated into
+   * field-registry.generated.js and loaded beside this script. A parity test
+   * regenerates it and fails on any diff, which is what keeps the generated
+   * copy a copy instead of a second source.
+   *
+   * If the generated module is missing, this module refuses to guess: every
+   * table is empty, nothing matches, and the panel reports that the field
+   * registry did not load. An autofill that silently forgets half its field
+   * names is worse than one that says it is broken.
    */
-  const ALIASES = {
-    full_name: ["full name", "name", "applicant name", "name in full",
-      "name as per passport", "পুরো নাম", "নাম", "আবেদনকারীর নাম"],
-    given_names: ["given name", "given names", "first name", "forename",
-      "নামের প্রথম অংশ", "প্রদত্ত নাম"],
-    middle_name: ["middle name", "মধ্য নাম"],
-    surname: ["surname", "last name", "family name", "পদবি", "নামের শেষ অংশ"],
-    date_of_birth: ["date of birth", "dob", "birth date", "birthdate",
-      "জন্ম তারিখ", "জন্মতারিখ"],
-    place_of_birth: ["place of birth", "birth place", "জন্মস্থান"],
-    document_number: ["passport number", "passport no", "document number",
-      "document no", "nid number", "national id", "id number",
-      "পাসপোর্ট নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "এনআইডি নম্বর"],
-    issue_date: ["date of issue", "issue date", "issued on",
-      "ইস্যু তারিখ", "প্রদানের তারিখ"],
-    expiry_date: ["date of expiry", "expiry date", "expiration date",
-      "valid until", "মেয়াদ উত্তীর্ণের তারিখ", "মেয়াদ শেষ"],
-    nationality: ["nationality", "citizenship", "জাতীয়তা", "নাগরিকত্ব"],
-    sex: ["sex", "gender", "লিঙ্গ"],
-    father_name: ["father name", "father's name", "পিতার নাম"],
-    mother_name: ["mother name", "mother's name", "মাতার নাম"],
-    address: ["address", "present address", "permanent address",
-      "ঠিকানা", "বর্তমান ঠিকানা", "স্থায়ী ঠিকানা"],
-    postal_code: ["postal code", "post code", "zip", "পোস্ট কোড"],
-    email: ["email", "e-mail", "email address", "ইমেইল"],
-    phone: ["phone", "mobile", "telephone", "contact number",
-      "ফোন", "মোবাইল"],
-  };
+  const REGISTRY = root.ScanerFieldRegistry || null;
+  const REGISTRY_LOADED = Boolean(REGISTRY && REGISTRY.aliases);
+  const REGISTRY_VERSION = REGISTRY_LOADED ? REGISTRY.registryVersion : "";
+
+  const ALIASES = REGISTRY_LOADED ? REGISTRY.aliases : {};
+  const AUTOCOMPLETE_MAP = REGISTRY_LOADED ? REGISTRY.autocomplete : {};
+  const DISQUALIFIERS = REGISTRY_LOADED ? REGISTRY.disqualifiers : {};
+  const GENERIC_ALIASES = new Set(
+    REGISTRY_LOADED ? REGISTRY.genericAliases : []);
+  const FIELD_LEVELS = REGISTRY_LOADED ? REGISTRY.levels : {};
 
   /** Controls that are never candidates, whatever they are called. */
   const UNSUPPORTED_INPUT_TYPES = new Set([
     "hidden", "file", "image", "submit", "reset", "button", "range", "color",
   ]);
 
-  const CONFIDENCE = {
-    autocomplete: 0.99,
-    exactLabel: 0.95,
-    tokenLabel: 0.85,
-    ambiguous: 0.40,
-  };
+  const CONFIDENCE = REGISTRY_LOADED ? {
+    autocomplete: REGISTRY.confidence.autocomplete,
+    exactLabel: REGISTRY.confidence.exact_label,
+    tokenLabel: REGISTRY.confidence.token_label,
+    ambiguous: REGISTRY.confidence.ambiguous,
+    chosenByOperator: REGISTRY.confidence.chosen_by_operator,
+    bulkMinimum: REGISTRY.confidence.bulk_action_minimum,
+  } : {autocomplete: 0, exactLabel: 0, tokenLabel: 0, ambiguous: 0,
+       chosenByOperator: 0, bulkMinimum: 1};
+
+  const GENERIC_WEIGHT = REGISTRY_LOADED
+    ? REGISTRY.confidence.generic_alias_weight : 0;
+  const SIGNAL_PENALTY = REGISTRY_LOADED
+    ? REGISTRY.confidence.non_label_signal_penalty : 0;
 
   /**
-   * Aliases that are real but too generic to act on alone.
+   * Whether a key belongs to one document instance rather than to the person.
    *
-   * "Name" is the commonest label on these forms and routinely means the
-   * father, the spouse or the employer rather than the applicant. "Number"
-   * and "Date" are worse. Treating them as strong evidence is how an autofill
-   * types one person's legal name into another person's field, so they are
-   * discounted: a control whose ONLY signal is a generic alias lands below the
-   * threshold for bulk actions and has to be chosen by hand.
-   *
-   * This is a weight, not a block. "Full name" still matches strongly, and a
-   * field named father_name labelled only "Name" resolves to father_name
-   * because the specific alias outscores the generic one.
+   * The panel uses this to show provenance honestly. The decision that
+   * matters -- whether a document-level value may be reused at all -- is the
+   * backend's, made in the shared readiness service, and the extension does
+   * not get a vote.
    */
-  const GENERIC_ALIASES = new Set([
-    "name", "number", "date", "id", "no", "নাম", "নম্বর", "তারিখ",
-  ]);
+  function isDocumentField(key) {
+    return FIELD_LEVELS[key] === "document";
+  }
 
-  const GENERIC_WEIGHT = 0.6;
-
-  /**
-   * Words that disqualify a key outright, whatever else matched.
-   *
-   * "Company name" token-matches the generic alias "name", and discounting it
-   * to 0.51 was not enough: a low-confidence suggestion to type the
-   * applicant's legal name into the employer field is still a suggestion to
-   * do something wrong. These labels name a different entity, not a weaker
-   * signal about the same one, so the key is removed rather than demoted.
-   */
-  const DISQUALIFIERS = {
-    full_name: ["company", "organisation", "organization", "employer",
-      "business", "bank", "user", "nick", "file", "brand", "institution",
-      "school", "university", "hospital", "agent", "hotel", "প্রতিষ্ঠান"],
-    given_names: ["company", "user", "nick"],
-    surname: ["company", "user", "nick"],
-    address: ["email", "ip", "web", "url"],
-    document_number: ["phone", "mobile", "account", "invoice", "reference no"],
-    phone: ["fax"],
-  };
 
   function disqualified(key, signals) {
     const words = DISQUALIFIERS[key];
@@ -141,7 +102,11 @@
 
   /** Normalise a label for comparison without destroying Bangla text. */
   function normalise(text) {
-    return String(text || "")
+    // NFC first: Bangla labels differ by composition alone often enough that
+    // two strings that look identical on screen would otherwise not compare
+    // equal. The desktop matcher normalises the same way, and a parity test
+    // compares the two.
+    return String(text || "").normalize("NFC")
       .replace(/[\u00a0\s]+/g, " ")
       .replace(/[*:?()\[\]]/g, " ")
       .replace(/\s+/g, " ")
@@ -254,7 +219,7 @@
           // A generic alias is weak evidence however exactly it matched.
           if (GENERIC_ALIASES.has(alias)) confidence *= GENERIC_WEIGHT;
           // A name/id attribute is weaker evidence than a visible label.
-          if (signal.kind !== "label") confidence -= 0.05;
+          if (signal.kind !== "label") confidence -= SIGNAL_PENALTY;
 
           const existing = hits.get(key);
           if (!existing || confidence > existing.confidence) {
@@ -424,6 +389,8 @@
       origin: win.location.origin,
       href: win.location.href.split("#")[0],
       policyLoaded: Boolean(compiledPolicy && compiledPolicy.loaded),
+      registryLoaded: REGISTRY_LOADED,
+      registryVersion: REGISTRY_VERSION,
       policyVersion: compiledPolicy ? compiledPolicy.version : "",
     };
   }
@@ -440,7 +407,8 @@
 
   root.ScanerFields = {
     ALIASES, AUTOCOMPLETE_MAP, CONFIDENCE, UNSUPPORTED_INPUT_TYPES,
-    GENERIC_ALIASES, DISQUALIFIERS,
+    GENERIC_ALIASES, DISQUALIFIERS, FIELD_LEVELS,
+    REGISTRY_LOADED, REGISTRY_VERSION, isDocumentField,
     normalise, tokenMatch, signalsFor, isVisible, matchSignals,
     disqualified,
     compilePolicy, policyVerdict, controlKey, detect, hash,

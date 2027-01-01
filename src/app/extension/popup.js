@@ -318,7 +318,10 @@ async function detect() {
     try {
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        files: ["fields.js", "content.js"],
+        // The generated field registry must be in the page before the
+        // matcher, which refuses to match without it.
+        files: ["field-registry.generated.js", "fields.js",
+                "content.js"],
       });
     } catch (err) {
       ui("field-table").replaceChildren(el("p",

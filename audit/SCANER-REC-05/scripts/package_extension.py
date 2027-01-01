@@ -15,6 +15,7 @@ import sys
 
 SOURCE = pathlib.Path(__file__).resolve().parents[3] / "src" / "app" / "extension"
 FILES = ["manifest.json", "background.js", "content.js", "fields.js",
+         "field-registry.generated.js",
          "popup.html", "popup.js", "popup.css", "aliases.json"]
 
 

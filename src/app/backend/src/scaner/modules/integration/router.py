@@ -94,17 +94,53 @@ def issue_token(body: IssueBody, request: Request,
             "note": "Store this value now; it is not recoverable."}
 
 
+def _acl_principals(path: Path) -> list[str]:
+    """Every principal with an ACE on this file, as icacls reports them.
+
+    Read back rather than assumed. ``/inheritance:r`` is supposed to drop
+    inherited entries, but a file created in a directory with an unusual
+    inheritance policy, a roaming profile, or a redirected AppData can still
+    end up with an entry nobody asked for -- and an inherited ACE grants the
+    same access as an explicit one.
+    """
+    try:
+        completed = subprocess.run(["icacls", str(path)],
+                                   capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return ["__unreadable__"]
+    if completed.returncode != 0:
+        return ["__unreadable__"]
+    principals = []
+    for line in completed.stdout.splitlines():
+        line = line.strip()
+        if not line or line.startswith("Successfully") or \
+                line.lower().startswith("processed"):
+            continue
+        if str(path) in line:
+            line = line.replace(str(path), "").strip()
+        if ":" not in line:
+            continue
+        principals.append(line.rsplit(":", 1)[0].strip())
+    return [p for p in principals if p]
+
+
 def _restrict_to_owner(path: Path) -> str:
-    """Narrow a credential file to the signed-in user, and say what happened.
+    """Narrow a credential file to the signed-in user, or say it failed.
 
     ``chmod(0o600)`` is close to meaningless on Windows -- it toggles the
     read-only attribute and nothing else -- so a mode set at creation does not
     by itself keep another account on the machine out of this file. The real
     mechanism is an ACL.
 
-    The outcome is returned rather than swallowed. A credential file that
-    silently stayed world-readable is exactly the kind of thing that should
-    appear in the operator's connection report instead of a log nobody opens.
+    REC-06 section 3 changed what happens when the ACL cannot be established.
+    REC-05 returned the outcome and let the caller report it, which meant a
+    credential that stayed readable by other accounts was a line in a
+    connection report. The caller now refuses to provision the credential at
+    all: a warning about a readable token is not a mitigation, and the
+    operator cannot act on it after the file already exists.
+
+    Returns a status string; anything other than ``acl_owner_only`` or
+    ``posix_mode_0600`` means the file is not protected.
     """
     try:
         path.chmod(0o600)
@@ -124,7 +160,24 @@ def _restrict_to_owner(path: Path) -> str:
         return f"unrestricted_{type(exc).__name__}"
     if completed.returncode != 0:
         return "unrestricted_icacls_failed"
+
+    # Verify, including inheritance. The grant above is what we asked for;
+    # this is what the file says.
+    principals = _acl_principals(path)
+    if principals == ["__unreadable__"]:
+        return "unrestricted_acl_unreadable"
+    domain = os.environ.get("USERDOMAIN", "")
+    expected = {account.lower(), (domain + "\\" + account).lower()}
+    unexpected = [p for p in principals if p.lower() not in expected]
+    if unexpected:
+        return "unrestricted_other_principals"
+    if not principals:
+        return "unrestricted_no_principals"
     return "acl_owner_only"
+
+
+#: The two outcomes that mean the credential file is genuinely protected.
+PROTECTED = ("acl_owner_only", "posix_mode_0600")
 
 
 class ConnectBody(BaseModel):
@@ -157,25 +210,48 @@ def connect_browser_extension(
     one thing it does.
     """
     check_csrf(request, session)
+    return _provision_session(
+        db, session, client="browser_extension", filename="session.json",
+        token_field="extension_token", ttl_seconds=body.ttl_seconds,
+        label=f"browser extension{(' - ' + body.browser) if body.browser else ''}",
+        audit_event="integration.browser_connected",
+        reader="the native messaging host",
+        note=("Written by SCANER for the native messaging host. Deleting "
+              "this file disconnects the browser extension."))
+
+
+def _provision_session(db, session, *, client: str, filename: str,
+                       token_field: str, ttl_seconds: int, label: str,
+                       audit_event: str, reader: str, note: str) -> dict:
+    """Mint a scoped credential into a protected file, or provision nothing.
+
+    Shared by the browser extension and the Windows companion, which is the
+    point: section 3 requires the companion to reuse the browser's
+    integration authentication, and a second copy of this would be a second
+    place for the file protection to be got wrong.
+
+    Fail-closed, per REC-06 section 3. If the file cannot be narrowed to this
+    user -- including when an inherited ACE leaves another principal with
+    access -- the token is revoked, the file is deleted, and the caller is
+    told why. A credential on disk that other accounts can read is not
+    improved by mentioning it in a status field.
+    """
     raw, record = tokens.issue(
         db, workspace_id=session.workspace_id, user_id=session.user_id,
-        client="browser_extension",
+        client=client,
         scopes=["autofill:discover", "autofill:preview", "autofill:confirm"],
-        ttl_seconds=body.ttl_seconds,
-        label=f"browser extension{(' - ' + body.browser) if body.browser else ''}",
-        session_id=session.id)
+        ttl_seconds=ttl_seconds, label=label, session_id=session.id)
 
-    target = Path(paths.resolve_data_dir()) / "session.json"
+    target = Path(paths.resolve_data_dir()) / filename
     payload = {
-        "extension_token": raw,
+        token_field: raw,
         "token_id": record.id,
         "base_url": f"http://127.0.0.1:{os.environ.get('SCANER_PORT', '8765')}",
-        "client": "browser_extension",
+        "client": client,
         "scopes": record.scopes.split(","),
         "issued_at": datetime.now(timezone.utc).isoformat(),
         "expires_at": record.expires_at.isoformat(),
-        "note": ("Written by SCANER for the native messaging host. Deleting "
-                 "this file disconnects the browser extension."),
+        "note": note,
     }
 
     # Write beside the target and replace it, so a reader never sees a
@@ -192,25 +268,87 @@ def connect_browser_extension(
         protection = _restrict_to_owner(target)
     except OSError as exc:
         temporary.unlink(missing_ok=True)
+        tokens.revoke_record(db, record)
+        db.commit()
         raise ApiError(500, "integration.session_not_written",
-                       "The browser session file could not be written. The "
-                       "extension cannot connect until it is.",
-                       detail={"error": type(exc).__name__}) from None
+                       f"The {client} session file could not be written. The "
+                       "client cannot connect until it is.",
+                       detail=f"error={type(exc).__name__}") from None
 
-    audit(db, "integration.browser_connected", session.workspace_id,
-          session.user_id, "integration_token", record.id)
+    if protection not in PROTECTED:
+        # Refuse rather than warn. Order matters: delete the file first so the
+        # credential is off disk even if the revocation write fails.
+        target.unlink(missing_ok=True)
+        tokens.revoke_record(db, record)
+        audit(db, "integration.session_refused_unprotected",
+              session.workspace_id, session.user_id, "integration_token",
+              record.id)
+        db.commit()
+        raise ApiError(
+            500, "integration.session_not_protected",
+            "SCANER could not restrict the credential file to your Windows "
+            "account, so no credential was provisioned. Nothing was written "
+            "and the token has been revoked.",
+            detail=f"file_protection={protection}")
+
+    audit(db, audit_event, session.workspace_id, session.user_id,
+          "integration_token", record.id)
     db.commit()
 
     return {
         "connected": True,
         "token_id": record.id,
+        "client": client,
         "scopes": payload["scopes"],
         "expires_at": payload["expires_at"],
         "session_file": str(target),
         "file_protection": protection,
-        "note": ("The token was written for the native messaging host. It is "
-                 "not returned here and never reaches the browser."),
+        "note": (f"The token was written for {reader}. It is not returned "
+                 "here."),
     }
+
+
+@router.post("/session/companion", status_code=201)
+def connect_desktop_companion(
+        body: ConnectBody, request: Request,
+        db: DbSession = Depends(get_db),
+        session=Depends(require_permission(tokens.ISSUE_PERMISSION))):
+    """Connect desktop companion: the same mechanism as the browser's.
+
+    Deliberately the same call, the same scopes and the same protected-file
+    rule -- section 6 says reuse the scoped integration authentication, and
+    the companion inserting into arbitrary Windows applications is not a
+    reason to give it a broader credential than the browser gets.
+    """
+    check_csrf(request, session)
+    return _provision_session(
+        db, session, client="desktop_companion",
+        filename="companion-session.json", token_field="companion_token",
+        ttl_seconds=body.ttl_seconds,
+        label="windows desktop companion",
+        audit_event="integration.companion_connected",
+        reader="the Windows desktop companion",
+        note=("Written by SCANER for the Windows desktop companion. Deleting "
+              "this file disconnects it."))
+
+
+@router.post("/session/companion/disconnect")
+def disconnect_desktop_companion(
+        request: Request, db: DbSession = Depends(get_db),
+        session=Depends(require_permission(tokens.ISSUE_PERMISSION))):
+    """Revoke the companion credential and remove its file, in that order."""
+    check_csrf(request, session)
+    revoked = tokens.revoke(db, workspace_id=session.workspace_id,
+                            user_id=session.user_id,
+                            client="desktop_companion")
+    target = Path(paths.resolve_data_dir()) / "companion-session.json"
+    existed = target.exists()
+    target.unlink(missing_ok=True)
+    audit(db, "integration.companion_disconnected", session.workspace_id,
+          session.user_id, "integration_token", "")
+    db.commit()
+    return {"disconnected": True, "tokens_revoked": revoked,
+            "session_file_removed": existed}
 
 
 @router.post("/session/browser/disconnect")

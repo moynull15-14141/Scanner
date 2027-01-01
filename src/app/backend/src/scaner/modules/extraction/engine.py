@@ -81,6 +81,39 @@ CLASSIFICATION_SIGNALS = {
 }
 
 
+def _merge_registry_aliases() -> None:
+    """Fold the canonical registry's aliases into the built-in schemas.
+
+    F-DOC-001. These schemas carried their own alias lists, which overlapped
+    the browser matcher's and the desktop adapter's without matching them --
+    "passport no" in one, "passport number" in another, Bangla in a third.
+    The registry is now the source; each schema keeps its own field set,
+    requiredness and validators, and gains every alias the registry knows for
+    the keys it declares.
+
+    Merged rather than replaced, on purpose: a schema may know a label that is
+    specific to that document type and has no business in a browser matcher's
+    table (``expires`` on a passport, ``পরিচয় নম্বর`` on an NID). Those stay.
+    Order is preserved so reporting does not churn, and duplicates are
+    dropped.
+    """
+    from scaner.core import field_registry
+    for schema in BUILTIN_SCHEMAS.values():
+        for entry in schema["fields"]:
+            known = field_registry.aliases(entry["id"])
+            if not known:
+                continue
+            merged = list(entry["aliases"])
+            for alias in known:
+                if alias not in merged:
+                    merged.append(alias)
+            entry["aliases"] = merged
+            entry["registry_level"] = field_registry.level(entry["id"])
+
+
+_merge_registry_aliases()
+
+
 def normalize_text(text: str) -> str:
     return unicodedata.normalize("NFC", text or "").strip()
 

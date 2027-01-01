@@ -1,4 +1,5 @@
 """PH-12.05B behavior evidence (mocked Windows boundaries)."""
+from pathlib import Path
 import pathlib
 
 APP = pathlib.Path(__file__).resolve().parents[2]
@@ -99,6 +100,37 @@ def test_installer_builds_frontend_and_app_package():
 
 
 def test_companion_real_profile_path():
-    main = (APP / "companion/__main__.py").read_text(encoding="utf-8")
-    assert "fetch_profiles" in main and "on_profile_selected" in main
-    assert "lambda" not in main
+    """The companion's person list comes from SCANER, not a placeholder.
+
+    This test used to look for the identifiers ``fetch_profiles`` and
+    ``on_profile_selected`` in the companion's entry point, which was a way
+    of asking "is the real path wired up?" in the only terms available when
+    the companion was a sketch. REC-06 replaced that sketch, so the test now
+    asks the question directly: the workflow that the panel drives must get
+    its people from the service, and the panel must have no other source.
+    """
+    import sys
+    sys.path.insert(0, str(APP))
+    from companion import workflow as wf
+
+    class RecordingService:
+        def __init__(self):
+            self.asked = []
+
+        def profiles(self, query=""):
+            self.asked.append(query)
+            return [{"id": "p1", "display_name": "ARIF CHOWDHURY"}]
+
+    service = RecordingService()
+    flow = wf.Workflow(service=service,
+                       mappings=wf.Mappings(Path(__file__).parent /
+                                            "_unused-mappings.json"))
+    assert flow.search_people("ari")[0]["id"] == "p1"
+    assert service.asked == ["ari"], "the list must come from the service"
+
+    panel = (APP / "companion/quick_insert.py").read_text(encoding="utf-8")
+    assert "workflow.search_people" in panel
+    assert "workflow.select_person" in panel
+    # Nothing reaches a control without the server's confirmation.
+    assert "confirm_and_insert" in panel
+    assert "set_value" not in panel

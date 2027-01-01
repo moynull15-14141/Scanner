@@ -227,6 +227,20 @@ def revoke(db, *, user_id: str, workspace_id: str, token_id: str | None = None,
     return revoked
 
 
+def revoke_record(db, record) -> None:
+    """Revoke one credential we are holding, without a lookup.
+
+    Used where provisioning fails after issuance -- the file could not be
+    written, or could not be protected -- and the token must not outlive the
+    attempt. Deliberately does not commit: the caller is mid-transaction and
+    decides when the refusal is durable.
+    """
+    if record.revoked_at is None:
+        record.revoked_at = datetime.now(UTC)
+        audit(db, "integration.token_revoked", record.workspace_id,
+              record.user_id, "integration_token", record.id)
+
+
 def describe(db, *, workspace_id: str, user_id: str) -> list[dict]:
     """List a user's credentials without disclosing any secret."""
     now = datetime.now(UTC)

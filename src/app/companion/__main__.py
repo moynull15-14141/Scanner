@@ -1,62 +1,144 @@
-"""Executable companion entry point (Windows): global shortcut
-Ctrl+Shift+Space via RegisterHotKey, Quick Insert panel on activation.
-Portable adapter logic is separate; UIA insertion is Windows-only and
-revalidates destination/password restrictions before writing."""
+"""Run the companion: connect, register the shortcut, wait.
+
+``python -m companion`` with no arguments starts it. The shortcut is opt-in,
+so the first run prints what to do rather than claiming a key combination
+nobody asked for.
+
+    python -m companion --enable-shortcut [ctrl+shift+space]
+    python -m companion --disable-shortcut
+    python -m companion --check          # connection, registry, conflicts
+    python -m companion --once           # open the panel once, no shortcut
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
 import sys
 
-def fetch_profiles():
-    """Authorized profile discovery from the local SCANER service using
-    the scoped companion token file; empty list when unavailable."""
-    import json, os, urllib.request
-    token_path = os.environ.get("SCANER_COMPANION_TOKEN_FILE", "")
-    headers = {}
-    if token_path and os.path.exists(token_path):
-        headers["Authorization"] = "Bearer " + open(token_path).read().strip()
+from . import hotkey, uia
+from .service import NotConnected, Scaner, ServiceError
+from .shared import RegistryMissing
+from .workflow import Workflow
+
+
+def check() -> int:
+    """Say what is and is not ready, without changing anything."""
+    print("SCANER Windows companion")
     try:
-        request = urllib.request.Request(
-            "http://127.0.0.1:8765/api/v1/profiles", headers=headers)
-        with urllib.request.urlopen(request, timeout=5) as response:
-            return json.loads(response.read()).get("profiles", [])
-    except Exception:
-        return []
-
-
-def on_profile_selected(profile):
-    """Preview/confirm then UIA insertion with destination revalidation;
-    clipboard fallback when the focused control is unsupported."""
-    from .adapter import fill_controls
-    from .windows_uia import focused_control
-    control = focused_control()
-    if control is None or getattr(control, "is_password", False):
-        return {"inserted": False, "reason": "protected_or_no_control"}
-    approved = profile.get("approved_fields", {}) if isinstance(profile, dict) else {}
-    return fill_controls([control], approved)
-
-
-def main() -> int:
-    if sys.platform != "win32":
-        print("Companion requires Windows; portable adapters only here.")
+        from .adapter import registry_version
+        print(f"  field registry : {registry_version()}")
+    except RegistryMissing as exc:
+        print(f"  field registry : MISSING -- {exc}")
         return 2
-    import ctypes
-    from ctypes import wintypes
-    user32 = ctypes.windll.user32
-    MOD_CONTROL, MOD_SHIFT, VK_SPACE = 0x0002, 0x0004, 0x20
-    if not user32.RegisterHotKey(None, 1, MOD_CONTROL | MOD_SHIFT, VK_SPACE):
-        print("Shortcut registration failed (already in use?)")
-        return 1
-    print("SCANER companion running; Ctrl+Shift+Space opens Quick Insert.")
-    msg = wintypes.MSG()
+
+    service = Scaner()
     try:
-        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
-            if msg.message == 0x0312:  # WM_HOTKEY
-                from .quick_insert import show_panel
-                profiles = fetch_profiles()
-                show_panel(profiles, on_profile_selected)
-            user32.TranslateMessage(ctypes.byref(msg))
-            user32.DispatchMessageW(ctypes.byref(msg))
-    finally:
-        user32.UnregisterHotKey(None, 1)
+        service.status()
+        policy = service.policy()
+        print(f"  SCANER         : connected, field policy "
+              f"{policy.get('policy_version', '?')}")
+    except (NotConnected, ServiceError) as exc:
+        print(f"  SCANER         : not connected ({exc.code})")
+
+    settings = hotkey.load_settings()
+    print(f"  shortcut       : "
+          f"{'enabled ' + settings['shortcut'] if settings['shortcut_enabled'] else 'disabled (opt-in)'}")
+    if sys.platform == "win32":
+        for combination, status in hotkey.find_conflicts().items():
+            print(f"      {combination:<20} {status}")
+        print(f"  UI Automation  : "
+              f"{'available' if uia.available() else 'unavailable'}")
+        print(f"  secure desktop : {uia.on_secure_desktop()}")
     return 0
+
+
+def activate() -> None:
+    """One Quick Insert activation: capture the target, then show the panel."""
+    from .quick_insert import show_panel
+    workflow = Workflow()
+    try:
+        workflow.connect()
+        workflow.capture_target()
+    except uia.UiaUnavailable as exc:
+        print(f"Quick Insert could not read the focused control: {exc}")
+        return
+    show_panel(workflow)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="companion")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--enable-shortcut", nargs="?", const=
+                        hotkey.DEFAULT_SHORTCUT, default=None)
+    parser.add_argument("--disable-shortcut", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.check:
+        return check()
+    if args.disable_shortcut:
+        hotkey.save_settings(enabled=False)
+        print("Global shortcut disabled. The companion still runs from "
+              "--once.")
+        return 0
+    if args.enable_shortcut:
+        try:
+            hotkey.save_settings(enabled=True, shortcut=args.enable_shortcut)
+        except hotkey.ShortcutError as exc:
+            print(f"Not recorded: {exc.code} {exc.detail}")
+            return 2
+        print(f"Global shortcut enabled: {args.enable_shortcut}. "
+              "Remove it at any time with --disable-shortcut.")
+        return 0
+    if args.once:
+        activate()
+        return 0
+
+    if sys.platform != "win32":
+        print("The companion requires Windows. --check still works.")
+        return 2
+
+    settings = hotkey.load_settings()
+    if not settings["shortcut_enabled"]:
+        print("The global shortcut is opt-in and is not enabled.\n"
+              "  python -m companion --enable-shortcut ctrl+shift+space\n"
+              "  python -m companion --once   (open Quick Insert now)")
+        return 0
+
+    try:
+        shortcut = hotkey.GlobalShortcut(settings["shortcut"])
+        shortcut.register()
+    except hotkey.ShortcutError as exc:
+        print(f"Shortcut not registered: {exc.code} ({exc.detail})")
+        if exc.code == "shortcut_already_registered":
+            print("Another application already owns that combination. "
+                  "These are free right now:")
+            for combination, status in hotkey.find_conflicts().items():
+                if status == "free":
+                    print(f"  {combination}")
+            print("Choose one with --enable-shortcut <combination>.")
+        return 1
+
+    print(f"SCANER companion running. {settings['shortcut']} opens Quick "
+          f"Insert. Ctrl+C to stop; the shortcut is released on exit.")
+    user32 = ctypes.windll.user32
+    message = ctypes.wintypes.MSG() if hasattr(ctypes, "wintypes") else None
+    if message is None:                                    # pragma: no cover
+        from ctypes import wintypes
+        message = wintypes.MSG()
+    try:
+        while user32.GetMessageW(ctypes.byref(message), None, 0, 0) > 0:
+            if message.message == hotkey.WM_HOTKEY:
+                activate()
+            user32.TranslateMessage(ctypes.byref(message))
+            user32.DispatchMessageW(ctypes.byref(message))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        shortcut.unregister()
+        print("Shortcut released.")
+    return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

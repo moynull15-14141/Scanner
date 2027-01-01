@@ -1,27 +1,143 @@
 {
+  "_generated": "GENERATED from src/shared/field-registry.json by src/shared/generate_field_artifacts.py. Do not edit: edit the registry and regenerate. A parity test fails if this file drifts.",
+  "_registry_version": "1.0.0",
   "full_name": [
     "full name",
     "name",
+    "applicant name",
+    "name in full",
+    "name as per passport",
     "পুরো নাম",
-    "নাম"
+    "নাম",
+    "আবেদনকারীর নাম",
+    "পূর্ণ নাম"
+  ],
+  "given_names": [
+    "given name",
+    "given names",
+    "first name",
+    "forename",
+    "নামের প্রথম অংশ",
+    "প্রদত্ত নাম"
+  ],
+  "middle_name": [
+    "middle name",
+    "মধ্য নাম"
+  ],
+  "surname": [
+    "surname",
+    "last name",
+    "family name",
+    "পদবি",
+    "নামের শেষ অংশ"
   ],
   "date_of_birth": [
     "date of birth",
     "dob",
-    "জন্ম তারিখ"
+    "birth date",
+    "birthdate",
+    "জন্ম তারিখ",
+    "জন্মতারিখ"
   ],
-  "document_number": [
-    "passport number",
-    "document number",
-    "পাসপোর্ট নম্বর"
+  "place_of_birth": [
+    "place of birth",
+    "birth place",
+    "জন্মস্থান"
+  ],
+  "nationality": [
+    "nationality",
+    "citizenship",
+    "জাতীয়তা",
+    "নাগরিকত্ব"
+  ],
+  "sex": [
+    "sex",
+    "gender",
+    "লিঙ্গ"
+  ],
+  "father_name": [
+    "father name",
+    "father's name",
+    "father",
+    "পিতার নাম",
+    "পিতা"
+  ],
+  "mother_name": [
+    "mother name",
+    "mother's name",
+    "mother",
+    "মাতার নাম",
+    "মাতা"
+  ],
+  "address": [
+    "address",
+    "present address",
+    "permanent address",
+    "ঠিকানা",
+    "বর্তমান ঠিকানা",
+    "স্থায়ী ঠিকানা"
+  ],
+  "postal_code": [
+    "postal code",
+    "post code",
+    "zip",
+    "পোস্ট কোড"
   ],
   "email": [
     "email",
+    "e-mail",
+    "email address",
     "ইমেইল"
   ],
   "phone": [
     "phone",
     "mobile",
-    "ফোন"
+    "telephone",
+    "contact number",
+    "ফোন",
+    "মোবাইল"
+  ],
+  "document_number": [
+    "passport number",
+    "passport no",
+    "document number",
+    "document no",
+    "nid number",
+    "nid no",
+    "national id",
+    "id number",
+    "id no",
+    "পাসপোর্ট নম্বর",
+    "জাতীয় পরিচয়পত্র নম্বর",
+    "এনআইডি নম্বর",
+    "পরিচয় নম্বর"
+  ],
+  "issue_date": [
+    "date of issue",
+    "issue date",
+    "issued on",
+    "ইস্যু তারিখ",
+    "প্রদানের তারিখ"
+  ],
+  "expiry_date": [
+    "date of expiry",
+    "expiry date",
+    "expiration date",
+    "valid until",
+    "expires",
+    "মেয়াদ উত্তীর্ণের তারিখ",
+    "মেয়াদ শেষ",
+    "মেয়াদ"
+  ],
+  "issuing_authority": [
+    "issuing authority",
+    "authority",
+    "issued by",
+    "ইস্যুকারী কর্তৃপক্ষ"
+  ],
+  "place_of_issue": [
+    "place of issue",
+    "issued at",
+    "ইস্যুর স্থান"
   ]
 }
