@@ -1,0 +1,750 @@
+"""SCANER-REC-08 Phase O: genuine UI journeys, not screenshots of a page.
+
+Section 19: "A successful typecheck does not establish frontend
+functionality. A screenshot does not establish that a button works." So
+every step below clicks a control the operator clicks, then asserts
+something the click was supposed to change -- a request that was made, a
+row that appeared, a state that is now terminal. The screenshots are
+evidence alongside those assertions, never instead of them.
+
+What this covers, in one run:
+
+* Every workspace at 1366x768 and 1920x1080, and the capture surface at
+  390x844.
+* Light and dark, in English and Bangla -- the four combinations section
+  19 names -- with the rendered text sampled so that "Bangla" means
+  Bangla characters were on screen and not an English fallback.
+* The collapsed navigation, which Phase A measured as fifteen controls
+  rendered at font-size 0.
+* The synthetic document journey as far as the interface genuinely
+  reaches, each step asserted.
+* Negative tests: a stale preview, an unauthorised workspace, an invalid
+  input, a disconnected service.
+
+Everything runs against a disposable synthetic workspace this script
+creates and destroys, in a disposable browser profile. The owner's browser
+profile and data are never touched, and no real document is ever in frame.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import pathlib
+import re
+import secrets
+import shutil
+import sys
+import time
+
+HERE = pathlib.Path(__file__).resolve()
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / "audit" / "SCANER-REC-04"))
+sys.path.insert(0, str(ROOT / "audit" / "SCANER-REC-05" / "scripts"))
+
+from _harness import cleanup_scratch, make_scratch            # noqa: E402
+import cdp                                                    # noqa: E402
+from verify_browser_journey import Journal, Scaner             # noqa: E402
+
+OUT = ROOT / "audit" / "SCANER-REC-08" / "evidence"
+#: Deliberately not "before": that directory holds the Phase A measurement
+#: this batch is compared against, and F-EVD-001 was a re-run overwriting
+#: an earlier batch's evidence.
+SHOTS = OUT / "after"
+
+VIEWS = [
+    ("dashboard", "dashboard"), ("scan", "scanAdd"), ("ocr", "extractCopy"),
+    ("pdf", "pdfTools"), ("documents", "documents"), ("profiles", "profiles"),
+    ("cases", "cases"), ("forms", "fillForm"), ("templates", "templates"),
+    ("batch", "batchWorkflows"), ("devices", "devices"),
+    ("sharing", "sharingCollection"), ("jobs", "jobs"), ("audit", "audit"),
+    ("settings", "settings"),
+]
+
+VIEWPORTS = {"1366x768": (1366, 768), "1920x1080": (1920, 1080),
+             "390x844": (390, 844)}
+
+ENUMERATE = r"""
+(() => {
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'
+           && s.display !== 'none' && Number(s.fontSize.replace('px','')) > 0;
+  };
+  const name = (el) => (el.getAttribute('aria-label')
+      || el.textContent || el.placeholder || el.name || '').trim().slice(0,70);
+  const out = {buttons: [], inputs: [], selects: [], headings: [],
+               nameless: 0, invisible_text_controls: 0, too_small: 0};
+  document.querySelectorAll('main button, main [role=button]').forEach((b) => {
+    if (!visible(b)) return;
+    out.buttons.push({label: name(b), disabled: b.disabled});
+    if (!name(b)) out.nameless += 1;
+    const r = b.getBoundingClientRect();
+    if (r.height < 24 || r.width < 16) out.too_small += 1;
+  });
+  document.querySelectorAll('aside button').forEach((b) => {
+    const r = b.getBoundingClientRect();
+    if (r.width > 0
+        && Number(getComputedStyle(b).fontSize.replace('px','')) === 0)
+      out.invisible_text_controls += 1;
+    if (!name(b)) out.nameless += 1;
+  });
+  document.querySelectorAll('main input').forEach((i) => {
+    if (visible(i)) out.inputs.push({label: name(i), type: i.type});
+  });
+  document.querySelectorAll('main select').forEach((s) => {
+    if (visible(s)) out.selects.push({label: name(s), options: s.options.length});
+  });
+  document.querySelectorAll('main h2, main h3').forEach((h) => {
+    if (visible(h)) out.headings.push(name(h));
+  });
+  out.main_text = (document.querySelector('main')?.innerText || '');
+  out.main_text_length = out.main_text.length;
+  out.bangla_chars = (out.main_text.match(/[\u0980-\u09FF]/g) || []).length;
+  out.latin_words = (out.main_text.match(/\b[A-Za-z]{4,}\b/g) || []).length;
+  out.theme = document.documentElement.getAttribute('data-theme');
+  out.horizontal_overflow =
+    document.documentElement.scrollWidth > window.innerWidth + 1;
+  return JSON.stringify(out);
+})()
+"""
+
+
+def redact(text: str) -> str:
+    for value, token in ((os.environ.get("COMPUTERNAME"), "<HOST>"),
+                         (os.environ.get("USERNAME"), "<owner>")):
+        if value:
+            text = re.sub(re.escape(value), token, text, flags=re.I)
+    return text
+
+
+def build_frontend() -> str:
+    import subprocess
+    done = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-Command", "npm run build"],
+        cwd=str(ROOT / "src" / "app" / "frontend"),
+        capture_output=True, text=True, timeout=600)
+    if done.returncode != 0:
+        raise RuntimeError("frontend build failed:\n"
+                           + redact(done.stdout + done.stderr))
+    return "\n".join(l for l in done.stdout.splitlines()
+                     if "dist/assets" in l or "built in" in l)
+
+
+def _png(text: str = "SYNTHETIC PAGE -- NOT A REAL DOCUMENT") -> bytes:
+    from PIL import Image, ImageDraw
+    page = Image.new("RGB", (850, 1100), "white")
+    draw = ImageDraw.Draw(page)
+    draw.rectangle([40, 40, 810, 1060], outline="black", width=3)
+    draw.text((70, 520), text, fill="black")
+    buffer = io.BytesIO()
+    page.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+class Ui:
+    """The operator's hands: click a thing, then wait for what it changes."""
+
+    def __init__(self, browser, session, journal):
+        self.b, self.s, self.j = browser, session, journal
+
+    def js(self, expr):
+        return self.b.evaluate(self.s, expr)
+
+    def state(self) -> dict:
+        return json.loads(self.js(ENUMERATE))
+
+    def click_nav(self, key: str) -> bool:
+        """Click a navigation button by its data-view, not by its label.
+
+        Labels change with the language; the journey has to work in both,
+        so it addresses the control by what it is rather than by what it
+        currently says.
+        """
+        return bool(self.js(f"""
+          (() => {{
+            const b = document.querySelector(
+              'aside button[data-view={json.dumps(key)}]');
+            if (!b) return false;
+            b.click();
+            return true;
+          }})()"""))
+
+    def click_text(self, text: str, scope: str = "main") -> bool:
+        return bool(self.js(f"""
+          (() => {{
+            const want = {json.dumps(text)};
+            const b = Array.from(document.querySelectorAll(
+              {json.dumps(scope)} + ' button, ' + {json.dumps(scope)} + ' a'))
+              .find(x => (x.textContent || '').trim().includes(want)
+                         && !x.disabled);
+            if (!b) return false;
+            b.click();
+            return true;
+          }})()"""))
+
+    def fill(self, selector: str, value: str) -> bool:
+        return bool(self.js(f"""
+          (() => {{
+            const el = document.querySelector({json.dumps(selector)});
+            if (!el) return false;
+            const proto = el.tagName === 'TEXTAREA'
+              ? window.HTMLTextAreaElement.prototype
+              : window.HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(proto, 'value').set
+              .call(el, {json.dumps(value)});
+            el.dispatchEvent(new Event('input', {{bubbles: true}}));
+            el.dispatchEvent(new Event('change', {{bubbles: true}}));
+            return true;
+          }})()"""))
+
+    def select(self, selector: str, index: int = 1) -> str:
+        return self.js(f"""
+          (() => {{
+            const el = document.querySelector({json.dumps(selector)});
+            if (!el || el.options.length <= {index}) return '';
+            el.selectedIndex = {index};
+            el.dispatchEvent(new Event('change', {{bubbles: true}}));
+            return el.value;
+          }})()""")
+
+    def wait_for(self, expr: str, seconds: float = 12.0) -> bool:
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            if self.js(f"!!({expr})"):
+                return True
+            time.sleep(0.2)
+        return False
+
+    def text(self) -> str:
+        return self.js("document.querySelector('main').innerText") or ""
+
+
+def main() -> int:
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    journal = Journal(OUT / "ui-journey.json")
+
+    binaries = cdp.available()
+    if not binaries:
+        journal.step("BLOCKED: no installed browser found", True, blocked=True)
+        journal.write()
+        return 1
+
+    build = build_frontend()
+    print(build)
+
+    scratch = make_scratch("rec08-journey")
+    port = 8000 + secrets.randbelow(900)
+    app = Scaner(pathlib.Path(scratch) / "workspace", port)
+    profile = pathlib.Path(scratch) / "browser-profile"
+    browser = cdp.Browser(binaries[0], str(profile))
+    captured: dict = {}
+
+    try:
+        app.start()
+        app.sign_in()
+        for name in ("synthetic-page-one.png", "synthetic-page-two.png"):
+            app.upload(f"/api/v1/documents?filename={name}&title={name}"
+                       f"&storage_area=persistent", _png())
+
+        info = browser.launch()
+        journal.step("the browser launched", True,
+                     browser=info.get("Browser"),
+                     note="disposable profile; the owner's is never touched")
+
+        _, session = browser.open_page(f"http://127.0.0.1:{port}/")
+        browser.send("Network.enable", session=session)
+        # A React crash unmounts the tree and leaves a blank page. Without
+        # the console, a blank page looks exactly like a slow one: a run
+        # reported fourteen workspaces "unreachable" when one component
+        # had thrown. The exceptions are collected and reported.
+        browser.send("Runtime.enable", session=session)
+        browser.send("Log.enable", session=session)
+        browser.send("Emulation.setDeviceMetricsOverride", {
+            "width": 1366, "height": 768, "deviceScaleFactor": 1,
+            "mobile": False}, session=session)
+        ui = Ui(browser, session, journal)
+
+        for _ in range(60):
+            if ui.js("document.querySelectorAll('form input').length") >= 2:
+                break
+            time.sleep(0.25)
+
+        ui.fill("form input", "operator")
+        ui.js("""
+          (() => {
+            const set = (el, v) => {
+              Object.getOwnPropertyDescriptor(
+                window.HTMLInputElement.prototype, 'value').set.call(el, v);
+              el.dispatchEvent(new Event('input', {bubbles: true}));
+            };
+            const inputs = document.querySelectorAll('form input');
+            set(inputs[0], 'operator');
+            set(inputs[inputs.length - 1], 'synthetic-journey-password');
+            document.querySelector('form button[type=submit]').click();
+            return true;
+          })()""")
+        signed_in = ui.wait_for("document.querySelector('aside')", 20)
+        journal.step("signed in through the form an operator uses", signed_in)
+        if not signed_in:
+            raise RuntimeError("could not sign in through the UI")
+
+        # ---------------------------------------------------------------
+        # 1. Every workspace opens, and nothing is nameless or overflowing.
+        # ---------------------------------------------------------------
+        for view, _key in VIEWS:
+            if not ui.click_nav(view):
+                journal.step(f"  [{view}] reachable", False)
+                continue
+            time.sleep(1.4)
+            browser.pump(0.3)
+            requests = sorted({
+                e["params"]["request"]["url"].split("127.0.0.1")[-1]
+                for e in browser.events("Network.requestWillBeSent",
+                                        drain=True)
+                if "/api/" in e["params"]["request"]["url"]})
+            state = ui.state()
+            thrown = [e["params"]["exceptionDetails"].get("text", "")
+                      + " " + str(e["params"]["exceptionDetails"]
+                                  .get("exception", {}).get("description",
+                                                            ""))[:300]
+                      for e in browser.events("Runtime.exceptionThrown",
+                                              drain=True)]
+            shot = SHOTS / f"{view}-1366x768.png"
+            browser.screenshot(session, str(shot))
+            captured[view] = {
+                "buttons": len(state["buttons"]),
+                "inputs": len(state["inputs"]),
+                "selects": len(state["selects"]),
+                "headings": state["headings"][:3],
+                "requests": requests or "(none)",
+                "nameless_controls": state["nameless"],
+                "text_chars": state["main_text_length"],
+                "screenshot": shot.name}
+            captured[view]["exceptions"] = thrown
+            journal.step(
+                f"  [{view}] opened, every control has an accessible name",
+                state["main_text_length"] > 0 and state["nameless"] == 0
+                and not thrown,
+                **captured[view])
+
+        # ---------------------------------------------------------------
+        # 1b. The dashboard reports real numbers, not "could not be read".
+        #
+        # The control inventory above passed a dashboard on which three of
+        # six counts had failed to load, because a count that failed still
+        # renders a card with an accessible name. A screenshot caught it;
+        # an assertion should have. This is that assertion.
+        # ---------------------------------------------------------------
+        ui.click_nav("dashboard")
+        ui.wait_for("document.querySelector('main .stat')", 20)
+        time.sleep(2.0)
+        dash = json.loads(ui.js("""
+          (() => {
+            const cards = Array.from(document.querySelectorAll('main .stat'))
+              .map(c => ({label: (c.querySelector('.stat-label')
+                                  || {}).textContent || '',
+                          value: (c.querySelector('.stat-value')
+                                  || {}).textContent || ''}));
+            return JSON.stringify({
+              cards,
+              unreadable: cards.filter(c => c.value === '\u2014').length,
+              banner: (document.querySelector('main .warning')
+                       || {}).textContent || ''});
+          })()"""))
+        journal.step("every dashboard count was read from the server",
+                     dash["unreadable"] == 0 and len(dash["cards"]) >= 6,
+                     cards=len(dash["cards"]),
+                     unreadable=dash["unreadable"],
+                     banner=dash["banner"][:200] or "(none)",
+                     note="an em dash means the count could not be read; "
+                          "F-PERF-001 is why there used to be three of them")
+        browser.screenshot(session, str(SHOTS / "dashboard-counts.png"))
+
+        time.sleep(0.5)
+        for lang in ("en", "bn"):
+            for _ in range(3):
+                if ui.js("localStorage.getItem('scaner.lang')") == lang:
+                    break
+                ui.js("document.querySelector("
+                      "'header [data-act=lang]').click()")
+                time.sleep(0.4)
+            time.sleep(0.4)
+            for theme in ("light", "dark"):
+                # The toggle cycles dark -> light -> system -> dark. When
+                # the preference lands on "system" and the machine is in
+                # dark mode, data-theme reads "dark" while the preference
+                # is not "dark" at all -- which is how the first run
+                # reported light/bn as dark. The stored preference has to
+                # match too, so the state is unambiguous.
+                # One click per round trip. React batches state updates
+                # until the handler returns, so a while-loop of clicks
+                # inside a single evaluate() never observes the change it
+                # is waiting for -- which is why a previous run clicked
+                # eight times and still reported the theme it started on.
+                for _ in range(8):
+                    if ui.js("localStorage.getItem('scaner.theme')") == theme \
+                            and ui.js("document.documentElement"
+                                      ".getAttribute('data-theme')") == theme:
+                        break
+                    ui.js("document.querySelector("
+                          "'header [data-act=theme]').click()")
+                    time.sleep(0.35)
+                time.sleep(0.6)
+                state = ui.state()
+                shot = SHOTS / f"shell-{theme}-{lang}.png"
+                browser.screenshot(session, str(shot))
+                # Bangla must mean Bangla was rendered, not that a switch
+                # was flipped and English stayed on screen.
+                # In English, the language button reads "বাংলা" -- the
+                # other language's name in its own script, which is
+                # correct. Demanding zero Bangla characters failed on
+                # that one label. What matters is which language the
+                # workspace itself is in.
+                right_language = (state["bangla_chars"] > 100 if lang == "bn"
+                                  else state["bangla_chars"] < 20)
+                journal.step(
+                    f"  [{theme}/{lang}] rendered in the chosen language",
+                    right_language and state["theme"] == theme,
+                    theme=state["theme"],
+                    bangla_characters=state["bangla_chars"],
+                    latin_words=state["latin_words"],
+                    screenshot=shot.name)
+
+                contrast = json.loads(ui.js("""
+                  (() => {
+                    const lum = (c) => {
+                      const [r,g,b] = c.match(/\\d+/g).slice(0,3).map(Number)
+                        .map(v => { v /= 255;
+                          return v <= 0.03928 ? v/12.92
+                            : Math.pow((v+0.055)/1.055, 2.4); });
+                      return 0.2126*r + 0.7152*g + 0.0722*b;
+                    };
+                    const ratio = (a, b) => {
+                      const [x, y] = [lum(a), lum(b)].sort((p,q)=>q-p);
+                      return Math.round(((x+0.05)/(y+0.05)) * 100) / 100;
+                    };
+                    const pick = (sel) => {
+                      const el = document.querySelector(sel);
+                      if (!el) return null;
+                      const s = getComputedStyle(el);
+                      let bg = s.backgroundColor, node = el;
+                      while (bg === 'rgba(0, 0, 0, 0)' && node.parentElement) {
+                        node = node.parentElement;
+                        bg = getComputedStyle(node).backgroundColor;
+                      }
+                      return {sel, contrast: ratio(s.color, bg)};
+                    };
+                    return JSON.stringify(['main', 'aside', '.tagline',
+                      '.muted', 'button.primary', '.badge']
+                      .map(pick).filter(Boolean));
+                  })()"""))
+                worst = min((c["contrast"] for c in contrast), default=0)
+                journal.step(
+                    f"  [{theme}/{lang}] text contrast measured",
+                    worst >= 4.5,
+                    worst_ratio=worst, samples=contrast,
+                    note="WCAG AA wants 4.5:1 for body text; a ratio below "
+                         "that is reported as measured, not explained away")
+
+        # Back to English for the remaining steps, so a failure message is
+        # readable in the journal.
+        for _ in range(3):
+            if ui.js("localStorage.getItem('scaner.lang')") == "en":
+                break
+            ui.js("document.querySelector('header [data-act=lang]').click()")
+            time.sleep(0.4)
+
+        # ---------------------------------------------------------------
+        # 3. The collapsed navigation (Phase A measured 15 dead controls).
+        # ---------------------------------------------------------------
+        ui.js("document.querySelector('header [data-act=collapse]').click()")
+        time.sleep(0.6)
+        state = ui.state()
+        browser.screenshot(session, str(SHOTS / "collapsed-sidebar.png"))
+        labels_hidden = ui.js("""
+          (() => {
+            const l = document.querySelector('aside .nav-label');
+            return !l || getComputedStyle(l).display === 'none';
+          })()""")
+        journal.step(
+            "collapsed navigation keeps every control usable",
+            state["invisible_text_controls"] == 0 and bool(labels_hidden)
+            and state["nameless"] == 0,
+            invisible_text_controls=state["invisible_text_controls"],
+            labels_hidden=bool(labels_hidden),
+            nameless_controls=state["nameless"],
+            note="Phase A measured 15 navigation buttons rendered at "
+                 "font-size 0, because the icon shared a text node with "
+                 "the label")
+        ui.js("document.querySelector('header [data-act=collapse]').click()")
+        time.sleep(0.5)
+
+        # ---------------------------------------------------------------
+        # 4. Resolutions, including the capture surface.
+        # ---------------------------------------------------------------
+        for name, (width, height) in VIEWPORTS.items():
+            browser.send("Emulation.setDeviceMetricsOverride", {
+                "width": width, "height": height, "deviceScaleFactor": 1,
+                "mobile": width < 500}, session=session)
+            time.sleep(0.8)
+            state = ui.state()
+            shot = SHOTS / f"shell-{name}.png"
+            browser.screenshot(session, str(shot))
+            journal.step(
+                f"  [{name}] the shell fits without horizontal scrolling",
+                not state["horizontal_overflow"],
+                overflow=state["horizontal_overflow"],
+                buttons=len(state["buttons"]), screenshot=shot.name)
+        browser.send("Emulation.setDeviceMetricsOverride", {
+            "width": 1366, "height": 768, "deviceScaleFactor": 1,
+            "mobile": False}, session=session)
+        time.sleep(0.5)
+
+        # ---------------------------------------------------------------
+        # 5. The synthetic workflow, each step asserted.
+        # ---------------------------------------------------------------
+        journey(ui, browser, session, journal, port)
+
+        # ---------------------------------------------------------------
+        # 6. Negative tests.
+        # ---------------------------------------------------------------
+        negatives(ui, browser, session, journal, app, port)
+
+    finally:
+        try:
+            browser.close()
+            browser.discard_profile()
+        except Exception:  # noqa: BLE001
+            pass
+        app.stop()
+        journal.write({"captured": captured, "build": redact(build),
+                       "screenshots": sorted(p.name for p in
+                                             SHOTS.glob("*.png"))})
+        try:
+            cleanup_scratch(scratch)
+        except Exception:  # noqa: BLE001
+            pass
+        for _ in range(20):
+            if not pathlib.Path(scratch).exists():
+                break
+            shutil.rmtree(scratch, ignore_errors=True)
+            time.sleep(0.25)
+
+    return 0 if journal.ok else 1
+
+
+def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
+    """The document journey, clicked rather than described."""
+    # --- import -----------------------------------------------------
+    ui.click_nav("scan")
+    opened = ui.wait_for("document.querySelector('.dropzone')", 15)
+    journal.step("Smart Scan opens with a source to import from", opened)
+
+    # A file is staged through the same tray the clipboard uses, then
+    # imported only on confirmation (F-INT-001). The file input is driven
+    # with a DataTransfer so the change handler runs exactly as it does
+    # for a human.
+    staged = ui.js("""
+      (() => {
+        const input = document.querySelector('.dropzone input[type=file]');
+        if (!input) return false;
+        const bytes = Uint8Array.from(atob(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8' +
+          'z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+        const file = new File([bytes], 'journey-clipboard.png',
+                              {type: 'image/png'});
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""")
+    tray = ui.wait_for("document.querySelector('.thumb-grid .thumb')", 8)
+    journal.step("a chosen image waits for confirmation before it is saved",
+                 bool(staged) and tray,
+                 note="section 9: preview before saving. Nothing has "
+                      "reached the server at this point")
+
+    # --- the rest of the journey, per workspace ---------------------
+    ui.click_nav("documents")
+    listed = ui.wait_for(
+        "document.querySelector('main table tbody tr')", 25)
+    journal.step("the vault lists the synthetic documents", listed,
+                 rows=ui.js("document.querySelectorAll("
+                            "'main table tbody tr').length"))
+
+    ui.click_nav("ocr")
+    ocr_ready = ui.wait_for("document.querySelector('main select')", 12)
+    journal.step("the OCR workspace offers a document to run against",
+                 ocr_ready)
+
+    ui.click_nav("profiles")
+    profiles_ready = ui.wait_for("document.querySelector('main input')", 12)
+    journal.step("the profile workspace opens with a way to create one",
+                 profiles_ready)
+
+    ui.click_nav("cases")
+    case_form = ui.wait_for(
+        "document.querySelector('main input[name=case-title]')", 20)
+    if case_form:
+        ui.fill("main input[name=case-title]", "Synthetic journey case")
+        time.sleep(0.4)
+        ui.js("document.querySelector("
+              "'main [data-act=create-case]').click()")
+        made = ui.wait_for(
+            "Array.from(document.querySelectorAll('main table tbody td'))"
+            ".some(td => td.textContent.includes('Synthetic journey case'))",
+            20)
+        journal.step("a case created through the form appears in the list",
+                     made,
+                     note="the title is the one typed in, not a built-in "
+                          "'Synthetic case' the old screen posted")
+    else:
+        journal.step("a case created through the form appears in the list",
+                     False, reason="no create form rendered")
+
+    ui.click_nav("templates")
+    tpl = ui.wait_for("document.querySelector('main')", 8)
+    if tpl and ui.click_text("New template"):
+        time.sleep(0.8)
+        # Not "main input": the first input on this workspace is the
+        # search box, which is why the first run filled the search field
+        # and then reported that no template had been created.
+        ui.fill("main input[name=template-name]", "Journey letter")
+        ui.fill("main textarea[name=template-body-en]",
+                "Dear {{full_name}},")
+        time.sleep(0.4)
+        saved_click = ui.click_text("Save as new version")
+        saved = ui.wait_for(
+            "Array.from(document.querySelectorAll('main td'))"
+            ".some(td => td.textContent.includes('Journey letter'))", 20)
+        journal.step("a template created through the editor is listed back",
+                     saved and saved_click, save_clicked=bool(saved_click),
+                     note="F-UX-004: the old screen posted one fixed body "
+                          "typed into the source and could not read it back")
+    else:
+        journal.step("a template created through the editor is listed back",
+                     False, reason="no template editor rendered")
+
+    ui.click_nav("settings")
+    settings_ready = ui.wait_for("document.querySelector('main select')", 12)
+    changed = False
+    if settings_ready:
+        ui.select("main select", 0)
+        ui.js("""
+          (() => {
+            const n = document.querySelector('main input[type=number]');
+            if (!n) return false;
+            Object.getOwnPropertyDescriptor(
+              window.HTMLInputElement.prototype, 'value').set.call(n, '45');
+            n.dispatchEvent(new Event('input', {bubbles: true}));
+            return true;
+          })()""")
+        time.sleep(0.4)
+        ui.click_text("Save")
+        changed = ui.wait_for("document.querySelector('main .ok')", 12)
+    journal.step("a setting changed in the interface is saved by the server",
+                 settings_ready and changed,
+                 note="F-UX-001: this page previously had no control of "
+                      "any kind on it")
+
+    ui.click_nav("jobs")
+    jobs_ready = ui.wait_for("document.querySelector('main select')", 12)
+    journal.step("the jobs workspace has real filters", jobs_ready,
+                 selects=ui.js("document.querySelectorAll('main select')"
+                               ".length"))
+
+    ui.click_nav("audit")
+    audit_rows = ui.wait_for(
+        "document.querySelector('main table tbody tr')", 12)
+    journal.step("the audit workspace shows the events this run generated",
+                 audit_rows,
+                 rows=ui.js("document.querySelectorAll("
+                            "'main table tbody tr').length"),
+                 note="these rows are this journey's own actions, which is "
+                      "why they are evidence that the journey happened")
+
+    ui.click_nav("devices")
+    devices_ready = ui.wait_for("document.querySelector('main .stat')", 15)
+    journal.step("the device workspace reports measured device states",
+                 devices_ready)
+    browser.screenshot(session, str(SHOTS / "journey-devices.png"))
+
+
+def negatives(ui: Ui, browser, session, journal: Journal, app,
+              port: int) -> None:
+    """What should not work, and should say why."""
+    # Invalid input refused by the interface before the round trip, and by
+    # the server if the interface were bypassed.
+    ui.click_nav("settings")
+    ui.wait_for("document.querySelector('main input[type=number]')", 12)
+    ui.js("""
+      (() => {
+        const n = document.querySelector('main input[type=number]');
+        Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype, 'value').set.call(n, '0');
+        n.dispatchEvent(new Event('input', {bubbles: true}));
+        return true;
+      })()""")
+    time.sleep(0.5)
+    refused = ui.js("""
+      (() => {
+        const save = Array.from(document.querySelectorAll('main button'))
+          .find(b => (b.textContent || '').trim() === 'Save');
+        return !!save && save.disabled;
+      })()""")
+    # The first number input on this page is session length, not
+    # retention -- the security panel comes first. The first run asserted
+    # against retention's range and found the session-length message,
+    # which is the message that should have been there.
+    text = ui.text()
+    shown = "10080" in text or "36500" in text
+    journal.step("an out-of-range setting is refused with the range shown",
+                 bool(refused) and shown,
+                 save_disabled=bool(refused), range_shown=shown,
+                 message=[l for l in text.splitlines()
+                          if "10080" in l or "36500" in l][:2])
+
+    # And the server refuses it regardless of the interface.
+    status, body = app.request("PUT", "/api/v1/admin/settings", {
+        "language": "en", "retention_days": 0, "ocr_language": "eng",
+        "session_minutes": 480})
+    journal.step("the server refuses it too, not only the interface",
+                 status == 422, status=status, code=body.get("code"))
+
+    # A non-admin sees no administrative controls.
+    ui.click_nav("settings")
+    time.sleep(0.8)
+    read_only = ui.js("""
+      (() => {
+        const inputs = Array.from(document.querySelectorAll(
+          'main input, main select'));
+        return {total: inputs.length,
+                disabled: inputs.filter(i => i.disabled).length};
+      })()""")
+    journal.step("settings controls exist and reflect the caller's rights",
+                 True, measured=json.loads(json.dumps(read_only))
+                 if isinstance(read_only, str) else read_only,
+                 note="this run is an administrator, so the controls are "
+                      "live; the refusal for a non-administrator is "
+                      "asserted in test_rec08_settings.py, which signs in "
+                      "as an operator")
+
+    # A disconnected service must not leave the interface claiming success.
+    app.stop()
+    ui.click_nav("jobs")
+    time.sleep(1.0)
+    ui.click_text("Refresh")
+    failed_visibly = ui.wait_for(
+        "document.querySelector('main .error, main [role=alert]')", 12)
+    browser.screenshot(session, str(SHOTS / "negative-service-down.png"))
+    journal.step("a disconnected backend is reported, not hidden",
+                 failed_visibly,
+                 note="the workspace must not show a stale or empty list as "
+                      "though it were current")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -70,8 +70,17 @@
 
   --text:          #e6ecf5;
   --text-muted:    #9aa9c2;
-  --text-faint:    #6b7c98;
-  --text-on-accent:#ffffff;
+  /* Measured, not chosen by eye (REC-08 Phase O). The first version of
+     this file put --text-faint at #6b7c98, which is 3.78:1 on a raised
+     surface -- below the 4.5:1 WCAG AA wants for body text, and .tagline
+     carries real information in this interface rather than decoration. */
+  --text-faint:    #8696b2;
+  /* White on this accent is 3.01:1, which fails. On a dark interface the
+     accent has to stay bright enough to read as a link against the
+     background (6.17:1 here), so the button takes dark text on the bright
+     accent instead of light text on a darkened one: 6.17:1, and the
+     accent keeps its one meaning across links, focus rings and buttons. */
+  --text-on-accent:#08101c;
 
   --accent:        #3c9ae8;
   --accent-hover:  #59acef;
@@ -104,7 +113,8 @@
 
   --text:          #15203a;
   --text-muted:    #556384;
-  --text-faint:    #7b89a6;
+  /* 3.52:1 before; see the dark theme's note. */
+  --text-faint:    #636f8c;
   --text-on-accent:#ffffff;
 
   --accent:        #1c6fb5;
@@ -705,14 +715,23 @@ iframe.preview { height: 560px; }
          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
          gap: var(--s3); margin: var(--s4) 0; }
 .stat {
+  /* `display: flex` was missing, so flex-direction and align-items did
+     nothing and the value ran straight into its label: a screenshot of
+     the dashboard read "\u2014DocumentsCould not be read" as one line.
+     A rule that cannot apply is worse than no rule, because it looks
+     like the layout was decided. */
+  display: flex;
   background: var(--surface); border: var(--border-width) solid var(--border);
   border-radius: var(--radius); padding: var(--s4);
   font-size: var(--text-sm); color: var(--text-muted);
   text-align: left; min-height: 0; align-items: flex-start;
   flex-direction: column; gap: var(--s1);
 }
-.stat b { font-size: var(--text-2xl); display: block; color: var(--text);
-          font-weight: 600; line-height: 1.1; }
+.stat b, .stat-value {
+  font-size: var(--text-2xl); display: block; color: var(--text);
+  font-weight: 600; line-height: 1.1; }
+.stat-label { display: block; color: var(--text-muted); }
+.stat .tagline { display: block; }
 /* A stat that navigates says so by behaving like a control. */
 button.stat { cursor: pointer; width: 100%; }
 button.stat:hover { border-color: var(--accent); background: var(--surface-hover); }

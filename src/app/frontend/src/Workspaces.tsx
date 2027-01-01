@@ -119,11 +119,12 @@ export function TemplatesWorkspace({ t }: { t: Strings }) {
         {!editing && <p className="empty">{t.none}</p>}
         {editing && <>
           <label>{t.templateName}
-            <input value={editing.name}
+            <input name="template-name" value={editing.name}
               onChange={(e) => setEditing({ ...editing,
                 name: e.target.value })} /></label>
           <label>{t.templateBodyEn}
-            <textarea rows={6} value={editing.body_en || ""}
+            <textarea name="template-body-en" rows={6}
+              value={editing.body_en || ""}
               onChange={(e) => setEditing({ ...editing,
                 body_en: e.target.value })} /></label>
           <label>{t.templateBodyBn}

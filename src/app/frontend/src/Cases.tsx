@@ -189,7 +189,7 @@ export default function Cases({ t }: { t: Strings }) {
         <form className="controls" onSubmit={(e) => {
           e.preventDefault(); void create(); }}>
           <label>{t.title}
-            <input required value={draft.title}
+            <input name="case-title" required value={draft.title}
               onChange={(e) => setDraft({ ...draft,
                 title: e.target.value })} /></label>
           <label>{t.profileName}
@@ -223,6 +223,7 @@ export default function Cases({ t }: { t: Strings }) {
                 {x.name} v{x.version}</option>)}
             </select></label>
           <button className="primary btn-sm" type="submit"
+            data-act="create-case"
             disabled={!draft.title.trim()}>{t.create}</button>
         </form>
         {templates.length === 0 && (

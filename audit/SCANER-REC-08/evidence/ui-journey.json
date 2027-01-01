@@ -1,0 +1,866 @@
+{
+  "steps": [
+    {
+      "step": "the browser launched",
+      "passed": true,
+      "browser": "Edg/159.0.4402.78",
+      "note": "disposable profile; the owner's is never touched"
+    },
+    {
+      "step": "signed in through the form an operator uses",
+      "passed": true
+    },
+    {
+      "step": "  [dashboard] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 20,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Dashboard",
+        "Running jobs",
+        "Recent activity"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/settings",
+        ":8867/api/v1/auth/login",
+        ":8867/api/v1/auth/me",
+        ":8867/api/v1/auth/setup-status",
+        ":8867/api/v1/cases",
+        ":8867/api/v1/documents",
+        ":8867/api/v1/mobile/incoming",
+        ":8867/api/v1/profiles",
+        ":8867/api/v1/system/audit",
+        ":8867/api/v1/system/info",
+        ":8867/api/v1/system/jobs"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 717,
+      "screenshot": "dashboard-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [scan] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 13,
+      "inputs": 8,
+      "selects": 5,
+      "headings": [
+        "Smart Scan Studio",
+        "Multi-page & Batch",
+        "Pages (0)"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/scan/presets"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 953,
+      "screenshot": "scan-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [ocr] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 1,
+      "selects": 4,
+      "headings": [
+        "Extract / Copy Text"
+      ],
+      "requests": [
+        ":8867/api/v1/documents"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 386,
+      "screenshot": "ocr-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [pdf] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 8,
+      "inputs": 4,
+      "selects": 1,
+      "headings": [
+        "PDF workspace"
+      ],
+      "requests": [
+        ":8867/api/v1/documents"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 393,
+      "screenshot": "pdf-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [documents] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 12,
+      "inputs": 3,
+      "selects": 1,
+      "headings": [
+        "Documents"
+      ],
+      "requests": [
+        ":8867/api/v1/documents?search="
+      ],
+      "nameless_controls": 0,
+      "text_chars": 549,
+      "screenshot": "documents-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [profiles] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 2,
+      "selects": 0,
+      "headings": [
+        "Profiles"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 192,
+      "screenshot": "profiles-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [cases] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 7,
+      "inputs": 3,
+      "selects": 4,
+      "headings": [
+        "Cases",
+        "Create a case",
+        "Cases"
+      ],
+      "requests": [
+        ":8867/api/v1/cases",
+        ":8867/api/v1/cases/templates",
+        ":8867/api/v1/documents",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 483,
+      "screenshot": "cases-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [forms] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 3,
+      "headings": [
+        "Fill form"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/forms/templates",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 241,
+      "screenshot": "forms-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [templates] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 7,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Templates",
+        "Templates",
+        "New template"
+      ],
+      "requests": [
+        ":8867/api/v1/profiles",
+        ":8867/api/v1/templates"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 296,
+      "screenshot": "templates-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [batch] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 9,
+      "inputs": 3,
+      "selects": 2,
+      "headings": [
+        "Batch & Workflows",
+        "Select documents",
+        "Workflow"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/templates/recipes"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 322,
+      "screenshot": "batch-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [devices] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 10,
+      "inputs": 2,
+      "selects": 7,
+      "headings": [
+        "Devices",
+        "Scanner",
+        "Mobile capture"
+      ],
+      "requests": [
+        ":8867/api/v1/mobile/incoming",
+        ":8867/api/v1/mobile/lan",
+        ":8867/api/v1/mobile/pairings",
+        ":8867/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8867/api/v1/scanner/devices"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 2598,
+      "screenshot": "devices-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [sharing] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 7,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Sharing & Collection",
+        "Create collection request",
+        "Sharing & Collection"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/collections"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 307,
+      "screenshot": "sharing-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [jobs] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 2,
+      "headings": [
+        "Jobs"
+      ],
+      "requests": [
+        ":8867/api/v1/system/jobs"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 195,
+      "screenshot": "jobs-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [audit] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 9,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Audit"
+      ],
+      "requests": [
+        ":8867/api/v1/system/audit"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 689,
+      "screenshot": "audit-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [settings] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 7,
+      "inputs": 2,
+      "selects": 2,
+      "headings": [
+        "Settings",
+        "General",
+        "OCR"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/settings"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 677,
+      "screenshot": "settings-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "every dashboard count was read from the server",
+      "passed": true,
+      "cards": 8,
+      "unreadable": 0,
+      "banner": "(none)",
+      "note": "an em dash means the count could not be read; F-PERF-001 is why there used to be three of them"
+    },
+    {
+      "step": "  [light/en] rendered in the chosen language",
+      "passed": true,
+      "theme": "light",
+      "bangla_characters": 5,
+      "latin_words": 68,
+      "screenshot": "shell-light-en.png"
+    },
+    {
+      "step": "  [light/en] text contrast measured",
+      "passed": true,
+      "worst_ratio": 5.02,
+      "samples": [
+        {
+          "sel": "main",
+          "contrast": 14.94
+        },
+        {
+          "sel": "aside",
+          "contrast": 16.16
+        },
+        {
+          "sel": ".tagline",
+          "contrast": 5.02
+        },
+        {
+          "sel": ".muted",
+          "contrast": 5.99
+        },
+        {
+          "sel": "button.primary",
+          "contrast": 5.26
+        }
+      ],
+      "note": "WCAG AA wants 4.5:1 for body text; a ratio below that is reported as measured, not explained away"
+    },
+    {
+      "step": "  [dark/en] rendered in the chosen language",
+      "passed": true,
+      "theme": "dark",
+      "bangla_characters": 5,
+      "latin_words": 68,
+      "screenshot": "shell-dark-en.png"
+    },
+    {
+      "step": "  [dark/en] text contrast measured",
+      "passed": true,
+      "worst_ratio": 5.69,
+      "samples": [
+        {
+          "sel": "main",
+          "contrast": 15.62
+        },
+        {
+          "sel": "aside",
+          "contrast": 14.34
+        },
+        {
+          "sel": ".tagline",
+          "contrast": 5.69
+        },
+        {
+          "sel": ".muted",
+          "contrast": 6.72
+        },
+        {
+          "sel": "button.primary",
+          "contrast": 6.34
+        }
+      ],
+      "note": "WCAG AA wants 4.5:1 for body text; a ratio below that is reported as measured, not explained away"
+    },
+    {
+      "step": "  [light/bn] rendered in the chosen language",
+      "passed": true,
+      "theme": "light",
+      "bangla_characters": 320,
+      "latin_words": 21,
+      "screenshot": "shell-light-bn.png"
+    },
+    {
+      "step": "  [light/bn] text contrast measured",
+      "passed": true,
+      "worst_ratio": 5.02,
+      "samples": [
+        {
+          "sel": "main",
+          "contrast": 14.94
+        },
+        {
+          "sel": "aside",
+          "contrast": 16.16
+        },
+        {
+          "sel": ".tagline",
+          "contrast": 5.02
+        },
+        {
+          "sel": ".muted",
+          "contrast": 5.99
+        },
+        {
+          "sel": "button.primary",
+          "contrast": 5.26
+        }
+      ],
+      "note": "WCAG AA wants 4.5:1 for body text; a ratio below that is reported as measured, not explained away"
+    },
+    {
+      "step": "  [dark/bn] rendered in the chosen language",
+      "passed": true,
+      "theme": "dark",
+      "bangla_characters": 320,
+      "latin_words": 21,
+      "screenshot": "shell-dark-bn.png"
+    },
+    {
+      "step": "  [dark/bn] text contrast measured",
+      "passed": true,
+      "worst_ratio": 5.69,
+      "samples": [
+        {
+          "sel": "main",
+          "contrast": 15.62
+        },
+        {
+          "sel": "aside",
+          "contrast": 14.34
+        },
+        {
+          "sel": ".tagline",
+          "contrast": 5.69
+        },
+        {
+          "sel": ".muted",
+          "contrast": 6.72
+        },
+        {
+          "sel": "button.primary",
+          "contrast": 6.34
+        }
+      ],
+      "note": "WCAG AA wants 4.5:1 for body text; a ratio below that is reported as measured, not explained away"
+    },
+    {
+      "step": "collapsed navigation keeps every control usable",
+      "passed": true,
+      "invisible_text_controls": 0,
+      "labels_hidden": true,
+      "nameless_controls": 0,
+      "note": "Phase A measured 15 navigation buttons rendered at font-size 0, because the icon shared a text node with the label"
+    },
+    {
+      "step": "  [1366x768] the shell fits without horizontal scrolling",
+      "passed": true,
+      "overflow": false,
+      "buttons": 20,
+      "screenshot": "shell-1366x768.png"
+    },
+    {
+      "step": "  [1920x1080] the shell fits without horizontal scrolling",
+      "passed": true,
+      "overflow": false,
+      "buttons": 20,
+      "screenshot": "shell-1920x1080.png"
+    },
+    {
+      "step": "  [390x844] the shell fits without horizontal scrolling",
+      "passed": true,
+      "overflow": false,
+      "buttons": 20,
+      "screenshot": "shell-390x844.png"
+    },
+    {
+      "step": "Smart Scan opens with a source to import from",
+      "passed": true
+    },
+    {
+      "step": "a chosen image waits for confirmation before it is saved",
+      "passed": true,
+      "note": "section 9: preview before saving. Nothing has reached the server at this point"
+    },
+    {
+      "step": "the vault lists the synthetic documents",
+      "passed": true,
+      "rows": 2
+    },
+    {
+      "step": "the OCR workspace offers a document to run against",
+      "passed": true
+    },
+    {
+      "step": "the profile workspace opens with a way to create one",
+      "passed": true
+    },
+    {
+      "step": "a case created through the form appears in the list",
+      "passed": true,
+      "note": "the title is the one typed in, not a built-in 'Synthetic case' the old screen posted"
+    },
+    {
+      "step": "a template created through the editor is listed back",
+      "passed": true,
+      "save_clicked": true,
+      "note": "F-UX-004: the old screen posted one fixed body typed into the source and could not read it back"
+    },
+    {
+      "step": "a setting changed in the interface is saved by the server",
+      "passed": true,
+      "note": "F-UX-001: this page previously had no control of any kind on it"
+    },
+    {
+      "step": "the jobs workspace has real filters",
+      "passed": true,
+      "selects": 2
+    },
+    {
+      "step": "the audit workspace shows the events this run generated",
+      "passed": true,
+      "rows": 6,
+      "note": "these rows are this journey's own actions, which is why they are evidence that the journey happened"
+    },
+    {
+      "step": "the device workspace reports measured device states",
+      "passed": true
+    },
+    {
+      "step": "an out-of-range setting is refused with the range shown",
+      "passed": true,
+      "save_disabled": true,
+      "range_shown": true,
+      "message": [
+        "Session timeout (minutes): 5\u201310080"
+      ]
+    },
+    {
+      "step": "the server refuses it too, not only the interface",
+      "passed": true,
+      "status": 422,
+      "code": null
+    },
+    {
+      "step": "settings controls exist and reflect the caller's rights",
+      "passed": true,
+      "measured": {
+        "total": 4,
+        "disabled": 0
+      },
+      "note": "this run is an administrator, so the controls are live; the refusal for a non-administrator is asserted in test_rec08_settings.py, which signs in as an operator"
+    },
+    {
+      "step": "a disconnected backend is reported, not hidden",
+      "passed": true,
+      "note": "the workspace must not show a stale or empty list as though it were current"
+    }
+  ],
+  "screenshots": [
+    "audit-1366x768.png",
+    "batch-1366x768.png",
+    "cases-1366x768.png",
+    "collapsed-sidebar.png",
+    "dashboard-1366x768.png",
+    "dashboard-counts.png",
+    "devices-1366x768.png",
+    "documents-1366x768.png",
+    "forms-1366x768.png",
+    "jobs-1366x768.png",
+    "journey-devices.png",
+    "negative-service-down.png",
+    "ocr-1366x768.png",
+    "pdf-1366x768.png",
+    "profiles-1366x768.png",
+    "scan-1366x768.png",
+    "settings-1366x768.png",
+    "sharing-1366x768.png",
+    "shell-1366x768.png",
+    "shell-1920x1080.png",
+    "shell-390x844.png",
+    "shell-dark-bn.png",
+    "shell-dark-en.png",
+    "shell-light-bn.png",
+    "shell-light-en.png",
+    "templates-1366x768.png"
+  ],
+  "captured": {
+    "dashboard": {
+      "buttons": 20,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Dashboard",
+        "Running jobs",
+        "Recent activity"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/settings",
+        ":8867/api/v1/auth/login",
+        ":8867/api/v1/auth/me",
+        ":8867/api/v1/auth/setup-status",
+        ":8867/api/v1/cases",
+        ":8867/api/v1/documents",
+        ":8867/api/v1/mobile/incoming",
+        ":8867/api/v1/profiles",
+        ":8867/api/v1/system/audit",
+        ":8867/api/v1/system/info",
+        ":8867/api/v1/system/jobs"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 717,
+      "screenshot": "dashboard-1366x768.png",
+      "exceptions": []
+    },
+    "scan": {
+      "buttons": 13,
+      "inputs": 8,
+      "selects": 5,
+      "headings": [
+        "Smart Scan Studio",
+        "Multi-page & Batch",
+        "Pages (0)"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/scan/presets"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 953,
+      "screenshot": "scan-1366x768.png",
+      "exceptions": []
+    },
+    "ocr": {
+      "buttons": 6,
+      "inputs": 1,
+      "selects": 4,
+      "headings": [
+        "Extract / Copy Text"
+      ],
+      "requests": [
+        ":8867/api/v1/documents"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 386,
+      "screenshot": "ocr-1366x768.png",
+      "exceptions": []
+    },
+    "pdf": {
+      "buttons": 8,
+      "inputs": 4,
+      "selects": 1,
+      "headings": [
+        "PDF workspace"
+      ],
+      "requests": [
+        ":8867/api/v1/documents"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 393,
+      "screenshot": "pdf-1366x768.png",
+      "exceptions": []
+    },
+    "documents": {
+      "buttons": 12,
+      "inputs": 3,
+      "selects": 1,
+      "headings": [
+        "Documents"
+      ],
+      "requests": [
+        ":8867/api/v1/documents?search="
+      ],
+      "nameless_controls": 0,
+      "text_chars": 549,
+      "screenshot": "documents-1366x768.png",
+      "exceptions": []
+    },
+    "profiles": {
+      "buttons": 6,
+      "inputs": 2,
+      "selects": 0,
+      "headings": [
+        "Profiles"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 192,
+      "screenshot": "profiles-1366x768.png",
+      "exceptions": []
+    },
+    "cases": {
+      "buttons": 7,
+      "inputs": 3,
+      "selects": 4,
+      "headings": [
+        "Cases",
+        "Create a case",
+        "Cases"
+      ],
+      "requests": [
+        ":8867/api/v1/cases",
+        ":8867/api/v1/cases/templates",
+        ":8867/api/v1/documents",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 483,
+      "screenshot": "cases-1366x768.png",
+      "exceptions": []
+    },
+    "forms": {
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 3,
+      "headings": [
+        "Fill form"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/forms/templates",
+        ":8867/api/v1/profiles"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 241,
+      "screenshot": "forms-1366x768.png",
+      "exceptions": []
+    },
+    "templates": {
+      "buttons": 7,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Templates",
+        "Templates",
+        "New template"
+      ],
+      "requests": [
+        ":8867/api/v1/profiles",
+        ":8867/api/v1/templates"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 296,
+      "screenshot": "templates-1366x768.png",
+      "exceptions": []
+    },
+    "batch": {
+      "buttons": 9,
+      "inputs": 3,
+      "selects": 2,
+      "headings": [
+        "Batch & Workflows",
+        "Select documents",
+        "Workflow"
+      ],
+      "requests": [
+        ":8867/api/v1/documents",
+        ":8867/api/v1/templates/recipes"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 322,
+      "screenshot": "batch-1366x768.png",
+      "exceptions": []
+    },
+    "devices": {
+      "buttons": 10,
+      "inputs": 2,
+      "selects": 7,
+      "headings": [
+        "Devices",
+        "Scanner",
+        "Mobile capture"
+      ],
+      "requests": [
+        ":8867/api/v1/mobile/incoming",
+        ":8867/api/v1/mobile/lan",
+        ":8867/api/v1/mobile/pairings",
+        ":8867/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8867/api/v1/scanner/devices"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 2598,
+      "screenshot": "devices-1366x768.png",
+      "exceptions": []
+    },
+    "sharing": {
+      "buttons": 7,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Sharing & Collection",
+        "Create collection request",
+        "Sharing & Collection"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/collections"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 307,
+      "screenshot": "sharing-1366x768.png",
+      "exceptions": []
+    },
+    "jobs": {
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 2,
+      "headings": [
+        "Jobs"
+      ],
+      "requests": [
+        ":8867/api/v1/system/jobs"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 195,
+      "screenshot": "jobs-1366x768.png",
+      "exceptions": []
+    },
+    "audit": {
+      "buttons": 9,
+      "inputs": 1,
+      "selects": 0,
+      "headings": [
+        "Audit"
+      ],
+      "requests": [
+        ":8867/api/v1/system/audit"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 689,
+      "screenshot": "audit-1366x768.png",
+      "exceptions": []
+    },
+    "settings": {
+      "buttons": 7,
+      "inputs": 2,
+      "selects": 2,
+      "headings": [
+        "Settings",
+        "General",
+        "OCR"
+      ],
+      "requests": [
+        ":8867/api/v1/admin/settings"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 677,
+      "screenshot": "settings-1366x768.png",
+      "exceptions": []
+    }
+  },
+  "build": "\u001b[32m\u00e2\u0153\u201c built in 3.35s\u001b[39m"
+}

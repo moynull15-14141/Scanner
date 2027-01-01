@@ -251,7 +251,7 @@ export default function App() {
           <div key={group.heading}>
             <h3>{t[group.heading]}</h3>
             {group.items.map((item) => (
-              <button key={item.view}
+              <button key={item.view} data-view={item.view}
                 className={view === item.view ? "active" : ""}
                 aria-current={view === item.view ? "page" : undefined}
                 title={collapsed ? t[item.label] : undefined}
@@ -271,15 +271,17 @@ export default function App() {
             {me.workspace.name} · {t.role}: {me.role}
           </div>
           <div className="actions">
-            <button className="icon-btn" aria-label={t.toggleSidebar}
+            <button className="icon-btn" data-act="collapse"
+              aria-label={t.toggleSidebar}
               aria-pressed={collapsed}
               onClick={() => setCollapsed(!collapsed)}>&#9776;</button>
-            <button className="btn-sm"
+            <button className="btn-sm" data-act="theme"
               aria-label={`${t.toggleTheme}: ${themeLabel}`}
               onClick={() => setTheme(theme === "dark" ? "light"
                 : theme === "light" ? "system" : "dark")}>
               {themeLabel}</button>
-            <button className="btn-sm"
+            <button className="btn-sm" data-act="lang"
+              aria-label={t.language}
               onClick={() => setLang(lang === "en" ? "bn" : "en")}>
               {t.language}</button>
             <button className="btn-sm" onClick={async () => {
