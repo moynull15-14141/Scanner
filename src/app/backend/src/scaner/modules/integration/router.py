@@ -306,7 +306,7 @@ def autofill_preview(body: PreviewBody, db: DbSession = Depends(get_db),
         db, workspace_id=token.workspace_id, user_id=token.user_id,
         client=token.client, profile_id=profile.id,
         target_kind=body.target_kind, binding=result["binding"],
-        proposed=result["proposed"],
+        proposed=result["proposed"], provenance=result["provenance"],
         context={"mappings": body.mappings, "target_kind": body.target_kind,
                  "context": body.context})
     return {**result, "nonce": nonce,

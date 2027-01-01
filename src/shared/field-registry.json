@@ -1,0 +1,539 @@
+{
+  "registry_version": "1.0.0",
+  "note": "The one authoritative description of SCANER's reusable identity fields. Every surface -- browser extension, Windows companion, Quick Insert, PDF filling and the extraction vocabulary -- reads its field identity, level and aliases from this file. Resolves F-DOC-001. Platform artifacts are GENERATED from it by src/shared/generate_field_artifacts.py; do not hand-edit them.",
+  "levels": {
+    "person": "Belongs to the person, not to any one document. Reusable once human-verified and the profile is active.",
+    "document": "Belongs to one document instance. Reusable only when a current, active, unexpired, accessible document instance of a permitted type backs it -- enforced in the shared readiness service, not per surface."
+  },
+  "document_types": [
+    "passport_like",
+    "nid_like",
+    "birth_certificate",
+    "driving_licence",
+    "generic"
+  ],
+  "confidence": {
+    "autocomplete": 0.99,
+    "exact_label": 0.95,
+    "token_label": 0.85,
+    "chosen_by_operator": 0.97,
+    "ambiguous": 0.4,
+    "generic_alias_weight": 0.6,
+    "non_label_signal_penalty": 0.05,
+    "bulk_action_minimum": 0.8
+  },
+  "generic_aliases": [
+    "name",
+    "number",
+    "date",
+    "id",
+    "no",
+    "নাম",
+    "নম্বর",
+    "তারিখ"
+  ],
+  "fields": {
+    "full_name": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Full name",
+        "bn": "পুরো নাম"
+      },
+      "aliases": {
+        "en": [
+          "full name",
+          "name",
+          "applicant name",
+          "name in full",
+          "name as per passport"
+        ],
+        "bn": [
+          "পুরো নাম",
+          "নাম",
+          "আবেদনকারীর নাম",
+          "পূর্ণ নাম"
+        ]
+      },
+      "autocomplete": [
+        "name"
+      ],
+      "disqualifiers": [
+        "company",
+        "organisation",
+        "organization",
+        "employer",
+        "business",
+        "bank",
+        "user",
+        "nick",
+        "file",
+        "brand",
+        "institution",
+        "school",
+        "university",
+        "hospital",
+        "agent",
+        "hotel",
+        "প্রতিষ্ঠান"
+      ]
+    },
+    "given_names": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Given names",
+        "bn": "প্রদত্ত নাম"
+      },
+      "aliases": {
+        "en": [
+          "given name",
+          "given names",
+          "first name",
+          "forename"
+        ],
+        "bn": [
+          "নামের প্রথম অংশ",
+          "প্রদত্ত নাম"
+        ]
+      },
+      "autocomplete": [
+        "given-name"
+      ],
+      "disqualifiers": [
+        "company",
+        "user",
+        "nick"
+      ]
+    },
+    "middle_name": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Middle name",
+        "bn": "মধ্য নাম"
+      },
+      "aliases": {
+        "en": [
+          "middle name"
+        ],
+        "bn": [
+          "মধ্য নাম"
+        ]
+      },
+      "autocomplete": [
+        "additional-name"
+      ],
+      "disqualifiers": []
+    },
+    "surname": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Surname",
+        "bn": "পদবি"
+      },
+      "aliases": {
+        "en": [
+          "surname",
+          "last name",
+          "family name"
+        ],
+        "bn": [
+          "পদবি",
+          "নামের শেষ অংশ"
+        ]
+      },
+      "autocomplete": [
+        "family-name"
+      ],
+      "disqualifiers": [
+        "company",
+        "user",
+        "nick"
+      ]
+    },
+    "date_of_birth": {
+      "level": "person",
+      "type": "date",
+      "label": {
+        "en": "Date of birth",
+        "bn": "জন্ম তারিখ"
+      },
+      "aliases": {
+        "en": [
+          "date of birth",
+          "dob",
+          "birth date",
+          "birthdate"
+        ],
+        "bn": [
+          "জন্ম তারিখ",
+          "জন্মতারিখ"
+        ]
+      },
+      "autocomplete": [
+        "bday"
+      ],
+      "disqualifiers": []
+    },
+    "place_of_birth": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Place of birth",
+        "bn": "জন্মস্থান"
+      },
+      "aliases": {
+        "en": [
+          "place of birth",
+          "birth place"
+        ],
+        "bn": [
+          "জন্মস্থান"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": []
+    },
+    "nationality": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Nationality",
+        "bn": "জাতীয়তা"
+      },
+      "aliases": {
+        "en": [
+          "nationality",
+          "citizenship"
+        ],
+        "bn": [
+          "জাতীয়তা",
+          "নাগরিকত্ব"
+        ]
+      },
+      "autocomplete": [
+        "country",
+        "country-name"
+      ],
+      "disqualifiers": [],
+      "notes": "Printed on identity documents but an attribute of the person, so person-level: it does not become unusable when a passport expires."
+    },
+    "sex": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Sex",
+        "bn": "লিঙ্গ"
+      },
+      "aliases": {
+        "en": [
+          "sex",
+          "gender"
+        ],
+        "bn": [
+          "লিঙ্গ"
+        ]
+      },
+      "autocomplete": [
+        "sex"
+      ],
+      "disqualifiers": []
+    },
+    "father_name": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Father's name",
+        "bn": "পিতার নাম"
+      },
+      "aliases": {
+        "en": [
+          "father name",
+          "father's name",
+          "father"
+        ],
+        "bn": [
+          "পিতার নাম",
+          "পিতা"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": []
+    },
+    "mother_name": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Mother's name",
+        "bn": "মাতার নাম"
+      },
+      "aliases": {
+        "en": [
+          "mother name",
+          "mother's name",
+          "mother"
+        ],
+        "bn": [
+          "মাতার নাম",
+          "মাতা"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": []
+    },
+    "address": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Address",
+        "bn": "ঠিকানা"
+      },
+      "aliases": {
+        "en": [
+          "address",
+          "present address",
+          "permanent address"
+        ],
+        "bn": [
+          "ঠিকানা",
+          "বর্তমান ঠিকানা",
+          "স্থায়ী ঠিকানা"
+        ]
+      },
+      "autocomplete": [
+        "street-address",
+        "address-line1"
+      ],
+      "disqualifiers": [
+        "email",
+        "ip",
+        "web",
+        "url"
+      ]
+    },
+    "postal_code": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Postal code",
+        "bn": "পোস্ট কোড"
+      },
+      "aliases": {
+        "en": [
+          "postal code",
+          "post code",
+          "zip"
+        ],
+        "bn": [
+          "পোস্ট কোড"
+        ]
+      },
+      "autocomplete": [
+        "postal-code"
+      ],
+      "disqualifiers": []
+    },
+    "email": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Email",
+        "bn": "ইমেইল"
+      },
+      "aliases": {
+        "en": [
+          "email",
+          "e-mail",
+          "email address"
+        ],
+        "bn": [
+          "ইমেইল"
+        ]
+      },
+      "autocomplete": [
+        "email"
+      ],
+      "disqualifiers": []
+    },
+    "phone": {
+      "level": "person",
+      "type": "text",
+      "label": {
+        "en": "Phone",
+        "bn": "ফোন"
+      },
+      "aliases": {
+        "en": [
+          "phone",
+          "mobile",
+          "telephone",
+          "contact number"
+        ],
+        "bn": [
+          "ফোন",
+          "মোবাইল"
+        ]
+      },
+      "autocomplete": [
+        "tel",
+        "tel-national"
+      ],
+      "disqualifiers": [
+        "fax"
+      ]
+    },
+    "document_number": {
+      "level": "document",
+      "type": "identifier",
+      "label": {
+        "en": "Document number",
+        "bn": "নথি নম্বর"
+      },
+      "aliases": {
+        "en": [
+          "passport number",
+          "passport no",
+          "document number",
+          "document no",
+          "nid number",
+          "nid no",
+          "national id",
+          "id number",
+          "id no"
+        ],
+        "bn": [
+          "পাসপোর্ট নম্বর",
+          "জাতীয় পরিচয়পত্র নম্বর",
+          "এনআইডি নম্বর",
+          "পরিচয় নম্বর"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": [
+        "phone",
+        "mobile",
+        "account",
+        "invoice",
+        "reference no"
+      ],
+      "document_types": [
+        "passport_like",
+        "nid_like",
+        "birth_certificate",
+        "driving_licence",
+        "generic"
+      ],
+      "notes": "The identifier of one document instance. A person with two passports has two of these and they must never be mixed."
+    },
+    "issue_date": {
+      "level": "document",
+      "type": "date",
+      "label": {
+        "en": "Date of issue",
+        "bn": "ইস্যু তারিখ"
+      },
+      "aliases": {
+        "en": [
+          "date of issue",
+          "issue date",
+          "issued on"
+        ],
+        "bn": [
+          "ইস্যু তারিখ",
+          "প্রদানের তারিখ"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": [],
+      "document_types": [
+        "passport_like",
+        "driving_licence",
+        "birth_certificate",
+        "generic"
+      ],
+      "notes": "Bangladeshi NID cards carry no issue date; nid_like is excluded."
+    },
+    "expiry_date": {
+      "level": "document",
+      "type": "date",
+      "label": {
+        "en": "Date of expiry",
+        "bn": "মেয়াদ শেষের তারিখ"
+      },
+      "aliases": {
+        "en": [
+          "date of expiry",
+          "expiry date",
+          "expiration date",
+          "valid until",
+          "expires"
+        ],
+        "bn": [
+          "মেয়াদ উত্তীর্ণের তারিখ",
+          "মেয়াদ শেষ",
+          "মেয়াদ"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": [],
+      "document_types": [
+        "passport_like",
+        "driving_licence",
+        "generic"
+      ],
+      "notes": "A Bangladeshi NID does not expire, so an expiry_date attached to an nid_like instance is a type mismatch and is refused."
+    },
+    "issuing_authority": {
+      "level": "document",
+      "type": "text",
+      "label": {
+        "en": "Issuing authority",
+        "bn": "ইস্যুকারী কর্তৃপক্ষ"
+      },
+      "aliases": {
+        "en": [
+          "issuing authority",
+          "authority",
+          "issued by"
+        ],
+        "bn": [
+          "ইস্যুকারী কর্তৃপক্ষ"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": [],
+      "document_types": [
+        "passport_like",
+        "driving_licence",
+        "birth_certificate",
+        "generic"
+      ]
+    },
+    "place_of_issue": {
+      "level": "document",
+      "type": "text",
+      "label": {
+        "en": "Place of issue",
+        "bn": "ইস্যুর স্থান"
+      },
+      "aliases": {
+        "en": [
+          "place of issue",
+          "issued at"
+        ],
+        "bn": [
+          "ইস্যুর স্থান"
+        ]
+      },
+      "autocomplete": [],
+      "disqualifiers": [],
+      "document_types": [
+        "passport_like",
+        "driving_licence",
+        "generic"
+      ]
+    }
+  }
+}

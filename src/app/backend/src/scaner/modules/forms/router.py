@@ -162,39 +162,30 @@ def _propose(db, session, body: PreviewBody):
     if info["protected"] or info["signed"]:
         raise ApiError(422, "forms.target_blocked",
                        "Protected/signed target documents are not modified")
-    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
-    fields = db.scalars(select(ProfileField).where(
-        ProfileField.profile_id == profile.id)).all()
-    proposed, blocked, missing = {}, [], []
-    for mapping in json.loads(template.mappings_json):
-        target = mapping["target"]
-        policy_block = field_policy.block_record(
-            target, label=str(mapping.get("label", "")),
-            field_type=str(mapping.get("field_type", "")))
-        if policy_block is not None:
-            blocked.append(policy_block)
-            continue
-        candidates = [f for f in fields
-                      if f.field_key == mapping["source_key"]]
-        eligible = [f for f in candidates
-                    if readiness.get(f.id, {}).get("eligible")]
-        if not candidates:
-            missing.append(target)
-        elif not eligible:
-            blocked.append({"target": target,
-                            "reason": readiness[candidates[0].id]["reasons"]})
-        elif len({ _dec(f.value_encrypted) for f in eligible}) > 1:
-            blocked.append({"target": target, "reason": "conflicting_values"})
-        else:
-            proposed[target] = transform(
-                _dec(eligible[0].value_encrypted),
-                mapping.get("transform", "text"),
-                mapping.get("option_map", {}))
+    # One decision point. This loop used to be written out here, a second
+    # time in extension_preview below, and a third time in the contract --
+    # each reusing _readiness and the field policy, but each deciding
+    # provenance for itself. The REC-06 addendum is exactly what that costs:
+    # the document-instance rules reached one surface and not the others.
+    from scaner.modules.integration import contract as autofill_contract
+    decision = autofill_contract.propose(
+        db, profile=profile, mappings=json.loads(template.mappings_json),
+        target_kind=(template.target_kind
+                     if template.target_kind in autofill_contract.TARGET_KINDS
+                     else "pdf_acroform"),
+        context={"template": template.id,
+                 "template_version": template.version,
+                 "document": document.id, "version": version.id})
+    proposed = decision["proposed"]
+    blocked = decision["blocked"]
+    missing = decision["missing"]
     binding = hashlib.sha256(json.dumps({
         "profile": profile.id, "template": template.id,
         "template_version": template.version, "document": document.id,
         "version": version.id, "user": session.user_id,
-        "proposed": proposed}, sort_keys=True).encode()).hexdigest()
+        "proposed": proposed,
+        "provenance": decision["provenance"]}, sort_keys=True).encode()
+    ).hexdigest()
     return profile, template, document, version, data, proposed, blocked, \
         missing, binding
 
@@ -300,46 +291,32 @@ def extension_preview(body: ExtensionPreviewBody, request: Request,
     check_csrf(request, session)
     _check_bearer(db, request, session, "autofill:preview")
     profile = _get_profile(db, body.profile_id, session.workspace_id)
-    readiness = {f["field_id"]: f for f in _readiness(db, profile)["fields"]}
-    fields = db.scalars(select(ProfileField).where(
-        ProfileField.profile_id == profile.id)).all()
-    proposed, blocked, missing = {}, [], []
-    for mapping in body.mappings:
-        target = mapping["target"]
-        policy_block = field_policy.block_record(
-            target, label=str(mapping.get("label", "")),
-            field_type=str(mapping.get("field_type", "")))
-        if policy_block is not None:
-            blocked.append(policy_block)
-            continue
-        candidates = [f for f in fields
-                      if f.field_key == mapping["source_key"]]
-        eligible = [f for f in candidates
-                    if readiness.get(f.id, {}).get("eligible")]
-        if not candidates:
-            missing.append(target)
-        elif not eligible:
-            blocked.append({"target": target,
-                            "reason": readiness[candidates[0].id]["reasons"]})
-        else:
-            proposed[target] = transform(
-                _dec(eligible[0].value_encrypted),
-                mapping.get("transform", "text"),
-                mapping.get("option_map", {}))
+    # Same one decision point as the PDF path above.
+    from scaner.modules.integration import contract as autofill_contract
+    decision = autofill_contract.propose(
+        db, profile=profile, mappings=body.mappings,
+        target_kind="browser_dom",
+        context={"origin": body.origin, "tab_id": body.tab_id,
+                 "fingerprint": body.fingerprint,
+                 "mapping_version": body.mapping_version,
+                 "document_link_id": body.document_link_id})
+    proposed = decision["proposed"]
+    blocked = decision["blocked"]
+    missing = decision["missing"]
     # Persisted, encrypted, single-use (F-SEC-004). The binding ties the
     # preview to this origin, tab and form fingerprint.
-    from scaner.modules.integration import contract as autofill_contract
     binding = autofill_contract._binding_hash({
         "profile": profile.id, "profile_version": profile.version,
         "origin": body.origin, "tab_id": body.tab_id,
         "fingerprint": body.fingerprint,
         "mapping_version": body.mapping_version,
         "document_link_id": body.document_link_id,
-        "proposed": proposed})
+        "proposed": proposed, "provenance": decision["provenance"]})
     nonce = autofill_contract.create_pending(
         db, workspace_id=session.workspace_id, user_id=session.user_id,
         client="browser_extension", profile_id=profile.id,
         target_kind="browser_dom", binding=binding, proposed=proposed,
+        provenance=decision.get("provenance", {}),
         context={"mappings": body.mappings, "target_kind": "browser_dom",
                  "context": {"origin": body.origin, "tab_id": body.tab_id,
                              "fingerprint": body.fingerprint}})

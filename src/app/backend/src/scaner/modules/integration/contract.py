@@ -39,6 +39,7 @@ from scaner.core.config import settings
 from scaner.core.crypto import decrypt_bytes, encrypt_bytes, get_master_key
 from scaner.core.errors import ApiError
 from scaner.db.models import PendingFill, ProfileField
+from scaner.core import field_registry
 from scaner.modules.forms import field_policy
 from scaner.modules.identity_access.service import audit
 
@@ -80,6 +81,11 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
     proposed: dict[str, str] = {}
     blocked: list[dict] = []
     missing: list[str] = []
+    #: Which document instance each proposed document-level value came from,
+    #: so the caller can show provenance and so the check below can see
+    #: whether one fill is drawing on two documents.
+    provenance: dict[str, dict] = {}
+    instances_used: dict[str, int] = {}
 
     for mapping in mappings:
         target = str(mapping.get("target", ""))
@@ -114,6 +120,30 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
                 "policy": "shared_readiness"})
             continue
 
+        # REC-06 addendum. A person may hold two passports, and both may be
+        # perfectly eligible. Picking one silently is how two documents get
+        # mixed into one form, so a document-level key with more than one
+        # live instance is handed back to the operator rather than resolved
+        # here. ``link_id`` on the mapping is the operator having chosen.
+        requested_link = mapping.get("link_id") or ""
+        if requested_link:
+            eligible = [f for f in eligible if f.link_id == requested_link]
+            if not eligible:
+                blocked.append({
+                    "target": target,
+                    "reason": "document_instance_not_eligible",
+                    "category": "provenance",
+                    "policy": "shared_readiness"})
+                continue
+        elif field_registry.is_document_field(str(source_key)) and \
+                len({f.link_id for f in eligible}) > 1:
+            blocked.append({
+                "target": target, "reason": "multiple_document_instances",
+                "category": "provenance",
+                "explanation": sorted({f.link_id for f in eligible if f.link_id}),
+                "policy": "shared_readiness"})
+            continue
+
         values = {_dec(f.value_encrypted) for f in eligible}
         if len(values) > 1:
             blocked.append({"target": target, "reason": "conflicting_values",
@@ -121,11 +151,36 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
                             "policy": "shared_readiness"})
             continue
 
+        chosen = eligible[0]
+        if chosen.link_id:
+            instances_used[chosen.link_id] = instances_used.get(
+                chosen.link_id, 0) + 1
+            provenance[target] = {
+                "link_id": chosen.link_id,
+                "level": field_registry.level(str(source_key))}
+        else:
+            provenance[target] = {
+                "link_id": "", "level": field_registry.level(str(source_key))}
+
         from scaner.modules.forms.router import transform
         proposed[target] = transform(
             _dec(eligible[0].value_encrypted),
             mapping.get("transform", "text"),
             mapping.get("option_map", {}))
+
+    # One fill, one document instance. Two eligible passports can each be
+    # filled from, but not in the same proposal and not without the operator
+    # saying which -- "never combine values from different document instances
+    # silently".
+    if len(instances_used) > 1:
+        for target in [t for t, p in provenance.items() if p["link_id"]]:
+            blocked.append({
+                "target": target, "reason": "mixed_document_instances",
+                "category": "provenance",
+                "explanation": sorted(instances_used),
+                "policy": "shared_readiness"})
+            proposed.pop(target, None)
+            provenance.pop(target, None)
 
     binding = _binding_hash({
         "profile": profile.id,
@@ -133,22 +188,27 @@ def propose(db, *, profile, mappings: list[dict], target_kind: str,
         "target_kind": target_kind,
         "context": context or {},
         "proposed": proposed,
+        "provenance": provenance,
     })
     return {"proposed": proposed, "blocked": blocked, "missing": missing,
-            "binding": binding, "target_kind": target_kind,
-            "policy_version": "rec03"}
+            "provenance": provenance, "binding": binding,
+            "target_kind": target_kind,
+            "registry_version": field_registry.version(),
+            "policy_version": "rec06"}
 
 
 def create_pending(db, *, workspace_id: str, user_id: str, client: str,
                    profile_id: str, target_kind: str, binding: str,
-                   proposed: dict, context: dict | None = None) -> str:
+                   proposed: dict, context: dict | None = None,
+                   provenance: dict | None = None) -> str:
     """Record a single-use pending fill and return its nonce.
 
     The nonce is returned once; only its hash is stored, so a database reader
     cannot replay a pending fill.
     """
     nonce = secrets.token_urlsafe(24)
-    payload = {"proposed": proposed, "context": context or {}}
+    payload = {"proposed": proposed, "context": context or {},
+               "provenance": provenance or {}}
     sealed = encrypt_bytes(get_master_key(settings),
                            json.dumps(payload).encode("utf-8"))
     db.add(PendingFill(
@@ -252,6 +312,19 @@ def confirm(db, *, nonce: str, binding: str, workspace_id: str, user_id: str,
     for target in fresh:
         if target not in proposed:
             changes.append({"target": target, "change": "newly_eligible"})
+
+    # REC-06 addendum. The same value can arrive from a different document
+    # instance -- a second passport made current, the first superseded --
+    # and a value-for-value comparison would not notice, because the
+    # identifier may well be the same string. The provenance is part of what
+    # the operator approved, so a change of instance invalidates the preview
+    # exactly as a change of value does.
+    previous_provenance = payload.get("provenance", {})
+    for target, where in previous_provenance.items():
+        now_from = recomputed["provenance"].get(target, {}).get("link_id", "")
+        if now_from != where.get("link_id", ""):
+            changes.append({"target": target,
+                            "change": "document_instance_changed"})
 
     if changes:
         audit(db, "autofill.confirmation_invalidated", workspace_id, user_id,

@@ -31,12 +31,36 @@ def client():
 
 
 def verified_profile(client):
+    """A person with a person-level name and a document-level expiry date.
+
+    The expiry date hangs off a linked passport instance rather than off the
+    person. Before REC-06 this fixture wrote it as a person field, which the
+    shared readiness service now refuses: an expiry date without a document
+    instance cannot be checked for currency or expiry, which is the whole
+    point of holding one. The checklist below still needs an expired date, so
+    the document is created and linked and the field is set against it -- the
+    state the architecture actually permits.
+    """
     profile = client.post("/api/v1/profiles", json={
         "display_name": "ARIF CHOWDHURY"}).json()
-    for key, value in [("full_name", "ARIF CHOWDHURY"),
-                       ("expiry_date", "2020-01-01")]:
-        client.post(f"/api/v1/profiles/{profile['id']}/fields", json={
-            "field_key": key, "value": value, "scope": "person"})
+    client.post(f"/api/v1/profiles/{profile['id']}/fields", json={
+        "field_key": "full_name", "value": "ARIF CHOWDHURY",
+        "scope": "person"})
+    passport = client.post(
+        "/api/v1/documents",
+        content=(FIX / "ocr-synthetic/01_eng_clean.png").read_bytes(),
+        params={"filename": "passport.png", "title": "Synthetic passport"}
+    ).json()
+    linked = client.post(f"/api/v1/profiles/{profile['id']}/documents", json={
+        "document_id": passport["id"], "document_type": "passport_like"})
+    assert linked.status_code == 201, linked.text
+    link_id = linked.json()["documents"][0]["id"]
+    client.post(
+        f"/api/v1/profiles/{profile['id']}/documents/{link_id}/select-current")
+    r = client.post(f"/api/v1/profiles/{profile['id']}/fields", json={
+        "field_key": "expiry_date", "value": "2020-01-01",
+        "scope": "document", "link_id": link_id})
+    assert r.status_code == 201, r.text
     detail = client.get(f"/api/v1/profiles/{profile['id']}").json()
     for field in detail["fields"]:
         client.post(

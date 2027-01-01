@@ -379,6 +379,29 @@ def set_field(profile_id: str, body: FieldBody, request: Request,
         link = db.get(ProfileDocumentLink, body.link_id)
         if link is None or link.profile_id != profile.id:
             raise ApiError(404, "profile.link_not_found", "Document link not found")
+    if body.scope not in ("person", "document"):
+        raise ApiError(422, "profile.invalid_scope",
+                       "Scope must be 'person' or 'document'")
+    # REC-06 addendum. A document-level key stored as a person field is the
+    # state the readiness service has to refuse later; refusing it here means
+    # the bad state is never created, and the operator is told which document
+    # instance to attach it to instead of discovering months later that the
+    # value is unusable.
+    from scaner.core import field_registry
+    if field_registry.is_document_field(body.field_key):
+        if link is None:
+            raise ApiError(
+                422, "profile.document_field_requires_instance",
+                f"'{body.field_key}' belongs to a document, not to the "
+                "person. Link the document to this profile and set the field "
+                "against that instance.")
+        if not field_registry.accepts_document_type(body.field_key,
+                                                    link.document_type):
+            raise ApiError(
+                422, "profile.field_not_valid_for_document_type",
+                f"'{body.field_key}' does not exist on a "
+                f"'{link.document_type}' document.")
+        body.scope = "document"
     _set_field(db, profile, body.field_key, body.value, scope=body.scope,
                link=link, verified=False, provenance={"source": "manual"},
                justification=body.justification, actor_id=session.user_id)
@@ -408,9 +431,26 @@ SEARCHABLE = {"surname", "given_names", "full_name", "name_en", "name_bn",
 
 def _readiness(db, profile: Profile) -> dict:
     """Reusable-field eligibility: verified alone never authorizes reuse.
-    Document must be active, explicitly current for document fields,
-    not expired, and profile active."""
+
+    Document must be active, explicitly current for document fields, not
+    expired, and the profile active.
+
+    REC-06 addendum. The document checks below used to be reached only when
+    ``field.scope == "document"`` -- a column the *caller* fills in. A
+    passport number written with ``scope="person"`` therefore skipped every
+    one of them and became reusable on verification alone, with no document
+    instance behind it at all. That is how a synthetic form received a
+    passport number, an issue date and an expiry date while the panel
+    correctly reported that no documents were linked to the person.
+
+    The requirement now comes from the field's identity, not from the
+    caller's claim about it: the canonical registry says which keys are
+    document-level, and a document-level key without a live instance behind
+    it is refused here, at the one boundary every surface calls.
+    """
     from datetime import date
+
+    from scaner.core import field_registry
     links = {link.id: link for link in db.scalars(select(ProfileDocumentLink)
              .where(ProfileDocumentLink.profile_id == profile.id)).all()}
     fields = db.scalars(select(ProfileField).where(
@@ -428,11 +468,20 @@ def _readiness(db, profile: Profile) -> dict:
             reasons.append("unverified")
         if field.status in ("conflicting", "superseded"):
             reasons.append(field.status)
-        if field.scope == "document":
+        document_level = field_registry.is_document_field(field.field_key)
+        if document_level and (field.scope != "document" or not field.link_id):
+            # Fails closed: the value may well be correct, but nothing here
+            # can say which document instance it came from, whether that
+            # document is current, or whether it has expired.
+            reasons.append("document_field_without_document_instance")
+        if field.scope == "document" or (document_level and field.link_id):
             link = links.get(field.link_id)
             if link is None:
                 reasons.append("document_link_missing")
             else:
+                if document_level and not field_registry.accepts_document_type(
+                        field.field_key, link.document_type):
+                    reasons.append("field_not_valid_for_document_type")
                 if link.status != "active":
                     reasons.append(f"document_{link.status}")
                 if not link.is_current:
@@ -449,9 +498,13 @@ def _readiness(db, profile: Profile) -> dict:
         reusable += 1 if eligible else 0
         items.append({"field_id": field.id, "field_key": field.field_key,
                       "scope": field.scope, "link_id": field.link_id,
+                      "level": field_registry.level(field.field_key),
+                      "document_type": (links[field.link_id].document_type
+                                        if field.link_id in links else ""),
                       "eligible": eligible, "reasons": reasons})
     return {"profile_id": profile.id, "reusable_count": reusable,
             "total_fields": len(fields), "fields": items,
+            "registry_version": field_registry.version(),
             "note": "Eligibility is necessary, not sufficient: explicit "
                     "user selection and preview are still required."}
 
