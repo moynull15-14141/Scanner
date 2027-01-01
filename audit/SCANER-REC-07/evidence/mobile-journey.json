@@ -1,0 +1,319 @@
+{
+  "steps": [
+    {
+      "step": "1. SCANER starts with its workspace encrypted",
+      "passed": true,
+      "health": "ok"
+    },
+    {
+      "step": "2. the operator switches on secure capture",
+      "passed": true,
+      "http": 200,
+      "base_url": "https://127.0.0.1:18443",
+      "loopback_only": true,
+      "key_protection": "acl_owner_only",
+      "window_seconds": 300
+    },
+    {
+      "step": "   it is HTTPS, not HTTP",
+      "passed": true,
+      "base_url": "https://127.0.0.1:18443"
+    },
+    {
+      "step": "   the CA certificate is served for the operator to install",
+      "passed": true,
+      "http": 200,
+      "bytes": 664
+    },
+    {
+      "step": "   and the CA private key is not served",
+      "passed": true
+    },
+    {
+      "step": "   a client that does not trust the CA is refused",
+      "passed": true,
+      "refusal": "URLError",
+      "why": "proves the trusted run is verifying, not ignoring"
+    },
+    {
+      "step": "   a client that does trust the CA connects",
+      "passed": true,
+      "http": 200,
+      "service": {
+        "service": "scaner-capture"
+      }
+    },
+    {
+      "step": "   plaintext HTTP is not served on the capture port",
+      "passed": true,
+      "refusal": "RemoteDisconnected"
+    },
+    {
+      "step": "3. a pairing session is opened",
+      "passed": true,
+      "http": 201,
+      "pairing_status": "awaiting_device",
+      "expires_in_minutes": 10
+    },
+    {
+      "step": "4. the QR code decodes, in an independent decoder",
+      "passed": true,
+      "decoder": "opencv QRCodeDetector",
+      "decoded_matches_capture_url": true,
+      "scheme": "https",
+      "png_bytes": 585
+    },
+    {
+      "step": "   the published QR evidence carries no live secret",
+      "passed": true,
+      "published_payload": "https://127.0.0.1:18443/c#REDACTED-PAIRING-SECRET-NOT-A-REAL-CODE"
+    },
+    {
+      "step": "   the secret is in the fragment, not the path",
+      "passed": true,
+      "path": "https://127.0.0.1:18443/c"
+    },
+    {
+      "step": "5. the capture page loads over HTTPS",
+      "passed": true,
+      "http": 200,
+      "bytes": 11626,
+      "reads_fragment": true,
+      "clears_url": true
+    },
+    {
+      "step": "6. the device asks to pair",
+      "passed": true,
+      "http": 200,
+      "device_label": "Android phone (Chrome)",
+      "waiting_for": "desktop_approval"
+    },
+    {
+      "step": "   before approval the device gets no credential",
+      "passed": true,
+      "http": 200,
+      "approved": false
+    },
+    {
+      "step": "7. the desktop independently sees the request",
+      "passed": true,
+      "device_label": "Android phone (Chrome)",
+      "requested_at": "2027-01-01T12:35:21.919423"
+    },
+    {
+      "step": "8. the operator approves this device",
+      "passed": true,
+      "http": 200,
+      "credential_in_desktop_response": false
+    },
+    {
+      "step": "   the device collects its capture credential once",
+      "passed": true,
+      "http": 200,
+      "credential_length": 43
+    },
+    {
+      "step": "   and cannot collect it twice",
+      "passed": true,
+      "second_claim": {
+        "status": "approved",
+        "approved": true,
+        "credential_already_collected": true
+      }
+    },
+    {
+      "step": "   the QR secret alone cannot transfer a page",
+      "passed": true,
+      "why": "a QR code is not permission to access the vault"
+    },
+    {
+      "step": "9. a three-page transfer is opened",
+      "passed": true,
+      "http": 200,
+      "declared_pages": 3
+    },
+    {
+      "step": "   page 1 transfers",
+      "passed": true,
+      "http": 200,
+      "bytes": 8340,
+      "document_id": "df6ce738-cefc-4ab1-ad56-0c75fa08d562"
+    },
+    {
+      "step": "   page 2 transfers",
+      "passed": true,
+      "http": 200,
+      "bytes": 8494,
+      "document_id": "f5032eb7-3dec-47e9-8aec-d9a64fc615c6"
+    },
+    {
+      "step": "   page 3 transfers",
+      "passed": true,
+      "http": 200,
+      "bytes": 8344,
+      "document_id": "19598b49-4042-4e86-996d-a82f2c107d7c"
+    },
+    {
+      "step": "10. retaking page two replaces page two",
+      "passed": true,
+      "http": 200,
+      "replaced_count": 1,
+      "new_document": true
+    },
+    {
+      "step": "11. the operator reorders the pages",
+      "passed": true,
+      "http": 200,
+      "applied": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "step": "    and the new order is what the desktop sees",
+      "passed": true,
+      "expected": [
+        "19598b49-4042-4e86-996d-a82f2c107d7c",
+        "df6ce738-cefc-4ab1-ad56-0c75fa08d562",
+        "14457fe3-ef8f-4a0f-8fa9-4d51e4aac1f8"
+      ],
+      "actual": [
+        "19598b49-4042-4e86-996d-a82f2c107d7c",
+        "df6ce738-cefc-4ab1-ad56-0c75fa08d562",
+        "14457fe3-ef8f-4a0f-8fa9-4d51e4aac1f8"
+      ]
+    },
+    {
+      "step": "    a page outside the declared range is refused",
+      "passed": true
+    },
+    {
+      "step": "    an oversized page is refused on its declared size",
+      "passed": true,
+      "http": 413
+    },
+    {
+      "step": "    and an oversized body is cut while being read",
+      "passed": true,
+      "http": 499,
+      "sent_bytes": 13631488,
+      "outcome": "connection_closed_by_server",
+      "note": "413 when the server can still answer, connection closed when it stopped reading first; both are the limit being enforced during the read"
+    },
+    {
+      "step": "    and the batch is unharmed by the refusals",
+      "passed": true,
+      "pages": 3
+    },
+    {
+      "step": "    an unsupported format is refused by signature",
+      "passed": true,
+      "http": 415
+    },
+    {
+      "step": "12. the transfer is completed",
+      "passed": true,
+      "http": 200,
+      "message": "Sent to the desktop review queue. Nothing is verified until someone reviews it."
+    },
+    {
+      "step": "13. it appears in the desktop review queue",
+      "passed": true,
+      "received_pages": 3,
+      "device": "Android phone (Chrome)",
+      "approved_at": "2027-01-01T12:35:21.980421",
+      "captured_at": "2027-01-01T12:35:22.055428",
+      "verified": false
+    },
+    {
+      "step": "    and it is not verified by arriving",
+      "passed": true
+    },
+    {
+      "step": "14. the operator accepts it into the vault",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "step": "    the page is in the document pipeline",
+      "passed": true,
+      "document_type": "scan",
+      "review_status": "accepted"
+    },
+    {
+      "step": "    and is still unverified, and attached to nobody",
+      "passed": true,
+      "verified": false,
+      "attached_to_profile": false
+    },
+    {
+      "step": "    the stored page is byte-identical to what was sent",
+      "passed": true,
+      "sha256_matches": true
+    },
+    {
+      "step": "15. the device works inside its capture window",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "step": "    and stops when the window closes, on its own",
+      "passed": true,
+      "http": 403,
+      "seconds_waited": 60.3,
+      "window_minutes": 1
+    },
+    {
+      "step": "16. a freshly approved device can transfer",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "step": "17. the operator revokes the device",
+      "passed": true,
+      "http": 200
+    },
+    {
+      "step": "    the revoked credential is refused",
+      "passed": true,
+      "http": 401
+    },
+    {
+      "step": "    and the pairing cannot be approved back into life",
+      "passed": true,
+      "http": 409,
+      "code": "mobile.pairing_not_approvable",
+      "why": "revoke then confirm used to restore a revoked pairing"
+    },
+    {
+      "step": "18. switching capture off stops the listener",
+      "passed": true,
+      "http": 200,
+      "stopped_cleanly": true,
+      "pairings_revoked": 2
+    },
+    {
+      "step": "    and nothing answers on that port any more",
+      "passed": true,
+      "refusal": "URLError"
+    },
+    {
+      "step": "    the reported state matches reality",
+      "passed": true,
+      "reported": "not_configured"
+    },
+    {
+      "step": "   workspace removed",
+      "passed": true,
+      "detail": "removed C:\\Users\\<owner>\\AppData\\Local\\Temp\\scaner-rec04-rec07-mobile-nia4s6mf"
+    }
+  ],
+  "screenshots": [],
+  "environment": {
+    "physical_phone": false,
+    "client": "python urllib with ssl.CERT_REQUIRED",
+    "binding": "127.0.0.1 (loopback)",
+    "note": "No mobile device and no camera took part in this run. Certificate verification, the listener and the QR decode are real; the phone is not. See deliverable 09."
+  }
+}

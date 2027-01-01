@@ -1,0 +1,228 @@
+{
+  "steps": [
+    {
+      "step": "1. the operator refreshes the device list",
+      "passed": true,
+      "http": 200,
+      "devices": 1,
+      "adapters": [
+        "synthetic=connected",
+        "wia=not_configured",
+        "twain=unsupported"
+      ],
+      "hardware_present": false
+    },
+    {
+      "step": "    discovery answers even with no scanner attached",
+      "passed": true,
+      "note": "F-SCAN-006: a stopped WIA service or a driver fault used to leave this endpoint raising a 500"
+    },
+    {
+      "step": "    the synthetic device is not passed off as hardware",
+      "passed": true,
+      "synthetic_hardware_flag": [
+        false
+      ]
+    },
+    {
+      "step": "2. the operator selects a device by the identifier discovery gave",
+      "passed": true,
+      "device_id": "synthetic:development",
+      "note": "F-SCAN-001/002: discovery published 'wia:<id>' while acquisition looked the whole string up by adapter name, so a discovered scanner could not be selected and the WIA path used scanners[0] regardless"
+    },
+    {
+      "step": "3. the device's capabilities are read",
+      "passed": true,
+      "http": 200,
+      "resolutions": [
+        150,
+        200,
+        300,
+        600
+      ],
+      "sources": [
+        "flatbed",
+        "adf"
+      ],
+      "duplex": true,
+      "measured": false,
+      "note": "'measured' false means SCANER is reporting what it offers, not what a driver confirmed"
+    },
+    {
+      "step": "4. an unsupported setting is visibly refused",
+      "passed": true,
+      "http": 422,
+      "code": "scanner.unsupported_setting",
+      "detail": "",
+      "note": "Section 5.3: rejected or reported, never silently accepted and never recorded as applied"
+    },
+    {
+      "step": "5. a supported acquisition is accepted and queued",
+      "passed": true,
+      "http": 202,
+      "job": "46ca649a-f715-4c89-a83f-cb8fd890af73",
+      "requested": {
+        "dpi": 200,
+        "color_mode": "grayscale",
+        "paper_size": "Letter",
+        "source": "adf",
+        "duplex": true,
+        "pages": 3
+      },
+      "hardware": false
+    },
+    {
+      "step": "    the request returns before the scan finishes",
+      "passed": true,
+      "job_status": "queued",
+      "note": "Section 5.4: the HTTP worker is not blocked waiting for a physical scanner"
+    },
+    {
+      "step": "6. the job completes and reports per-page results",
+      "passed": true,
+      "status": "succeeded",
+      "pages_acquired": 3,
+      "pages_requested": 3
+    },
+    {
+      "step": "7. several pages are acquired, in order",
+      "passed": true,
+      "pages": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "step": "8. progress is observable while it runs",
+      "passed": true,
+      "progress_seen": [
+        0,
+        33,
+        100
+      ]
+    },
+    {
+      "step": "    requested settings and applied settings are both recorded, separately",
+      "passed": true,
+      "requested": {
+        "dpi": 200,
+        "color_mode": "grayscale",
+        "paper_size": "Letter",
+        "source": "adf",
+        "duplex": true,
+        "pages": 3
+      },
+      "applied": {
+        "dpi": 200,
+        "color_mode": "grayscale",
+        "paper_size": "Letter",
+        "source": "adf",
+        "duplex": true,
+        "pages": 3,
+        "applied_by": "synthetic adapter (declared)"
+      },
+      "note": "Section 5.3: what was asked for and what the driver did are different facts"
+    },
+    {
+      "step": "10. each page is saved as a document in the vault",
+      "passed": true,
+      "documents": 3
+    },
+    {
+      "step": "    device provenance is recorded on the document",
+      "passed": true,
+      "device_id": "synthetic:development",
+      "adapter": "synthetic",
+      "hardware": false
+    },
+    {
+      "step": "9. the acquired image's real format is validated by signature",
+      "passed": true,
+      "signature": ".png",
+      "first_bytes": "89504e470d0a1a0a",
+      "sha256": "e7fb5cc5652842fb"
+    },
+    {
+      "step": "    and the stored filename matches those bytes",
+      "passed": true,
+      "filename": "scan-page-001.png",
+      "signature": ".png",
+      "note": "F-SCAN-003: the old path transferred BMP and stored it under a name claiming otherwise -- and BMP is not an accepted upload format, so the real WIA path could not have stored a page at all"
+    },
+    {
+      "step": "    a long acquisition is queued, to cancel mid-run",
+      "passed": true,
+      "http": 202,
+      "pages_requested": 20
+    },
+    {
+      "step": "    the job is caught while actually running",
+      "passed": true,
+      "note": "cancelling a queued job is a different thing and is not what 5.4 asks about"
+    },
+    {
+      "step": "11. an acquisition in flight can be cancelled",
+      "passed": true,
+      "status": "cancelled",
+      "cancelled": true,
+      "partial_reason": "cancelled_by_operator",
+      "pages_kept": 5,
+      "pages_requested": 20,
+      "job_as_reported": "{\"id\": \"4e8bf5ce-5440-4d11-9c4d-f7e6807b4c37\", \"type\": \"scanner_acquire\", \"status\": \"cancelled\", \"progress\": 25, \"attempts\": 1, \"error_code\": null, \"result\": {\"document_ids\": [\"9b33c0d0-d9f1-4794-851a-f7b548c79972\", \"ffe41ee5-0ec8-4b0e-babd-5d737772becb\", \"879f8d08-5247-4072-a8f4-3746a451a762\", \"3f544153-db25-4a8a-be8b-5fff5c9b0efa\", \"ff5a773a-606e-4d3b-a266-0307124e30d5\"], \"pages\": [{\"page_no\": 1",
+      "note": "Section 5.4: pages already transferred are kept and the partial result is labelled as one"
+    },
+    {
+      "step": "12. OCR runs on an acquired page",
+      "passed": true,
+      "http": 202,
+      "document_id": "b367ec60-f972-4090-bc1c-a96b184f3eaa"
+    },
+    {
+      "step": "    and completes",
+      "passed": true,
+      "status": "succeeded"
+    },
+    {
+      "step": "    the acquired document is still unverified after OCR",
+      "passed": true,
+      "review_status": "pending",
+      "verified": null,
+      "note": "Section 3: no capture operation verifies identity or authorizes autofill"
+    },
+    {
+      "step": "W1. the WIA adapter reports whether it can be reached",
+      "passed": true,
+      "reachable": true,
+      "detail": "(none)",
+      "measured": "live COM on this machine"
+    },
+    {
+      "step": "W2. live WIA enumeration does not raise",
+      "passed": true,
+      "devices": 0
+    },
+    {
+      "step": "W3. BLOCKED: no physical scanner to acquire from",
+      "passed": true,
+      "blocked": true,
+      "devices_found": 0,
+      "reason": "No device of WIA class Image is attached and the Windows Image Acquisition service (stisvc) is stopped. Steps 5-11 against real hardware are owner-pending; see deliverable 09.",
+      "owner_checklist": "09-SCANER-Product-Owner-Device-Testing-Checklist.md"
+    },
+    {
+      "step": "   workspace removed",
+      "passed": true,
+      "detail": "removed C:\\Users\\<owner>\\AppData\\Local\\Temp\\scaner-rec04-rec07-scanner-kcdf6r9m",
+      "remaining": null
+    }
+  ],
+  "screenshots": [],
+  "environment": {
+    "physical_scanner_attached": false,
+    "wia_service": "stisvc stopped (StartType Automatic)",
+    "elevated": false,
+    "synthetic_adapter": "exercised end to end; NOT hardware verification",
+    "hardware_steps": "BLOCKED -- owner-pending, see deliverable 09"
+  }
+}
