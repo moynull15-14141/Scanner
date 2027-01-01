@@ -33,7 +33,6 @@ import json
 import os
 import pathlib
 import re
-import secrets
 import shutil
 import sys
 import time
@@ -45,7 +44,8 @@ sys.path.insert(0, str(ROOT / "audit" / "SCANER-REC-05" / "scripts"))
 
 from _harness import cleanup_scratch, make_scratch            # noqa: E402
 import cdp                                                    # noqa: E402
-from verify_browser_journey import Journal, Scaner             # noqa: E402
+from verify_browser_journey import (Journal, Scaner,          # noqa: E402
+                                    free_port)
 
 OUT = ROOT / "audit" / "SCANER-REC-08" / "evidence"
 #: Deliberately not "before": that directory holds the Phase A measurement
@@ -160,6 +160,24 @@ READABLE_PAGE = [
     ("Date of expiry: 01 JUN 2031", 40),
     ("Authority: DEPARTMENT OF IMMIGRATION", 36),
 ]
+
+
+def _pdf(pages: int = 3) -> bytes:
+    """A small multi-page PDF, so the PDF workspace has real pages to show."""
+    from PIL import Image, ImageDraw
+    sheets = []
+    for number in range(pages):
+        sheet = Image.new("RGB", (612, 792), "white")
+        draw = ImageDraw.Draw(sheet)
+        draw.rectangle([30, 30, 582, 762], outline="black", width=2)
+        draw.text((60, 80), f"SYNTHETIC PAGE {number + 1} OF {pages}",
+                  fill="black")
+        draw.text((60, 140), "Name: ARIF CHOWDHURY", fill="black")
+        sheets.append(sheet)
+    buffer = io.BytesIO()
+    sheets[0].save(buffer, format="PDF", save_all=True,
+                   append_images=sheets[1:])
+    return buffer.getvalue()
 
 
 def _readable_png() -> bytes:
@@ -289,7 +307,9 @@ def main() -> int:
     print(build)
 
     scratch = make_scratch("rec08-journey")
-    port = 8000 + secrets.randbelow(900)
+    # A free port, asked of the OS, not a number picked out of a range the
+    # owner's own SCANER also lives in. (F-EVD-003)
+    port = free_port()
     app = Scaner(pathlib.Path(scratch) / "workspace", port)
     profile = pathlib.Path(scratch) / "browser-profile"
     browser = cdp.Browser(binaries[0], str(profile))
@@ -724,8 +744,11 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
     # style, so the overlay rendered with no size and no border: the feature
     # looked present in the markup and showed nothing on screen. The check is
     # therefore on the painted rectangle, not on the element existing.
-    ui.js("document.querySelector('.word-list button').click()")
-    time.sleep(0.4)
+    ui.js("document.querySelector('.word-list button')?.click()")
+    # Wait for the box rather than sleeping at it: one run clicked, slept
+    # 400 ms, found nothing and reported the overlay broken when it was
+    # simply not painted yet.
+    ui.wait_for("document.querySelector('.corner-wrap .word-box')", 10)
     box = ui.js("""
       (() => {
         const b = document.querySelector('.corner-wrap .word-box');
@@ -748,9 +771,15 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
 
     # --- the extraction review, beside the evidence --------------------
     ui.click_text("Extracted fields")
-    time.sleep(0.4)
+    # The tab has to be mounted before its button can be pressed. Clicking
+    # into the void and then waiting 90 seconds for a .candidate that was
+    # never asked for cost one run its remaining steps.
+    tab_open = ui.wait_for(
+        "Array.from(document.querySelectorAll('main button'))"
+        ".some(b => b.textContent.includes('Classify'))", 10)
     ui.click_text("Classify & extract fields")
-    candidates = ui.wait_for("document.querySelector('.candidate')", 90)
+    candidates = tab_open and ui.wait_for(
+        "document.querySelector('.candidate')", 90)
     candidate_count = ui.js(
         "document.querySelectorAll('.candidate').length") or 0
     journal.step("extraction proposed candidates in the review pane",
@@ -760,14 +789,18 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
                               "'.candidate .badge')).slice(0,4)"
                               ".map(b => b.innerText).join(' | ')"))
 
+    # `.every()` over an empty list is true, so the count is part of the
+    # assertion: a run with no candidates must not report that all of them
+    # were labelled correctly.
     journal.step("every candidate is labelled a candidate, never verified",
-                 ui.js("Array.from(document.querySelectorAll('.candidate'))"
-                       ".every(c => c.innerText.includes('OCR candidate'))")
-                 is True,
+                 (candidate_count or 0) >= 1
+                 and ui.js("Array.from(document.querySelectorAll('.candidate'))"
+                           ".every(c => c.innerText.includes("
+                           "'OCR candidate'))") is True,
                  note="section 10: a successful extraction is not a "
                       "verification, and this pane never says it is")
 
-    ui.js("document.querySelector('.candidate .link-button').click()")
+    ui.js("document.querySelector('.candidate .link-button')?.click()")
     time.sleep(0.5)
     locate_said = ui.js(
         "document.querySelector('.evidence-pane .status')?.innerText || ''")
@@ -787,9 +820,12 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
 
     # --- identity review: resolved is not verified ---------------------
     ui.click_text("Identity")
-    time.sleep(0.4)
+    identity_tab = ui.wait_for(
+        "Array.from(document.querySelectorAll('main button'))"
+        ".some(b => b.textContent.includes('Extract identity fields'))", 10)
     ui.click_text("Extract identity fields")
-    identity_rows = ui.wait_for("document.querySelector('.candidate')", 90)
+    identity_rows = identity_tab and ui.wait_for(
+        "document.querySelector('.candidate')", 90)
     before_badges = ui.js(
         "Array.from(document.querySelectorAll('.candidate .badge'))"
         ".map(b => b.innerText).join(' | ')") or ""
@@ -812,6 +848,117 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int) -> None:
                  bool(verified_click) and "Verified by you" in after_badges,
                  badges_after=after_badges[:200])
     shoot(ui, browser, session, "ocr-identity-review")
+
+    # --- section 12: the PDF workspace, on real pages ------------------
+    ui.click_nav("pdf")
+    pdf_ready = ui.wait_for("document.querySelector('main input[type=file]')",
+                            12)
+    uploaded = ui.js("""
+      (() => {
+        const input = document.querySelector('main input[type=file]');
+        if (!input) return false;
+        const bytes = Uint8Array.from(atob('%s'), c => c.charCodeAt(0));
+        const file = new File([bytes], 'synthetic-three-pages.pdf',
+                              {type: 'application/pdf'});
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""" % base64.b64encode(_pdf()).decode())
+    listed_pdf = ui.wait_for(
+        "Array.from(document.querySelectorAll('main .candidate'))"
+        ".some(c => c.innerText.includes('synthetic-three-pages.pdf'))", 25)
+    journal.step("the PDF workspace accepted a three-page document",
+                 bool(pdf_ready) and bool(uploaded) and listed_pdf)
+
+    opened = ui.js("""
+      (() => {
+        const row = Array.from(document.querySelectorAll('main .candidate'))
+          .find(c => c.innerText.includes('synthetic-three-pages.pdf'));
+        if (!row) return false;
+        const b = row.querySelector('.link-button');
+        if (!b) return false;
+        b.click();
+        return true;
+      })()""")
+    rendered = ui.wait_for("document.querySelector('.page-surface img')", 60)
+    thumbs = ui.js("document.querySelectorAll('.thumb-strip .thumb').length")
+    journal.step("every page is rendered and navigable, not just the first",
+                 bool(opened) and rendered and thumbs == 3,
+                 pages_rendered=thumbs,
+                 error_shown=ui.js(
+                     "document.querySelector('main .error')?.innerText || ''"),
+                 console=ui.js(
+                     "window.__journeyErrors ? "
+                     "window.__journeyErrors.join(' | ') : ''"),
+                 note="pdf.js and its worker are imported here, on demand; "
+                      "neither is in the initial bundle (F-UX-005)")
+
+    ui.click_text("Next page")
+    time.sleep(0.3)
+    page_label = ui.js("document.querySelector('main .status')?.innerText")
+    ui.js("Array.from(document.querySelectorAll('main button'))"
+          ".find(b => b.getAttribute('aria-label') === 'Zoom in')?.click()")
+    time.sleep(0.3)
+    zoom_label = ui.js("Array.from(document.querySelectorAll('main .badge'))"
+                       ".map(b => b.innerText).find(x => x.endsWith('%'))")
+    journal.step("page navigation and zoom change what is displayed",
+                 "2" in str(page_label) and zoom_label == "125%",
+                 page_label=page_label, zoom=zoom_label)
+    shoot(ui, browser, session, "pdf-viewer")
+
+    ui.js("document.querySelectorAll('.thumb-strip .thumb')[1]?.click()")
+    time.sleep(0.3)
+    chosen = ui.js("document.querySelector('main .status')?.innerText")
+    journal.step("a page chosen from the strip is carried into the operation",
+                 "2" in str(ui.js(
+                     "Array.from(document.querySelectorAll('main .status'))"
+                     ".map(s => s.innerText).join(' | ')")),
+                 selection=ui.js(
+                     "Array.from(document.querySelectorAll('main .status'))"
+                     ".map(s => s.innerText).join(' | ')"),
+                 first_status=chosen)
+
+    before_docs = ui.js("document.querySelectorAll('main .candidate').length")
+    ui.js("""
+      (() => {
+        const row = Array.from(document.querySelectorAll('main .candidate'))
+          .find(c => c.innerText.includes('synthetic-three-pages.pdf'));
+        const box = row && row.querySelector('input[type=checkbox]');
+        if (!box) return false;
+        box.click();
+        return true;
+      })()""")
+    ui.js("""
+      (() => {
+        const sel = Array.from(document.querySelectorAll('main select'))
+          .find(s => Array.from(s.options).some(o => o.value === 'extract'));
+        if (!sel) return false;
+        sel.value = 'extract';
+        sel.dispatchEvent(new Event('change', {bubbles: true}));
+        return true;
+      })()""")
+    time.sleep(0.3)
+    ui.click_text("Run")
+    temporary = ui.wait_for(
+        "Array.from(document.querySelectorAll('main .badge'))"
+        ".some(b => b.innerText.includes('Temporary output'))", 90)
+    journal.step("an operation produces a temporary output, labelled as one",
+                 temporary,
+                 note="section 12: temporary outputs, originals and saved "
+                      "derivatives must be distinguishable, and the original "
+                      "is never written to")
+
+    ui.click_text("Confirm")
+    saved_badge = ui.wait_for(
+        "Array.from(document.querySelectorAll('main .badge'))"
+        ".some(b => b.innerText.includes('Saved as a new document'))", 60)
+    after_docs = ui.js("document.querySelectorAll('main .candidate').length")
+    journal.step("confirming saves it as a new document beside the original",
+                 saved_badge and (after_docs or 0) > (before_docs or 0),
+                 documents_before=before_docs, documents_after=after_docs)
+    shoot(ui, browser, session, "pdf-saved-derivative")
 
     ui.click_nav("profiles")
     profiles_ready = ui.wait_for("document.querySelector('main input')", 12)

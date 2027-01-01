@@ -204,6 +204,24 @@ class Scaner:
 
     def start(self, timeout=90):
         self._env = self.env()
+        # Refuse a port something is already listening on. Without this the
+        # startup loop below raced: uvicorn failed to bind and was exiting,
+        # the health check reached the *other* server first and returned
+        # True, and the run then drove whatever was on that port -- which on
+        # this machine once meant the owner's own running SCANER, with the
+        # owner's own documents. A journey that silently adopts a foreign
+        # workspace produces evidence about the wrong system and writes
+        # synthetic data into a real one. (F-EVD-003)
+        probe = socket.socket()
+        probe.settimeout(0.5)
+        try:
+            if probe.connect_ex(("127.0.0.1", self.port)) == 0:
+                raise RuntimeError(
+                    f"port {self.port} is already in use; refusing to start. "
+                    "Something else is listening there and this run would "
+                    "have driven it instead of its own workspace.")
+        finally:
+            probe.close()
         self.migrate()
         self.proc = subprocess.Popen(
             [str(VENV_PYTHON), "-m", "uvicorn", "scaner.main:app",

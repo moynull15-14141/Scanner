@@ -218,6 +218,16 @@ export default function OcrStudio({ t }: { t: Strings }) {
             </div>
             <p><small>{result.engine_version} · {result.language} ·
               {t.confidence}: {result.mean_confidence}%</small></p>
+            {/* A reader that returns rubbish at 37% confidence is behaving
+                correctly -- it is reporting what it saw rather than inventing
+                a document. What it was not doing is telling the operator what
+                to do about it, which is the difference between an honest
+                result and a useful one. */}
+            {result.mean_confidence < 60 && (
+              <div className="warning" role="status">
+                <p>{t.lowConfidenceResult}</p>
+                <p>{t.lowConfidenceFix}</p>
+              </div>)}
             {located && <p className="status">{located}</p>}
             <p><small>{t.lowConfidence}</small></p>
             <div className="word-list">

@@ -1,4 +1,5 @@
 import logging
+import mimetypes
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -88,6 +89,18 @@ async def guard(request: Request, call_next):
 
 
 FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+
+# Windows answers mimetypes.guess_type("x.mjs") with text/plain, from the
+# registry, and a browser will not execute a module served as text/plain --
+# it refuses on the MIME type alone. The PDF workspace loads the pdf.js
+# worker as an .mjs module, so in every production build the viewer failed
+# with "Setting up fake worker failed" and showed no pages at all. The
+# development server has its own MIME table and never saw it.
+#
+# Registered before the mount, which reads the table at request time.
+# (F-PDF-001)
+mimetypes.add_type("text/javascript", ".mjs")
+
 if FRONTEND_DIST.exists():
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
