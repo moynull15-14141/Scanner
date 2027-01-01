@@ -6,6 +6,14 @@ import type { Strings } from "./i18n";
 type Corner = [number, number];
 interface Settings { corners: Corner[]; rotation: number; brightness: number;
   contrast: number; grayscale: boolean; enhance: boolean; deskew: boolean }
+/** Where an import came from. The server refuses anything else. */
+type ImportSource = "file_picker" | "drag_drop" | "clipboard";
+
+/** An image staged for review. Nothing here has reached the server. */
+interface PendingImport {
+  key: string; file: File; source: ImportSource; url: string;
+}
+
 const DEFAULT: Settings = { corners: [[0.08, 0.08], [0.92, 0.08], [0.92, 0.92],
   [0.08, 0.92]], rotation: 0, brightness: 0, contrast: 0, grayscale: false,
   enhance: true, deskew: false };
@@ -23,6 +31,7 @@ export default function ScanStudio({ t }: { t: Strings }) {
   const [error, setError] = useState("");
   const [zoom, setZoom] = useState(1);
   const [vaultDocs, setVaultDocs] = useState<{ id: string; title: string }[]>([]);
+  const [pending, setPending] = useState<PendingImport[]>([]);
   const imgWrap = useRef<HTMLDivElement>(null);
   const dragIdx = useRef<number | null>(null);
 
@@ -39,10 +48,23 @@ export default function ScanStudio({ t }: { t: Strings }) {
   }, []);
   useEffect(() => { loadVault().catch(() => undefined); }, [loadVault]);
 
-  async function importFile(file: File) {
+  /**
+   * Import one file, recording where it came from (REC-08 section 9).
+   *
+   * The source was previously not recorded at all: a document that arrived
+   * from a file picker, a drag-and-drop or the clipboard looked identical
+   * afterwards, and the clipboard supplies no filename to guess from. The
+   * server refuses a source it does not recognise and stamps the arrival
+   * time, the actor and review_status itself, so this cannot claim the
+   * import was scanned or reviewed.
+   */
+  async function importFile(file: File, source: ImportSource) {
     setError("");
-    const params = new URLSearchParams({ filename: file.name,
-      title: file.name, storage_area: area });
+    const params = new URLSearchParams({
+      filename: file.name, title: file.name, storage_area: area,
+      metadata_json: JSON.stringify({
+        source, original_filename: file.name,
+        byte_size: String(file.size), mime_type: file.type }) });
     const res = await fetch(`/api/v1/documents?${params}`, { method: "POST",
       body: file, credentials: "same-origin",
       headers: { "x-csrf-token": sessionStorage.getItem("csrf") || "" } });
@@ -112,22 +134,95 @@ export default function ScanStudio({ t }: { t: Strings }) {
     setSettings({ ...settings, corners });
   }
 
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      // Every pasted image, not only the first: a clipboard can carry more
-      // than one page and dropping the rest without a word is data loss.
-      const files = Array.from(e.clipboardData?.items || [])
-        .filter((i) => i.type.startsWith("image/"))
-        .map((i) => i.getAsFile())
-        .filter((f): f is File => f !== null);
-      files.forEach((file) => importFile(file));
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
+  /**
+   * Clipboard acquisition (F-INT-001, section 9).
+   *
+   * What was here listened for paste on `window`, for the whole life of the
+   * application, and uploaded every image it saw the instant it saw it.
+   * Three things were wrong with that and all three are fixed below.
+   *
+   * It was not scoped: the listener was live whatever workspace was open,
+   * so a paste meant for a text box in another workspace uploaded a
+   * document. It had no preview: section 9 requires the operator to see
+   * what will be saved before it is saved, and this saved first. And the
+   * effect had no dependency array, so it was torn down and re-attached on
+   * every render -- harmless here, but it is why the listener could not
+   * safely close over anything.
+   *
+   * Now: a paste inside this workspace, or the explicit button, stages the
+   * image and shows it. Nothing reaches the server until the operator says
+   * so. There is no background monitoring of the clipboard: the clipboard
+   * is read inside a user gesture and at no other time.
+   */
+  const stage = useCallback((files: File[], source: ImportSource) => {
+    const images = files.filter((f) => f.type.startsWith("image/"));
+    if (!images.length) {
+      setError(t.clipboardNoImage);
+      return;
+    }
+    setPending((previous) => [
+      ...previous,
+      ...images.map((file) => ({
+        file, source, url: URL.createObjectURL(file),
+        key: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
+      })),
+    ]);
+    setError("");
+  }, [t.clipboardNoImage]);
+
+  const onStudioPaste = (e: React.ClipboardEvent) => {
+    // Every pasted image, not only the first: a clipboard can carry more
+    // than one page and dropping the rest without a word is data loss.
+    const files = Array.from(e.clipboardData?.items || [])
+      .filter((i) => i.kind === "file" && i.type.startsWith("image/"))
+      .map((i) => i.getAsFile())
+      .filter((f): f is File => f !== null);
+    if (!files.length) return;  // plain text paste: not ours, leave it alone
+    e.preventDefault();
+    stage(files, "clipboard");
+  };
+
+  /** The explicit control section 9 asks for. Reads the clipboard once,
+   *  inside the click, and never otherwise. */
+  async function pasteFromClipboard() {
+    setError("");
+    try {
+      const items = await navigator.clipboard.read();
+      const files: File[] = [];
+      for (const item of items) {
+        const type = item.types.find((x) => x.startsWith("image/"));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        files.push(new File([blob],
+          `clipboard-${new Date().toISOString().slice(0, 19)
+            .replace(/[:T]/g, "")}.${type.split("/")[1] || "png"}`,
+          { type }));
+      }
+      if (!files.length) { setError(t.clipboardNoImage); return; }
+      stage(files, "clipboard");
+    } catch {
+      // Permission refused, or a browser without the async clipboard API.
+      // Ctrl+V into this workspace still works, so say that rather than
+      // failing silently.
+      setError(t.clipboardBlocked);
+    }
+  }
+
+  const discardPending = (key: string) => setPending((previous) => {
+    const row = previous.find((p) => p.key === key);
+    if (row) URL.revokeObjectURL(row.url);
+    return previous.filter((p) => p.key !== key);
   });
 
+  const importPending = async (key: string) => {
+    const row = pending.find((p) => p.key === key);
+    if (!row) return;
+    await importFile(row.file, row.source);
+    discardPending(key);
+  };
+
   return (<>
-    <section className="card wide">
+    <section className="card wide" onPaste={onStudioPaste}>
       <h2>{t.scanStudio}</h2>
       {error && <p className="error">{error}</p>}
       {status && <p className="ok">{status}</p>}
@@ -139,12 +234,35 @@ export default function ScanStudio({ t }: { t: Strings }) {
       <div className="dropzone"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault();
-          const f = e.dataTransfer.files[0]; if (f) importFile(f); }}>
+          stage(Array.from(e.dataTransfer.files), "drag_drop"); }}>
         <p>{t.dropHere}</p>
+        <button type="button" className="btn-sm"
+          onClick={() => void pasteFromClipboard()}>
+          {t.pasteFromClipboard}</button>
         <input type="file" accept=".jpg,.jpeg,.png"
-          onChange={(e) => { const f = e.target.files?.[0];
-            if (f) importFile(f); }} />
+          onChange={(e) => {
+            stage(Array.from(e.target.files || []), "file_picker");
+            e.target.value = ""; }} />
       </div>
+      {pending.length > 0 && <div className="panel">
+        <h3>{t.pendingImport}</h3>
+        <p className="tagline">{t.pendingImportHelp}</p>
+        <div className="thumb-grid">
+          {pending.map((p) => <div className="thumb" key={p.key}>
+            <img alt={p.file.name} src={p.url} />
+            <p className="tagline">{p.file.name}{" \u00b7 "}
+              {Math.round(p.file.size / 1024)} kB{" \u00b7 "}
+              {t[`source_${p.source}` as keyof Strings]}</p>
+            <div className="btn-group">
+              <button className="primary btn-sm"
+                onClick={() => void importPending(p.key)}>{t.importImage}</button>
+              <button className="btn-sm btn-danger"
+                onClick={() => discardPending(p.key)}>{t.cancel}</button>
+            </div>
+          </div>)}
+        </div>
+      </div>}
+
       <label>{t.fromVault}
         <select value={docId} onChange={(e) => selectDocument(e.target.value)}>
           <option value="">{t.chooseVaultImage}</option>

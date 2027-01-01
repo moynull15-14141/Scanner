@@ -158,6 +158,17 @@ const en = {
     retentionNote: "Retention removes documents. Run it from the "
       + "administration tools, never from this page.",
     notReadable: "Could not be read",
+    pasteFromClipboard: "Paste image from clipboard",
+    clipboardNoImage: "The clipboard holds no image.",
+    clipboardBlocked: "The browser did not allow reading the clipboard. "
+      + "Press Ctrl+V inside this workspace instead.",
+    pendingImport: "Waiting for your confirmation",
+    pendingImportHelp: "Nothing below has been saved yet. Check each image, "
+      + "then import it or discard it.",
+    source_clipboard: "From the clipboard",
+    source_file_picker: "Chosen from this computer",
+    source_drag_drop: "Dragged in",
+    acquisitionSource: "Source",
     templateName: "Template name",
     templateBodyEn: "Body (English)",
     templateBodyBn: "Body (Bangla)",
@@ -347,6 +358,17 @@ const bn: Strings = {
     retentionNote: "রিটেনশন নথি মুছে ফেলে। এটি প্রশাসনিক সরঞ্জাম থেকে "
       + "চালান, এই পৃষ্ঠা থেকে নয়।",
     notReadable: "পড়া যায়নি",
+    pasteFromClipboard: "ক্লিপবোর্ড থেকে ছবি পেস্ট করুন",
+    clipboardNoImage: "ক্লিপবোর্ডে কোনো ছবি নেই।",
+    clipboardBlocked: "ব্রাউজার ক্লিপবোর্ড পড়ার অনুমতি দেয়নি। "
+      + "পরিবর্তে এই কর্মক্ষেত্রে Ctrl+V চাপুন।",
+    pendingImport: "আপনার নিশ্চিতকরণের অপেক্ষায়",
+    pendingImportHelp: "নিচের কিছুই এখনো সংরক্ষিত হয়নি। প্রতিটি ছবি দেখে "
+      + "আমদানি করুন বা বাতিল করুন।",
+    source_clipboard: "ক্লিপবোর্ড থেকে",
+    source_file_picker: "এই কম্পিউটার থেকে নির্বাচিত",
+    source_drag_drop: "টেনে আনা হয়েছে",
+    acquisitionSource: "উৎস",
     templateName: "টেমপ্লেট নাম",
     templateBodyEn: "বিষয়বস্তু (ইংরেজি)",
     templateBodyBn: "বিষয়বস্তু (বাংলা)",

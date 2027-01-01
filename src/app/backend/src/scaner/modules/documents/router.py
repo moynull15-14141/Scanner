@@ -8,6 +8,8 @@ from scaner.core.errors import ApiError
 from scaner.db.models import DocumentVersion
 from scaner.db.session import get_db
 from scaner.modules.documents import service
+from scaner.modules.documents.provenance import (
+    normalise_intake_metadata)
 from scaner.modules.identity_access.router import check_csrf, require_permission
 from scaner.modules.identity_access.service import audit
 
@@ -38,11 +40,16 @@ async def upload(request: Request, filename: str = "upload", title: str = "",
                  session=Depends(require_permission("documents.write"))):
     check_csrf(request, session)
     data = await read_body_capped(request)
+    # REC-08 section 9: an import records where it came from, and the
+    # server -- not the caller -- states when it arrived, who sent it and
+    # that nothing has reviewed it.
+    stamped = normalise_intake_metadata(metadata_json,
+                                        user_id=session.user_id)
     document = service.create_document(
         db, workspace_id=session.workspace_id, user_id=session.user_id,
         data=data, filename=filename, title=title or None,
         document_type=document_type, storage_area=storage_area,
-        retention_class=retention_class, metadata_json=metadata_json)
+        retention_class=retention_class, metadata_json=stamped)
     return service.serialize(db, document)
 
 
