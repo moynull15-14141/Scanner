@@ -30,7 +30,7 @@ export default function PdfTools({ t }: { t: Strings }) {
       `&title=${encodeURIComponent(file.name)}`,
       { method: "POST", headers: { "x-csrf-token": getCsrf() },
         body: await file.arrayBuffer() });
-    if (!response.ok) throw new Error("Upload failed");
+    if (!response.ok) throw new Error(t.uploadFailed);
     await refresh();
   }
 
@@ -67,8 +67,8 @@ export default function PdfTools({ t }: { t: Strings }) {
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
         if (job.status === "succeeded") {
-          setPendingJob(r.id); setStatus("Pending preview ready"); break; }
-        if (job.status === "failed") throw new Error("PDF operation failed");
+          setPendingJob(r.id); setStatus(t.pendingPreviewReady); break; }
+        if (job.status === "failed") throw new Error(t.pdfOperationFailed);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
       await refresh();
@@ -109,34 +109,34 @@ export default function PdfTools({ t }: { t: Strings }) {
           style={{ margin: 4, border: "1px solid #334155", cursor: "pointer",
             width: 180 }} />)}
       </div>}
-      <label>Operation
+      <label>{t.operation}
         <select value={operation} onChange={(e) => setOperation(e.target.value)}>
           <option value="merge">{t.merge}</option>
           <option value="extract">{t.splitExtract}</option>
-          <option value="reorder">Reorder</option>
+          <option value="reorder">{t.reorder}</option>
           <option value="rotate">{t.rotatePages}</option>
           <option value="remove">{t.removePages}</option>
           <option value="image_to_pdf">{t.imageToPdf}</option>
-          <option value="compress">Compress</option>
-          <option value="convert_image">Convert image</option>
-          <option value="redact">Redact top region</option>
-          <option value="searchable">Searchable (needs OCR result)</option>
+          <option value="compress">{t.compress}</option>
+          <option value="convert_image">{t.convertImage}</option>
+          <option value="redact">{t.redactTopRegion}</option>
+          <option value="searchable">{t.searchableNeedsOcr}</option>
         </select></label>
       <label>{t.pdfPages} (1,3)<input value={pageSpec}
         onChange={(e) => setPageSpec(e.target.value)} /></label>
       {operation === "redact" && <div>
-        <p>Supported: images and rasterized PDF pages. Unsupported:
-          native-text/vector PDF redaction, signed PDFs.</p>
+        <p className="warning" role="status">{t.redactionSupport}</p>
         {regions.map((region, i) => <div key={i}>
           {(["x", "y", "width", "height"] as const).map((key) => (
             <label key={key}>{key}<input type="number" value={region[key]}
               onChange={(e) => setRegions(regions.map((r, j) => j === i
                 ? { ...r, [key]: Number(e.target.value) } : r))} /></label>))}
           <button onClick={() => setRegions(
-            regions.filter((_, j) => j !== i))}>Remove region</button>
+            regions.filter((_, j) => j !== i))}>{t.removeRegionBtn}</button>
         </div>)}
         <button onClick={() => setRegions([...regions,
-          { x: 0, y: 300, width: 500, height: 200 }])}>Add region</button>
+          { x: 0, y: 300, width: 500, height: 200 }])}>
+          {t.addRegionBtn}</button>
         <div style={{ position: "relative", width: 450, height: 300,
           background: "#f8fafc", marginTop: 8 }}>
           {regions.map((region, i) => <div key={i} style={{
@@ -147,14 +147,14 @@ export default function PdfTools({ t }: { t: Strings }) {
       </div>}
       <button className="primary inline" onClick={run}>{t.runOperation}</button>
       {pendingJob && <div>
-        <p>Encrypted pending output — preview before committing:</p>
+        <p className="warning" role="status">{t.pendingOutputNote}</p>
         <a href={`/api/v1/pdf/jobs/${pendingJob}/pending-preview`}
-          target="_blank" rel="noreferrer">Preview pending output</a>
+          target="_blank" rel="noreferrer">{t.previewPendingOutput}</a>
         <button className="primary inline" onClick={async () => {
           await api(`/api/v1/pdf/jobs/${pendingJob}/confirm`,
             { method: "POST", body: "{}" });
           setPendingJob(""); setStatus(t.saved); await refresh();
-        }}>Confirm save</button>
+        }}>{t.confirmSave}</button>
       </div>}
     </section>
   );

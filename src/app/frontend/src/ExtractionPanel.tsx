@@ -31,7 +31,7 @@ export default function ExtractionPanel({ t, ocrResultId }:
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
         if (job.status === "succeeded") break;
-        if (job.status === "failed") throw new Error("Extraction failed");
+        if (job.status === "failed") throw new Error(t.extractionFailed);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
       const list = await api<{ results: { id: string; job_id: string }[] }>(
@@ -56,7 +56,8 @@ export default function ExtractionPanel({ t, ocrResultId }:
         type: type?.trim() || "text" };
     });
     await api("/api/v1/extraction/schemas", { method: "POST",
-      body: JSON.stringify({ name: schemaName || "Custom schema", fields }) });
+      body: JSON.stringify({ name: schemaName || t.customSchemaName,
+                             fields }) });
     setStatus(t.saved);
   }
 

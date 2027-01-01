@@ -42,7 +42,7 @@ export default function FillForm({ t }: { t: Strings }) {
       { target: f.name, source_key: sources[f.name] || f.name }));
     const r = await api<{ id: string }>("/api/v1/forms/templates", {
       method: "POST",
-      body: JSON.stringify({ name: "UI form template", mappings }) });
+      body: JSON.stringify({ name: t.uiFormTemplate, mappings }) });
     setTemplateId(r.id);
     setStatus(`Template v created`);
   }
@@ -79,31 +79,31 @@ export default function FillForm({ t }: { t: Strings }) {
       <h2>{t.fillForm}</h2>
       {error && <p className="error">{error}</p>}
       {status && <p className="ok">{status}</p>}
-      {select("Profile", profileId, setProfileId, profiles,
+      {select(t.profileName, profileId, setProfileId, profiles,
         (i) => i.display_name || i.id)}
-      <label>PDF form<select value={documentId}
+      <label>{t.pdfForm}<select value={documentId}
         onChange={(e) => discover(e.target.value)}>
         <option value="">—</option>
         {docs.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
       </select></label>
       {fields.length > 0 && <div>
-        <h4>Discovered fields</h4>
+        <h4>{t.discoveredFields}</h4>
         {fields.map((f) => <label key={f.name}>{f.name} ({f.type}) ← source
           <input value={sources[f.name] ?? f.name}
             onChange={(e) => setSources(
               { ...sources, [f.name]: e.target.value })} /></label>)}
-        <button onClick={makeTemplate}>Create mapping template</button>
+        <button onClick={makeTemplate}>{t.createMappingTemplate}</button>
       </div>}
-      {select("Template", templateId, setTemplateId, templates,
+      {select(t.templates, templateId, setTemplateId, templates,
         (i) => i.name || i.id)}
       <button className="primary inline" onClick={runPreview}>
         {t.preview}</button>
       {preview && <div>
-        <h4>Proposed values</h4>
+        <h4>{t.proposedValues}</h4>
         {Object.entries(preview.proposed).map(([k, v]) => (
           <p key={k}>{k}: <strong>{v}</strong>{" "}
             <button onClick={() => navigator.clipboard.writeText(v)}>
-              Copy</button></p>))}
+              {t.copy}</button></p>))}
         {preview.blocked.map((b) => <p key={b.target} className="error">
           Blocked: {b.target}</p>)}
         {preview.missing.map((m) => <p key={m}>Missing: {m}</p>)}

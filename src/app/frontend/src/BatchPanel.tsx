@@ -226,7 +226,7 @@ export default function BatchPanel({ t }: { t: Strings }) {
       version_id: p.correctedVersionId || p.versionId }));
     const doc = await api<{ id: string }>("/api/v1/scan/export-pdf",
       { method: "POST", body: JSON.stringify(
-        { items, storage_area: area, title: "Batch scan export" }) });
+        { items, storage_area: area, title: t.batchScanExport }) });
     setStatus(`${t.saved}: ${doc.id.slice(0, 8)}`);
   }
 
@@ -397,7 +397,7 @@ export default function BatchPanel({ t }: { t: Strings }) {
           setStatus(t.saved); setA4Preview("");
         }}>{t.exportA4Pdf}</button>
       </div>
-      {a4Preview && <img alt="A4 layout" src={a4Preview} className="preview" />}
+      {a4Preview && <img alt={t.a4Layout} src={a4Preview} className="preview" />}
 
       <h3>{t.presets}</h3>
       <label>{t.presetName}<input value={presetName}

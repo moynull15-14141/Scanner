@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import Cases from "./Cases";
 import type { Strings } from "./i18n";
 import MobileCapture from "./MobileCapture";
 
@@ -411,14 +410,23 @@ export function SharingWorkspace({ t }: { t: Strings }) {
  * something genuinely is not measured here, it says that instead of
  * guessing.
  */
-const DIAGNOSTIC_WORDS: Record<string, string> = {
-  connected: "Connected", available: "Available", busy: "Busy",
-  offline: "Offline", unsupported: "Unsupported",
-  not_configured: "Not configured",
-  permission_required: "Permission required",
-  environment_blocked: "Blocked by this environment",
-  hardware_unverified: "Hardware unverified",
+const DIAGNOSTIC_KEYS: Record<string, keyof Strings> = {
+  connected: "stateConnected", available: "stateAvailable",
+  busy: "stateBusy", offline: "stateOffline",
+  unsupported: "stateUnsupported",
+  not_configured: "stateNotConfigured",
+  permission_required: "statePermissionRequired",
+  environment_blocked: "stateEnvironmentBlocked",
+  hardware_unverified: "stateHardwareUnverified",
 };
+
+/** One dictionary lookup, or the raw status when the server sends a state
+ *  this build does not know a word for. Showing the raw value is better
+ *  than showing nothing: an unknown state is information. */
+function diagnostic(t: Strings, status: string): string {
+  const key = DIAGNOSTIC_KEYS[status];
+  return key ? t[key] : status;
+}
 
 function tone(status: string) {
   if (status === "connected" || status === "available") return "ok";
@@ -442,57 +450,50 @@ export function DevicesWorkspace({ t }: { t: Strings }) {
   const adapters: any[] = scanner?.adapters ?? [];
   const found: any[] = scanner?.devices ?? [];
 
-  return (<main className="card"><h2>Devices</h2>
-    {error && <p className="error">{error}</p>}
-    <div className="controls">
-      <button onClick={() => void load()}>Re-check devices</button>
+  return (<div className="stack">
+    <div className="page-head"><h2>{t.devices}</h2>
+      <div className="controls">
+        <button className="btn-sm" onClick={() => void load()}>
+          {t.recheckDevices}</button>
+      </div>
     </div>
+    {error && <p className="error" role="alert">{error}</p>}
     <div className="stats">
       {adapters.map((a: any) => (
         <div className="stat" key={a.adapter}>
-          <b>{a.adapter === "wia" ? "Scanner (Windows)"
-            : a.adapter === "twain" ? "Scanner (TWAIN)"
-            : "Scanner (test device)"}</b>{" "}
+          <b>{a.adapter === "wia" ? t.scannerWindows
+            : a.adapter === "twain" ? t.scannerTwain
+            : t.scannerTestDevice}</b>{" "}
           <span className={`badge ${tone(a.status)}`}>
-            {DIAGNOSTIC_WORDS[a.status] ?? a.status}
+            {diagnostic(t, a.status)}
           </span>
-          <p>{a.devices} device{a.devices === 1 ? "" : "s"} found</p>
+          <p>{a.devices} {t.devicesFound}</p>
           {a.detail && <p className="tagline">{a.detail}</p>}
         </div>))}
-      <div className="stat"><b>Mobile capture</b>{" "}
+      <div className="stat"><b>{t.mobileCaptureTitle}</b>{" "}
         <span className={`badge ${tone(mobile?.status ?? "not_configured")}`}>
-          {DIAGNOSTIC_WORDS[mobile?.status ?? "not_configured"]
-            ?? mobile?.status}
+          {diagnostic(t, mobile?.status ?? "not_configured")}
         </span>
         <p>{mobile?.enabled
-          ? `Listening on ${mobile.base_url}`
-          : (mobile?.detail ?? "Off.")}</p>
+          ? `${t.listeningOn} ${mobile.base_url}`
+          : (mobile?.detail ?? t.off)}</p>
       </div>
-      <div className="stat"><b>Browser extension</b>{" "}
-        <span className="badge">Not measured here</span>
-        <p className="tagline">
-          Whether the extension is installed is something only the browser
-          knows, and SCANER is not asked. Open the extension to see its
-          own connection state.
-        </p>
+      <div className="stat"><b>{t.browserExtension}</b>{" "}
+        <span className="badge">{t.stateNotMeasuredHere}</span>
+        <p className="tagline">{t.extensionNotMeasured}</p>
       </div>
-      <div className="stat"><b>Desktop autofill companion</b>{" "}
-        <span className="badge">Not measured here</span>
-        <p className="tagline">
-          The companion connects to SCANER rather than the other way round.
-          Its state is shown in the companion window.
-        </p>
+      <div className="stat"><b>{t.desktopCompanion}</b>{" "}
+        <span className="badge">{t.stateNotMeasuredHere}</span>
+        <p className="tagline">{t.companionNotMeasured}</p>
       </div>
     </div>
     {found.length > 0 && (
-      <p className={found.some((d: any) => d.hardware) ? "ok" : "warning"}>
+      <p className={found.some((d: any) => d.hardware) ? "ok" : "warning"}
+         role="status">
         {found.some((d: any) => d.hardware)
-          ? "A real scanner is connected."
-          : "No real scanner is connected. Only SCANER's built-in test "
-            + "device is available, and it generates pages rather than "
-            + "scanning them."}
+          ? t.realScannerConnected
+          : t.noRealScanner}
       </p>)}
-    <MobileCapture /></main>);
+    <MobileCapture t={t} /></div>);
 }
 
-export { Cases };

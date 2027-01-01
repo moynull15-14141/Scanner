@@ -37,7 +37,7 @@ export default function IdentityPanel({ t, ocrResultId }:
       for (let i = 0; i < 60; i++) {
         const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
         if (job.status === "succeeded") break;
-        if (job.status === "failed") throw new Error("Identity extraction failed");
+        if (job.status === "failed") throw new Error(t.identityExtractionFailed);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
       const list = await api<{ results: { id: string; job_id: string }[] }>(
@@ -125,7 +125,7 @@ export default function IdentityPanel({ t, ocrResultId }:
             for (const f of Object.values(identity.fields)) {
               if (f.status !== "resolved") {
                 justifications[f.field_id] =
-                  "Reviewer selected value in identity review";
+                  t.reviewerSelected;
               }
             }
             await api("/api/v1/profiles/from-identity", { method: "POST",

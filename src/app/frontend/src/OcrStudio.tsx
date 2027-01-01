@@ -57,7 +57,7 @@ export default function OcrStudio({ t }: { t: Strings }) {
       body: file, credentials: "same-origin",
       headers: { "x-csrf-token": sessionStorage.getItem("csrf") || "" } });
     const doc = await res.json();
-    if (!res.ok) { setError(doc.title || "Upload failed"); return; }
+    if (!res.ok) { setError(doc.title || t.uploadFailed); return; }
     await loadDocs();
     await chooseDoc(doc.id);
   }

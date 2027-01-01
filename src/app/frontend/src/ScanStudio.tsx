@@ -101,7 +101,7 @@ export default function ScanStudio({ t }: { t: Strings }) {
     for (let i = 0; i < 60; i++) {
       const job = await api<{ status: string }>(`/api/v1/jobs/${r.id}`);
       if (job.status === "succeeded") break;
-      if (job.status === "failed") { setError("Processing failed"); return; }
+      if (job.status === "failed") { setError(t.processingFailed); return; }
       await new Promise((resolve) => setTimeout(resolve, 400));
     }
     const res = await fetch(`/api/v1/scan/jobs/${r.id}/preview`,

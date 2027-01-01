@@ -11,15 +11,13 @@ interface ProfileDetail { id: string; display_name: string; fields: Field[];
     is_current: boolean }[];
   history: { field_key: string; action: string }[] }
 
-const LABELS: Record<string, [string, string]> = {
-  surname: ["Surname", "পদবি"], given_names: ["Given names", "নামের প্রথম অংশ"],
-  full_name: ["Full name", "পূর্ণ নাম"], date_of_birth: ["Date of birth", "জন্ম তারিখ"],
-  document_number: ["Document number", "নথি নম্বর"],
-  expiry_date: ["Expiry date", "মেয়াদ শেষের তারিখ"],
-  father_name: ["Father", "পিতা"], mother_name: ["Mother", "মাতা"],
-  address: ["Address", "ঠিকানা"], nationality: ["Nationality", "জাতীয়তা"],
-  sex: ["Sex", "লিঙ্গ"], phone: ["Phone", "ফোন"], email: ["Email", "ইমেইল"],
-};
+/** The label for a field key, or the key itself when this build has no
+ *  word for it. Showing the raw key is better than showing nothing: it is
+ *  what the server called the field, and an operator can report it. */
+function fieldLabel(t: Strings, key: string): string {
+  const label = t[`field_${key}` as keyof Strings];
+  return label ?? key;
+}
 
 export default function Profiles({ t }: { t: Strings }) {
   const [profiles, setProfiles] = useState<{ id: string;
@@ -82,7 +80,7 @@ export default function Profiles({ t }: { t: Strings }) {
         <div className="candidate-list">
           {detail.fields.map((f) => (
             <div key={f.id} className="candidate">
-              <strong>{LABELS[f.field_key]?.[0] || f.field_key} / {LABELS[f.field_key]?.[1] || f.field_key}</strong>
+              <strong>{fieldLabel(t, f.field_key)}</strong>
               <span>{f.value} <button onClick={() =>
                 navigator.clipboard?.writeText(f.value)}>{t.copy}</button></span>
               <small>{f.scope === "person" ? t.personField : t.documentField}
