@@ -3,14 +3,14 @@
     {
       "step": "1. SCANER started, encrypted workspace",
       "passed": true,
-      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-ucrohf_z\\workspace",
+      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-shd3j586\\workspace",
       "keys": "generated for this run, discarded with it"
     },
     {
       "step": "   synthetic subject created",
       "passed": true,
       "verified_fields": 12,
-      "document_link": "e5ba63eb-48d4-4527-8cbc-59fde22af7ec",
+      "document_link": "89a32f0a-67f0-48ab-a6bd-6b054092a073",
       "unverified_on_purpose": "address"
     },
     {
@@ -34,7 +34,7 @@
     {
       "step": "3. synthetic Windows application open",
       "passed": true,
-      "hwnd": 4261774,
+      "hwnd": 3934290,
       "controls": 20,
       "note": "native Win32 EDIT controls, real UIA providers"
     },
@@ -196,6 +196,26 @@
       }
     },
     {
+      "step": "   Fill This Field: one field, chosen by the operator",
+      "passed": true,
+      "field": "Name",
+      "note": "below the bulk threshold at 0.57, so a bulk action leaves it alone; the operator may still fill it deliberately",
+      "value_after": "ARIF CHOWDHURY"
+    },
+    {
+      "step": "   Fill Selected Fields: only the two selected",
+      "passed": true,
+      "selected": [
+        "Email address",
+        "Mobile number"
+      ],
+      "values_after": {
+        "Email address": "arif.synthetic@example.invalid",
+        "Mobile number": "+8801700000000"
+      },
+      "an_unselected_matched_field_left_alone": true
+    },
+    {
       "step": "   submit was never pressed",
       "passed": true,
       "note": "the synthetic form carries a Submit button; nothing in SCANER may press it"
@@ -355,6 +375,44 @@
       "note": "the same combination can be registered once more, so the first registration really was given back"
     },
     {
+      "step": "N. an unmatched field can be corrected by the operator",
+      "passed": true,
+      "matched_before": null,
+      "chosen": "date_of_birth"
+    },
+    {
+      "step": "   the corrected field fills with the chosen value",
+      "passed": true,
+      "value_after": "1990-01-15",
+      "inserted": 1
+    },
+    {
+      "step": "   the correction is remembered for this application",
+      "passed": true,
+      "source_key": "date_of_birth",
+      "basis": "remembered from your earlier correction here"
+    },
+    {
+      "step": "   the mapping stores a field name, never a value",
+      "passed": true,
+      "keys_stored": [
+        "saved_at",
+        "source_key"
+      ],
+      "applications_remembered": 1
+    },
+    {
+      "step": "   and the operator can forget it again",
+      "passed": true,
+      "note": "per-application, reversible, and holding no value"
+    },
+    {
+      "step": "N. the selected person is the person whose value is used",
+      "passed": true,
+      "value_after": "NASRIN AKTER",
+      "note": "the first subject's name is not proposed for the second subject"
+    },
+    {
       "step": "N. clipboard fallback offered for an unsupported but ordinary destination",
       "passed": true,
       "destination_reason": "read_only",
@@ -384,7 +442,7 @@
     {
       "step": "   workspace removed",
       "passed": true,
-      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-ucrohf_z"
+      "detail": "removed C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec06-desktop-shd3j586"
     }
   ],
   "screenshots": [],

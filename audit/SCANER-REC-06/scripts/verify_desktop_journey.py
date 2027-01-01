@@ -435,6 +435,24 @@ def run(keep=False, shortcut="ctrl+shift+f9"):
         flow.capture_target(uia.focused_control())
         rows = flow.detect_form()
 
+        def fresh_flow():
+            new = wf.Workflow(service=companion,
+                              mappings=wf.Mappings(scratch / "mappings.json"))
+            new.connect()
+            return new
+
+        def focus_and_confirm(label, attempts=5):
+            """Focus a field and prove the caret got there before reading it."""
+            for attempt in range(attempts):
+                window.activate()
+                window.focus(label)
+                time.sleep(0.1 + 0.1 * attempt)
+                window.pump()
+                control = uia.focused_control()
+                if control.name == label and control.control_type == "Edit":
+                    return control
+            raise RuntimeError(f"could not put the caret in {label!r}")
+
         # -- 8. preview ------------------------------------------------
         fillable = flow.fillable(rows)
         preview = flow.preview(fillable)
@@ -476,6 +494,52 @@ def run(keep=False, shortcut="ctrl+shift+f9"):
                      read_back_agrees=len(agreed),
                      evidence=readback)
         screenshot(window.hwnd, shots / "04-form-filled.png")
+
+        # -- the other two fill modes, §9 asks for all three -----------
+        # The bulk run above is "Fill All Matched Fields within an
+        # explicitly selected supported form". Single-field and
+        # selected-fields are separate actions with a stricter and a
+        # narrower selection, and claiming them on the strength of the bulk
+        # run would be claiming evidence not observed.
+        window.set_text("Present address", "")
+        window.pump()
+        single = fresh_flow()
+        single.capture_target(focus_and_confirm("Name"))
+        single.select_person(chosen[0])
+        one = single.detect_focused()
+        staged = single.preview(one)
+        single_report = single.confirm_and_insert()
+        journal.step("   Fill This Field: one field, chosen by the operator",
+                     staged.get("ok") and single_report.get("ok")
+                     and len(single_report["inserted"]) == 1
+                     and window.text("Name") == "ARIF CHOWDHURY",
+                     field="Name",
+                     note="below the bulk threshold at 0.57, so a bulk "
+                          "action leaves it alone; the operator may still "
+                          "fill it deliberately",
+                     value_after=window.text("Name"))
+
+        for label in ("Email address", "Mobile number"):
+            window.set_text(label, "")
+        window.pump()
+        some = fresh_flow()
+        some.capture_target(focus_and_confirm("Email address"))
+        some.select_person(chosen[0])
+        all_rows = some.detect_form()
+        picked = [r for r in all_rows
+                  if r["name"] in ("Email address", "Mobile number")]
+        staged = some.preview(some.fillable(picked))
+        some_report = some.confirm_and_insert()
+        filled_now = {label: window.text(label)
+                      for label in ("Email address", "Mobile number")}
+        untouched_now = window.text("Present address") == ""
+        journal.step("   Fill Selected Fields: only the two selected",
+                     some_report.get("ok")
+                     and len(some_report["inserted"]) == 2
+                     and all(filled_now.values()) and untouched_now,
+                     selected=list(filled_now),
+                     values_after=filled_now,
+                     an_unselected_matched_field_left_alone=untouched_now)
 
         journal.step("   submit was never pressed",
                      not report.get("automatic_submission", True),
@@ -829,6 +893,83 @@ def negatives(service, companion, flow, window, journal, shots, scratch,
     journal.step("   the shortcut is released again", released,
                  note="the same combination can be registered once more, so "
                       "the first registration really was given back")
+
+    # -- per-application mapping and correction -------------------------------
+    # "Date" matches nothing on its own, which is the case a correction
+    # exists for: the operator says what it is, and SCANER remembers that
+    # for this application only.
+    window.set_text("Date", "")
+    window.pump()
+    teach = fresh()
+    teach.capture_target(control_named("Date"))
+    teach.select_person([p for p in teach.search_people("Synthetic")
+                         if p["id"] == profile_id][0])
+    rows = teach.detect_focused()
+    before = rows[0]["source_key"]
+    key = rows[0]["control_key"]
+    teach.correct(key, "date_of_birth")
+    journal.step("N. an unmatched field can be corrected by the operator",
+                 before is None and teach.rows[0]["source_key"]
+                 == "date_of_birth"
+                 and teach.rows[0]["basis"] == "chosen by you",
+                 matched_before=before,
+                 chosen=teach.rows[0]["source_key"])
+    staged = teach.preview(teach.rows)
+    corrected = teach.confirm_and_insert()
+    journal.step("   the corrected field fills with the chosen value",
+                 window.text("Date") == "1990-01-15",
+                 value_after=window.text("Date"),
+                 inserted=len(corrected.get("inserted", [])))
+
+    remembering = fresh()
+    remembering.capture_target(control_named("Date"))
+    remembering.select_person(
+        [p for p in remembering.search_people("Synthetic")
+         if p["id"] == profile_id][0])
+    again = remembering.detect_focused()
+    journal.step("   the correction is remembered for this application",
+                 again[0]["source_key"] == "date_of_birth"
+                 and "remember" in again[0]["basis"],
+                 source_key=again[0]["source_key"], basis=again[0]["basis"])
+    stored = remembering.mappings.for_application(
+        remembering.target_binding["application"])
+    journal.step("   the mapping stores a field name, never a value",
+                 all(set(entry) <= {"source_key", "registry_version",
+                                    "saved_at"}
+                     for entry in stored.values()),
+                 keys_stored=sorted({k for e in stored.values() for k in e}),
+                 applications_remembered=1)
+    remembering.mappings.forget(remembering.target_binding["application"])
+    journal.step("   and the operator can forget it again",
+                 remembering.mappings.for_application(
+                     remembering.target_binding["application"]) == {},
+                 note="per-application, reversible, and holding no value")
+
+    # -- the wrong person -----------------------------------------------------
+    status, other = service.post("/api/v1/profiles", {
+        "display_name": "Second Synthetic Subject", "fields": {}})
+    service.post(f"/api/v1/profiles/{other['id']}/fields",
+                 {"field_key": "full_name", "value": "NASRIN AKTER",
+                  "scope": "person"})
+    status, detail = service.get(f"/api/v1/profiles/{other['id']}")
+    for field in detail["fields"]:
+        service.post(f"/api/v1/profiles/{other['id']}/fields/"
+                     f"{field['id']}/verify", {"justification": "synthetic"})
+    window.set_text("Full name", "")
+    window.pump()
+    wrong = fresh()
+    wrong.capture_target(control_named("Full name"))
+    wrong.select_person({"id": other["id"],
+                         "display_name": "Second Synthetic Subject"})
+    staged = wrong.preview(wrong.detect_focused())
+    wrong.confirm_and_insert()
+    journal.step("N. the selected person is the person whose value is used",
+                 window.text("Full name") == "NASRIN AKTER",
+                 value_after=window.text("Full name"),
+                 note="the first subject's name is not proposed for the "
+                      "second subject")
+    window.set_text("Full name", "")
+    window.pump()
 
     # -- clipboard fallback and cleanup ---------------------------------------
     # An ordinary destination SCANER cannot write to. The read-only

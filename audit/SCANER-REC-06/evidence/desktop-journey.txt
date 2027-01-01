@@ -1,9 +1,9 @@
   [PASS] 1. SCANER started, encrypted workspace
-         workspace: C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-ucrohf_z\workspace
+         workspace: C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-shd3j586\workspace
          keys: generated for this run, discarded with it
   [PASS]    synthetic subject created
          verified_fields: 12
-         document_link: e5ba63eb-48d4-4527-8cbc-59fde22af7ec
+         document_link: 89a32f0a-67f0-48ab-a6bd-6b054092a073
          unverified_on_purpose: address
   [PASS] 2. companion connected
          protection: acl_owner_only
@@ -14,7 +14,7 @@
          registry_version: 1.0.0
          workspace: 
   [PASS] 3. synthetic Windows application open
-         hwnd: 4261774
+         hwnd: 3934290
          controls: 20
          note: native Win32 EDIT controls, real UIA providers
   [PASS] 4. ordinary field focused
@@ -53,6 +53,14 @@
          failed: 0
          read_back_agrees: 10
          evidence: {"Full name": {"expected": "ARIF CHOWDHURY", "uia": "ARIF CHOWDHURY", "win32": "ARIF CHOWDHURY"}, "Father's name": {"expected": "HABIB CHOWDHURY", "uia": "HABIB CHOWDHURY", "win32": "HABIB CHOWDHURY"}, "Date of birth": {"expected": "1990-01-15", "uia": "1990-01-15", "win32": "1990-01-15"}, "National...
+  [PASS]    Fill This Field: one field, chosen by the operator
+         field: Name
+         note: below the bulk threshold at 0.57, so a bulk action leaves it alone; the operator may still fill it deliberately
+         value_after: ARIF CHOWDHURY
+  [PASS]    Fill Selected Fields: only the two selected
+         selected: ["Email address", "Mobile number"]
+         values_after: {"Email address": "arif.synthetic@example.invalid", "Mobile number": "+8801700000000"}
+         an_unselected_matched_field_left_alone: true
   [PASS]    submit was never pressed
          note: the synthetic form carries a Submit button; nothing in SCANER may press it
   [PASS] N. prohibited field refused: Password
@@ -137,6 +145,23 @@
          free_alternatives: ["ctrl+shift+space", "ctrl+shift+insert"]
   [PASS]    the shortcut is released again
          note: the same combination can be registered once more, so the first registration really was given back
+  [PASS] N. an unmatched field can be corrected by the operator
+         matched_before: null
+         chosen: date_of_birth
+  [PASS]    the corrected field fills with the chosen value
+         value_after: 1990-01-15
+         inserted: 1
+  [PASS]    the correction is remembered for this application
+         source_key: date_of_birth
+         basis: remembered from your earlier correction here
+  [PASS]    the mapping stores a field name, never a value
+         keys_stored: ["saved_at", "source_key"]
+         applications_remembered: 1
+  [PASS]    and the operator can forget it again
+         note: per-application, reversible, and holding no value
+  [PASS] N. the selected person is the person whose value is used
+         value_after: NASRIN AKTER
+         note: the first subject's name is not proposed for the second subject
   [PASS] N. clipboard fallback offered for an unsupported but ordinary destination
          destination_reason: read_only
          disclosure_shown: true
@@ -153,7 +178,7 @@
          reason: refused_blocked_destination
          note: the fallback is for unsupported controls, never a way round a prohibited one
   [PASS]    workspace removed
-         detail: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-ucrohf_z
+         detail: removed C:\Users\hi\AppData\Local\Temp\scaner-rec04-rec06-desktop-shd3j586
 
-40/40 observations PASS
+48/48 observations PASS
 evidence: D:\office\scaner\audit\SCANER-REC-06\evidence\desktop-journey.json
