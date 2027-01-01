@@ -262,3 +262,59 @@ The gap is that components do not use it.
 | Inline autofill | One panel, one confirm, asserted after repeated previews |
 
 Styling alone closes none of these, which is what §21 requires.
+
+---
+
+# Part Two — the delivered state
+
+Written at the end of REC-08. Sections 1–5 above are the Phase A
+measurement of the accepted baseline `a83bbd8` and are left unaltered, so
+the before-state cannot be quietly revised after the fact.
+
+## 6. Every workspace, what it now does, and what shows it
+
+| Workspace | What it does now | Runtime evidence | Still missing |
+|---|---|---|---|
+| **Dashboard** | Eight figures, each read from an endpoint; cards navigate to the matching workspace; an unreadable figure says so instead of showing zero | "every dashboard count was read from the server" — 8 cards, 0 unreadable, no invented banner | Expiring-document and pending-verification cards are counts, not filtered views |
+| **Smart Scan** | Three-pane studio; file picker, drag-and-drop and **clipboard** all stage into one tray; preview before saving; provenance recorded; original bytes preserved | "Smart Scan opens with a source to import from"; "a chosen image waits for confirmation before it is saved" | Multi-page reordering before save |
+| **Extract / Copy text** | Split screen: page evidence on the left, tabbed review (text / extraction / identity) on the right; click-to-locate in both directions; candidate vs resolved vs verified distinguished; low-confidence guidance | Six journey steps, including the **painted** highlight rectangle | Region-level re-OCR |
+| **PDF & image tools** | Every page rendered, thumbnail strip doubling as page selector, zoom, keyboard **and** drag reordering, redaction drawn on the page, temporary output labelled as temporary | Six journey steps, including "confirming saves it as a new document beside the original" | Redaction is visual-plus-removal on text layers only; form filling is in Fill form |
+| **Documents** | List and grid, server-side type and area filters, search, expiry badges, version history per document | Four journey steps, including a filter that **discriminates** rather than merely emptying | Bulk operations |
+| **Profiles** | Instance-aware: current / superseded / expired per document, each document-scoped value naming its source document | "two instances of one document type are told apart"; "a document-scoped value names the instance it came from" | Relationships and groups (C22, unassigned) |
+| **Cases** | Real create form; the title is the one typed in | "a case created through the form appears in the list"; loaded ten times in a row without error | Package manifest and wrong-subject prevention not runtime-verified (C29 held at tier T) |
+| **Fill form** | Field selection against the shared registry; verified-only values | Covered by the templates path and the browser runs | — |
+| **Templates** | Create, search, version, placeholders, preview, generate; generation only on the confirmed call; unverified placeholders refused **by name** | Four journey steps | Per-value manual override at generation; mail-merge over a recipient list |
+| **Batch & workflows** | Recipe steps, per-item progress, retry, cancellation — on the **existing** shared job system | Covered by the jobs steps and `test_templates_batch.py` | Notifications |
+| **Devices** | Measured device states, no fabricated connectivity | "the device workspace reports measured device states" | Physical hardware (G7, G8) |
+| **Sharing & collection** | Collection requests with a typed title | Workspace opens clean, 0 nameless controls | Recipient workflow (C32 at 0.50) |
+| **Jobs** | Filters, paging, status, and **authorized actions** — cancel and retry exactly where they apply | "job actions are offered only where they apply" (7 rows checked, 0 wrong); "a running job is cancelled … and settles as cancelled" | — |
+| **Sign-in security** *(new)* | Per-account enrolment, status, recovery-code count, administrator reset | Five journey steps | Nothing can **require** a second factor (gate G4) |
+| **Audit** | Filters, paging, the run's own events | "the audit workspace shows the events this run generated" | Export |
+| **Settings** | Validation on both sides, persistence, per-value **"enforced server-side: where"** read from the endpoint, clear restart requirements | Four journey steps including two negative ones | Retention and destructive operations stay outside this screen by design |
+
+## 7. The Phase A defects, settled
+
+| Phase A defect | Outcome |
+|---|---|
+| Collapsed sidebar empties its buttons | Fixed; `--target-min` holds every control at 32px, asserted by "collapsed navigation keeps every control usable" |
+| A routed view nothing can reach (`mobile`) | Removed; its controls live in Devices |
+| Light theme partial | Replaced by a two-theme token system; all four theme/language combinations captured |
+| Dead code in the shell | Removed |
+| Bilingual concatenated headings | Gone; one dictionary per render |
+| Dashboard states status it never measured | Removed; every figure traced to an endpoint |
+| 113 hardcoded strings | 0, with four reviewed exemptions, parity enforced by the type system |
+
+## 8. The verification promises of §5, kept
+
+| Promised check | Result |
+|---|---|
+| Zero controls at zero font; no unreachable view | Passing |
+| A setting changed, then asserted enforced server-side; invalid refused with a named code | Passing (HTTP 422) |
+| Every workspace in both languages; a missing-key check that fails the build | Passing; the check is the type system |
+| Templates and batch driven end to end with per-item progress and a retry | Passing |
+| A pasted image carrying `source: clipboard` | Passing; and forged provenance is now refused (F-INT-002) |
+| Initial payload measured before and after, PDF operations still working | Passing — and it found F-PDF-001 |
+| Contrast sampled in both themes | Passing — and it found F-UX-006 |
+| One panel, one confirm, asserted after repeated previews | Passing, 15/15 in both browsers |
+
+Nothing in this table was closed by styling.
