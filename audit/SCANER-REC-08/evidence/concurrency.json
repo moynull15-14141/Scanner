@@ -1,0 +1,28 @@
+{
+  "levels": {
+    "6": {
+      "attempted": 36,
+      "failed": 0,
+      "examples": []
+    },
+    "8": {
+      "attempted": 48,
+      "failed": 0,
+      "examples": []
+    },
+    "12": {
+      "attempted": 72,
+      "failed": 0,
+      "examples": []
+    },
+    "16": {
+      "attempted": 96,
+      "failed": 0,
+      "examples": []
+    }
+  },
+  "rounds": 6,
+  "encrypted": true,
+  "server": "127.0.0.1",
+  "server_log_errors": []
+}

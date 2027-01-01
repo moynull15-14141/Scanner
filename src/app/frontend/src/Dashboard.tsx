@@ -76,21 +76,24 @@ export default function Dashboard({ t, setView, info }: Props) {
         catch (e) { failed.push(`${label} (${(e as Error).message})`); }
       };
 
-    /* Read in bounded batches, not all at once.
+    /* Six reads, in two groups of three.
      *
-     * The first version fired all six reads in one Promise.all. Against
-     * the local server that cost three of the six on most loads, with
-     * "Failed to fetch" -- a socket reset, not an HTTP error, so the
-     * workspace could not even say what went wrong. Measured outside the
-     * browser as well: bursts of 2, 3 and 4 concurrent requests were
-     * clean over six repetitions; 6 lost 1 of 36; 8 lost 31 of 48. The
-     * server answered every one of them with 200, so the responses were
-     * produced and the connections died anyway.
+     * The first version fired all six at once and lost three of them on
+     * most loads, with "Failed to fetch" -- a socket reset, not an HTTP
+     * error, so the workspace could not even say what went wrong. That was
+     * registered as F-PERF-001 and bounded here, because a dashboard is not
+     * the place to diagnose a transport fault.
      *
-     * That is registered as F-PERF-001 and is not fixed here -- its root
-     * cause is not established, and a dashboard is not the place to
-     * diagnose it. Three at a time keeps this workspace inside the range
-     * that is reliably clean, which is a bound, not a cure.
+     * The cause has since been found and fixed in the engine: the encrypted
+     * workspace was using a five-connection thread pool, and past five the
+     * server stopped accepting connections. Measured before and after on the
+     * one changed line, sixteen concurrent requests went from 96 failures to
+     * none (audit/SCANER-REC-08/scripts/measure_concurrency.py).
+     *
+     * The grouping stays anyway. It costs one round trip, it keeps a
+     * workspace that loads on every visit away from the edge of whatever the
+     * next limit turns out to be, and a dashboard has no reason to be the
+     * heaviest burst the application makes.
      */
     const batches = [
       [read<{ documents: any[] }>(t.documents, "/api/v1/documents", (r) => {

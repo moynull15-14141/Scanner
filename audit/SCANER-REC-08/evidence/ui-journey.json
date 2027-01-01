@@ -21,21 +21,10 @@
         "Running jobs",
         "Recent activity"
       ],
-      "requests": [
-        ":8867/api/v1/admin/settings",
-        ":8867/api/v1/auth/login",
-        ":8867/api/v1/auth/me",
-        ":8867/api/v1/auth/setup-status",
-        ":8867/api/v1/cases",
-        ":8867/api/v1/documents",
-        ":8867/api/v1/mobile/incoming",
-        ":8867/api/v1/profiles",
-        ":8867/api/v1/system/audit",
-        ":8867/api/v1/system/info",
-        ":8867/api/v1/system/jobs"
-      ],
+      "requests": "(none)",
       "nameless_controls": 0,
       "text_chars": 717,
+      "failed_requests": "(none)",
       "screenshot": "dashboard-1366x768.png",
       "exceptions": []
     },
@@ -51,11 +40,12 @@
         "Pages (0)"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/scan/presets"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
+      "failed_requests": "(none)",
       "screenshot": "scan-1366x768.png",
       "exceptions": []
     },
@@ -69,10 +59,11 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":8867/api/v1/documents"
+        ":8084/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
+      "failed_requests": "(none)",
       "screenshot": "ocr-1366x768.png",
       "exceptions": []
     },
@@ -86,10 +77,11 @@
         "PDF workspace"
       ],
       "requests": [
-        ":8867/api/v1/documents"
+        ":8084/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 393,
+      "failed_requests": "(none)",
       "screenshot": "pdf-1366x768.png",
       "exceptions": []
     },
@@ -103,10 +95,11 @@
         "Documents"
       ],
       "requests": [
-        ":8867/api/v1/documents?search="
+        ":8084/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 549,
+      "failed_requests": "(none)",
       "screenshot": "documents-1366x768.png",
       "exceptions": []
     },
@@ -120,11 +113,12 @@
         "Profiles"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
+      "failed_requests": "(none)",
       "screenshot": "profiles-1366x768.png",
       "exceptions": []
     },
@@ -140,13 +134,14 @@
         "Cases"
       ],
       "requests": [
-        ":8867/api/v1/cases",
-        ":8867/api/v1/cases/templates",
-        ":8867/api/v1/documents",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/cases",
+        ":8084/api/v1/cases/templates",
+        ":8084/api/v1/documents",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
-      "text_chars": 483,
+      "text_chars": 472,
+      "failed_requests": "(none)",
       "screenshot": "cases-1366x768.png",
       "exceptions": []
     },
@@ -160,12 +155,13 @@
         "Fill form"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/forms/templates",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/forms/templates",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
+      "failed_requests": "(none)",
       "screenshot": "forms-1366x768.png",
       "exceptions": []
     },
@@ -181,11 +177,12 @@
         "New template"
       ],
       "requests": [
-        ":8867/api/v1/profiles",
-        ":8867/api/v1/templates"
+        ":8084/api/v1/profiles",
+        ":8084/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
+      "failed_requests": "(none)",
       "screenshot": "templates-1366x768.png",
       "exceptions": []
     },
@@ -201,11 +198,12 @@
         "Workflow"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/templates/recipes"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
+      "failed_requests": "(none)",
       "screenshot": "batch-1366x768.png",
       "exceptions": []
     },
@@ -221,14 +219,15 @@
         "Mobile capture"
       ],
       "requests": [
-        ":8867/api/v1/mobile/incoming",
-        ":8867/api/v1/mobile/lan",
-        ":8867/api/v1/mobile/pairings",
-        ":8867/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":8867/api/v1/scanner/devices"
+        ":8084/api/v1/mobile/incoming",
+        ":8084/api/v1/mobile/lan",
+        ":8084/api/v1/mobile/pairings",
+        ":8084/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8084/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
+      "failed_requests": "(none)",
       "screenshot": "devices-1366x768.png",
       "exceptions": []
     },
@@ -244,10 +243,11 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":8867/api/v1/admin/collections"
+        ":8084/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
+      "failed_requests": "(none)",
       "screenshot": "sharing-1366x768.png",
       "exceptions": []
     },
@@ -261,10 +261,11 @@
         "Jobs"
       ],
       "requests": [
-        ":8867/api/v1/system/jobs"
+        ":8084/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
+      "failed_requests": "(none)",
       "screenshot": "jobs-1366x768.png",
       "exceptions": []
     },
@@ -278,10 +279,11 @@
         "Audit"
       ],
       "requests": [
-        ":8867/api/v1/system/audit"
+        ":8084/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 689,
+      "failed_requests": "(none)",
       "screenshot": "audit-1366x768.png",
       "exceptions": []
     },
@@ -297,12 +299,19 @@
         "OCR"
       ],
       "requests": [
-        ":8867/api/v1/admin/settings"
+        ":8084/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
+      "failed_requests": "(none)",
       "screenshot": "settings-1366x768.png",
       "exceptions": []
+    },
+    {
+      "step": "the Cases workspace loads cleanly, ten times over",
+      "passed": true,
+      "rounds": 10,
+      "failures": "none"
     },
     {
       "step": "every dashboard count was read from the server",
@@ -606,21 +615,10 @@
         "Running jobs",
         "Recent activity"
       ],
-      "requests": [
-        ":8867/api/v1/admin/settings",
-        ":8867/api/v1/auth/login",
-        ":8867/api/v1/auth/me",
-        ":8867/api/v1/auth/setup-status",
-        ":8867/api/v1/cases",
-        ":8867/api/v1/documents",
-        ":8867/api/v1/mobile/incoming",
-        ":8867/api/v1/profiles",
-        ":8867/api/v1/system/audit",
-        ":8867/api/v1/system/info",
-        ":8867/api/v1/system/jobs"
-      ],
+      "requests": "(none)",
       "nameless_controls": 0,
       "text_chars": 717,
+      "failed_requests": "(none)",
       "screenshot": "dashboard-1366x768.png",
       "exceptions": []
     },
@@ -634,11 +632,12 @@
         "Pages (0)"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/scan/presets"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
+      "failed_requests": "(none)",
       "screenshot": "scan-1366x768.png",
       "exceptions": []
     },
@@ -650,10 +649,11 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":8867/api/v1/documents"
+        ":8084/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
+      "failed_requests": "(none)",
       "screenshot": "ocr-1366x768.png",
       "exceptions": []
     },
@@ -665,10 +665,11 @@
         "PDF workspace"
       ],
       "requests": [
-        ":8867/api/v1/documents"
+        ":8084/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 393,
+      "failed_requests": "(none)",
       "screenshot": "pdf-1366x768.png",
       "exceptions": []
     },
@@ -680,10 +681,11 @@
         "Documents"
       ],
       "requests": [
-        ":8867/api/v1/documents?search="
+        ":8084/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 549,
+      "failed_requests": "(none)",
       "screenshot": "documents-1366x768.png",
       "exceptions": []
     },
@@ -695,11 +697,12 @@
         "Profiles"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
+      "failed_requests": "(none)",
       "screenshot": "profiles-1366x768.png",
       "exceptions": []
     },
@@ -713,13 +716,14 @@
         "Cases"
       ],
       "requests": [
-        ":8867/api/v1/cases",
-        ":8867/api/v1/cases/templates",
-        ":8867/api/v1/documents",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/cases",
+        ":8084/api/v1/cases/templates",
+        ":8084/api/v1/documents",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
-      "text_chars": 483,
+      "text_chars": 472,
+      "failed_requests": "(none)",
       "screenshot": "cases-1366x768.png",
       "exceptions": []
     },
@@ -731,12 +735,13 @@
         "Fill form"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/forms/templates",
-        ":8867/api/v1/profiles"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/forms/templates",
+        ":8084/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
+      "failed_requests": "(none)",
       "screenshot": "forms-1366x768.png",
       "exceptions": []
     },
@@ -750,11 +755,12 @@
         "New template"
       ],
       "requests": [
-        ":8867/api/v1/profiles",
-        ":8867/api/v1/templates"
+        ":8084/api/v1/profiles",
+        ":8084/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
+      "failed_requests": "(none)",
       "screenshot": "templates-1366x768.png",
       "exceptions": []
     },
@@ -768,11 +774,12 @@
         "Workflow"
       ],
       "requests": [
-        ":8867/api/v1/documents",
-        ":8867/api/v1/templates/recipes"
+        ":8084/api/v1/documents",
+        ":8084/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
+      "failed_requests": "(none)",
       "screenshot": "batch-1366x768.png",
       "exceptions": []
     },
@@ -786,14 +793,15 @@
         "Mobile capture"
       ],
       "requests": [
-        ":8867/api/v1/mobile/incoming",
-        ":8867/api/v1/mobile/lan",
-        ":8867/api/v1/mobile/pairings",
-        ":8867/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":8867/api/v1/scanner/devices"
+        ":8084/api/v1/mobile/incoming",
+        ":8084/api/v1/mobile/lan",
+        ":8084/api/v1/mobile/pairings",
+        ":8084/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":8084/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
+      "failed_requests": "(none)",
       "screenshot": "devices-1366x768.png",
       "exceptions": []
     },
@@ -807,10 +815,11 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":8867/api/v1/admin/collections"
+        ":8084/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
+      "failed_requests": "(none)",
       "screenshot": "sharing-1366x768.png",
       "exceptions": []
     },
@@ -822,10 +831,11 @@
         "Jobs"
       ],
       "requests": [
-        ":8867/api/v1/system/jobs"
+        ":8084/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
+      "failed_requests": "(none)",
       "screenshot": "jobs-1366x768.png",
       "exceptions": []
     },
@@ -837,10 +847,11 @@
         "Audit"
       ],
       "requests": [
-        ":8867/api/v1/system/audit"
+        ":8084/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 689,
+      "failed_requests": "(none)",
       "screenshot": "audit-1366x768.png",
       "exceptions": []
     },
@@ -854,13 +865,14 @@
         "OCR"
       ],
       "requests": [
-        ":8867/api/v1/admin/settings"
+        ":8084/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
+      "failed_requests": "(none)",
       "screenshot": "settings-1366x768.png",
       "exceptions": []
     }
   },
-  "build": "\u001b[32m\u00e2\u0153\u201c built in 3.35s\u001b[39m"
+  "build": "\u001b[32m\u00e2\u0153\u201c built in 2.42s\u001b[39m"
 }

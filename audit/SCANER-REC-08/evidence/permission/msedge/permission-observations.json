@@ -1,0 +1,78 @@
+{
+  "steps": [
+    {
+      "step": "the exact shipped package is under test",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "host_permissions": [],
+      "optional_host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "extension_id": "lhcelmedccbbjkggompohbobfgobbaac"
+    },
+    {
+      "step": "every round ran in a clean profile and reported",
+      "passed": false,
+      "rounds": 20,
+      "failed": 1,
+      "errors": [
+        "ProtocolError: page threw: TypeError: Cannot read properties of undefined (reading 'contains')\n    at <anonymous>:2:30"
+      ]
+    },
+    {
+      "step": "no permission resolved itself without an operator",
+      "passed": false,
+      "pending": 13,
+      "self_granted": 6,
+      "held_after_any_round": [
+        3,
+        5,
+        6,
+        8,
+        11,
+        14
+      ],
+      "browser_builds": [
+        "Edg/159.0.4402.78"
+      ]
+    },
+    {
+      "step": "every self-grant was the first launch of a series",
+      "passed": false,
+      "first_round": "pending",
+      "first_round_visibility": "visible",
+      "later_rounds_that_granted": [
+        3,
+        5,
+        6,
+        8,
+        11,
+        14
+      ],
+      "visibility_of_granted": [
+        "hidden",
+        "visible",
+        "visible",
+        "hidden",
+        "hidden",
+        "hidden"
+      ],
+      "visibility_of_pending": [
+        "hidden",
+        "visible"
+      ]
+    },
+    {
+      "step": "the finding stands and the safeguards stay",
+      "passed": true,
+      "note": "these observations characterise F-BRW-018 -- the grant is reproducible on a first launch and correlates with the panel being the visible document -- but they cannot distinguish it from an automation-mode auto-accept, because every round here runs under remote debugging. Whether a normal, undebugged browser prompts is an operator-witnessed observation.",
+      "observations": 20
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "rounds": 20,
+  "wait_seconds": 8
+}

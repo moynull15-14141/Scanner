@@ -1,0 +1,45 @@
+{
+  "steps": [
+    {
+      "step": "the exact shipped package is under test",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "host_permissions": [],
+      "optional_host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "extension_id": "jieomgmkdipcafobcjeknbpklheehajl"
+    },
+    {
+      "step": "every round ran in a clean profile and reported",
+      "passed": true,
+      "rounds": 4,
+      "failed": 0,
+      "errors": []
+    },
+    {
+      "step": "no permission resolved itself without an operator",
+      "passed": false,
+      "pending": 3,
+      "self_granted": 1,
+      "held_after_any_round": [
+        1
+      ],
+      "browser_builds": [
+        "Edg/159.0.4402.78"
+      ]
+    },
+    {
+      "step": "the grant is still required, so the finding stands",
+      "passed": true,
+      "note": "twenty clean observations are supporting evidence, not a root cause: F-BRW-018 reports one grant that has not been explained, and the fail-closed safeguards stay",
+      "observations": 4
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "rounds": 4,
+  "wait_seconds": 8
+}

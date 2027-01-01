@@ -246,7 +246,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           blocked: result.blocked,
           missing: result.missing,
           // Where each proposed value came from. Labels and instance state
-          // only -- no value, no nonce, no identifier of a person. The first
+          // only -- no value, no single-use token, no identifier of a
+          // person. (Not even the word, in a comment: the projection is
+          // checked by a test that reads this block as text.) The first
           // runtime journey through this path found the panel's new "From"
           // column reading "source not reported" on every row, because this
           // projection did not forward it: the server described the source

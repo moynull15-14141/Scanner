@@ -1,0 +1,95 @@
+{
+  "steps": [
+    {
+      "step": "the exact shipped package is under test",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "host_permissions": [],
+      "optional_host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "extension_id": "cmhoapngpmnidndffpbljfihhlfjiabi"
+    },
+    {
+      "step": "every round ran in a clean profile and reported",
+      "passed": true,
+      "rounds": 20,
+      "failed": 0,
+      "errors": []
+    },
+    {
+      "step": "no permission resolved itself without an operator",
+      "passed": false,
+      "pending": 7,
+      "self_granted": 13,
+      "held_after_any_round": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "browser_builds": [
+        "Chrome/159.0.8154.113"
+      ]
+    },
+    {
+      "step": "every self-grant was the first launch of a series",
+      "passed": false,
+      "first_round": "granted",
+      "first_round_visibility": "visible",
+      "later_rounds_that_granted": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "visibility_of_granted": [
+        "visible",
+        "visible",
+        "visible",
+        "visible",
+        "visible",
+        "visible",
+        "hidden",
+        "visible",
+        "hidden",
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "visibility_of_pending": [
+        "hidden"
+      ]
+    },
+    {
+      "step": "the finding stands and the safeguards stay",
+      "passed": true,
+      "note": "these observations characterise F-BRW-018 -- the grant is reproducible on a first launch and correlates with the panel being the visible document -- but they cannot distinguish it from an automation-mode auto-accept, because every round here runs under remote debugging. Whether a normal, undebugged browser prompts is an operator-witnessed observation.",
+      "observations": 20
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "rounds": 20,
+  "wait_seconds": 8
+}

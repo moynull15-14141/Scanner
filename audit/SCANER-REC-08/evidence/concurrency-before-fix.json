@@ -1,0 +1,81 @@
+{
+  "levels": {
+    "6": {
+      "attempted": 36,
+      "failed": 0,
+      "examples": []
+    },
+    "8": {
+      "attempted": 48,
+      "failed": 23,
+      "examples": [
+        {
+          "path": "/api/v1/cases",
+          "error": "ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+        },
+        {
+          "path": "/api/v1/system/audit",
+          "error": "ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host"
+        },
+        {
+          "path": "/api/v1/profiles",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/system/jobs",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        }
+      ]
+    },
+    "12": {
+      "attempted": 72,
+      "failed": 72,
+      "examples": [
+        {
+          "path": "/api/v1/profiles",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/cases",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/cases/templates",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/cases/templates",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        }
+      ]
+    },
+    "16": {
+      "attempted": 96,
+      "failed": 96,
+      "examples": [
+        {
+          "path": "/api/v1/health",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/documents",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/templates",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        },
+        {
+          "path": "/api/v1/documents",
+          "error": "URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+        }
+      ]
+    }
+  },
+  "rounds": 6,
+  "encrypted": true,
+  "server": "127.0.0.1",
+  "server_log_errors": [
+    "Traceback (most recent call last):"
+  ]
+}

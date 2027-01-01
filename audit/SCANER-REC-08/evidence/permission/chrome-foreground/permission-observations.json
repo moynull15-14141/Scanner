@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "step": "the exact shipped package is under test",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "host_permissions": [],
+      "optional_host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "extension_id": "cdfalllafhdjfjmpoagpienpfjnadgdh"
+    },
+    {
+      "step": "every round ran in a clean profile and reported",
+      "passed": true,
+      "rounds": 4,
+      "failed": 0,
+      "errors": []
+    },
+    {
+      "step": "no permission resolved itself without an operator",
+      "passed": false,
+      "pending": 2,
+      "self_granted": 2,
+      "held_after_any_round": [
+        1,
+        3
+      ],
+      "browser_builds": [
+        "Chrome/159.0.8154.113"
+      ]
+    },
+    {
+      "step": "the grant is still required, so the finding stands",
+      "passed": true,
+      "note": "twenty clean observations are supporting evidence, not a root cause: F-BRW-018 reports one grant that has not been explained, and the fail-closed safeguards stay",
+      "observations": 4
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "rounds": 4,
+  "wait_seconds": 8
+}

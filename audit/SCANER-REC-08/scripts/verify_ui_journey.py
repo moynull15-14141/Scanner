@@ -287,6 +287,13 @@ def main() -> int:
           })()""")
         signed_in = ui.wait_for("document.querySelector('aside')", 20)
         journal.step("signed in through the form an operator uses", signed_in)
+        # Drain what the sign-in itself provoked. The page probes
+        # /auth/me before anyone has signed in and is answered 401, which is
+        # correct and would otherwise be counted against the first workspace
+        # the tour happens to open.
+        browser.pump(0.3)
+        browser.events("Network.responseReceived", drain=True)
+        browser.events("Network.requestWillBeSent", drain=True)
         if not signed_in:
             raise RuntimeError("could not sign in through the UI")
 
@@ -304,6 +311,18 @@ def main() -> int:
                 for e in browser.events("Network.requestWillBeSent",
                                         drain=True)
                 if "/api/" in e["params"]["request"]["url"]})
+            # A request that fails leaves a red banner and an otherwise
+            # working page, so the control inventory passes it. The Product
+            # Owner found an HTTP 500 on the Cases workspace in a submitted
+            # screenshot; an assertion should have found it first. This is
+            # that assertion: every API response a workspace provokes whose
+            # status is an error, named with its endpoint.
+            failures = sorted({
+                f"{e['params']['response']['status']} "
+                f"{e['params']['response']['url'].split('127.0.0.1')[-1]}"
+                for e in browser.events("Network.responseReceived", drain=True)
+                if "/api/" in e["params"]["response"]["url"]
+                and e["params"]["response"]["status"] >= 400})
             state = ui.state()
             thrown = [e["params"]["exceptionDetails"].get("text", "")
                       + " " + str(e["params"]["exceptionDetails"]
@@ -321,13 +340,47 @@ def main() -> int:
                 "requests": requests or "(none)",
                 "nameless_controls": state["nameless"],
                 "text_chars": state["main_text_length"],
+                "failed_requests": failures or "(none)",
                 "screenshot": shot.name}
             captured[view]["exceptions"] = thrown
             journal.step(
                 f"  [{view}] opened, every control has an accessible name",
                 state["main_text_length"] > 0 and state["nameless"] == 0
-                and not thrown,
+                and not thrown and not failures,
                 **captured[view])
+
+        # ---------------------------------------------------------------
+        # 1a. The Cases workspace, opened repeatedly.
+        #
+        # The Product Owner reported an HTTP 500 banner on this workspace in
+        # a submitted screenshot. It did not reproduce on a single visit, and
+        # Cases is the workspace that fires the most requests at once -- four
+        # in one Promise.all -- which is the shape of F-PERF-001. Opening it
+        # repeatedly is how an intermittent failure is caught rather than
+        # argued about.
+        # ---------------------------------------------------------------
+        rounds, seen = 10, []
+        for attempt in range(rounds):
+            ui.click_nav("documents")
+            time.sleep(0.5)
+            ui.click_nav("cases")
+            time.sleep(1.6)
+            browser.pump(0.3)
+            bad = [f"{e['params']['response']['status']} "
+                   f"{e['params']['response']['url'].split('127.0.0.1')[-1]}"
+                   for e in browser.events("Network.responseReceived",
+                                           drain=True)
+                   if "/api/" in e["params"]["response"]["url"]
+                   and e["params"]["response"]["status"] >= 400]
+            banner = ui.js(
+                "(() => { const n = document.querySelector("
+                "'main [role=alert], main .status-bad, main .error');"
+                " return n ? n.textContent.trim() : ''; })()")
+            if bad or banner:
+                seen.append({"attempt": attempt + 1, "failed": bad,
+                             "banner": banner[:160]})
+        journal.step("the Cases workspace loads cleanly, ten times over",
+                     not seen, rounds=rounds, failures=seen or "none")
 
         # ---------------------------------------------------------------
         # 1b. The dashboard reports real numbers, not "could not be read".

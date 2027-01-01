@@ -1,0 +1,64 @@
+{
+  "steps": [
+    {
+      "step": "the exact shipped package is under test",
+      "passed": true,
+      "problems": "none",
+      "version": "0.6.0",
+      "host_permissions": [],
+      "optional_host_permissions": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "extension_id": "fbnefoolcmochkdcomckmgcnehnefldh"
+    },
+    {
+      "step": "every round ran in a clean profile and reported",
+      "passed": true,
+      "rounds": 10,
+      "failed": 0,
+      "errors": []
+    },
+    {
+      "step": "no permission resolved itself without an operator",
+      "passed": false,
+      "pending": 8,
+      "self_granted": 2,
+      "held_after_any_round": [
+        7,
+        8
+      ],
+      "browser_builds": [
+        "Chrome/159.0.8154.113"
+      ]
+    },
+    {
+      "step": "every self-grant was the first launch of a series",
+      "passed": false,
+      "first_round": "pending",
+      "first_round_visibility": "visible",
+      "later_rounds_that_granted": [
+        7,
+        8
+      ],
+      "visibility_of_granted": [
+        "visible",
+        "hidden"
+      ],
+      "visibility_of_pending": [
+        "hidden",
+        "visible"
+      ]
+    },
+    {
+      "step": "the finding stands and the safeguards stay",
+      "passed": true,
+      "note": "these observations characterise F-BRW-018 -- the grant is reproducible on a first launch and correlates with the panel being the visible document -- but they cannot distinguish it from an automation-mode auto-accept, because every round here runs under remote debugging. Whether a normal, undebugged browser prompts is an operator-witnessed observation.",
+      "observations": 10
+    }
+  ],
+  "screenshots": [],
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "rounds": 10,
+  "wait_seconds": 8
+}
