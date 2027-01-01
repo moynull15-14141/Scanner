@@ -22,9 +22,9 @@
         "Recent activity"
       ],
       "requests": [
-        ":54370/api/v1/mobile/incoming",
-        ":54370/api/v1/system/audit",
-        ":54370/api/v1/system/jobs"
+        ":56518/api/v1/mobile/incoming",
+        ":56518/api/v1/system/audit",
+        ":56518/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 829,
@@ -44,8 +44,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/scan/presets"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -63,7 +63,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":54370/api/v1/documents"
+        ":56518/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -83,7 +83,7 @@
         "Operation"
       ],
       "requests": [
-        ":54370/api/v1/documents"
+        ":56518/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -101,8 +101,8 @@
         "Documents"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/documents?search="
+        ":56518/api/v1/documents",
+        ":56518/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 747,
@@ -120,8 +120,8 @@
         "Profiles"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -141,10 +141,10 @@
         "Cases"
       ],
       "requests": [
-        ":54370/api/v1/cases",
-        ":54370/api/v1/cases/templates",
-        ":54370/api/v1/documents",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/cases",
+        ":56518/api/v1/cases/templates",
+        ":56518/api/v1/documents",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -162,9 +162,9 @@
         "Fill form"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/forms/templates",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/forms/templates",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -184,8 +184,8 @@
         "New template"
       ],
       "requests": [
-        ":54370/api/v1/profiles",
-        ":54370/api/v1/templates"
+        ":56518/api/v1/profiles",
+        ":56518/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -205,8 +205,8 @@
         "Workflow"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/templates/recipes"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -226,11 +226,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":54370/api/v1/mobile/incoming",
-        ":54370/api/v1/mobile/lan",
-        ":54370/api/v1/mobile/pairings",
-        ":54370/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":54370/api/v1/scanner/devices"
+        ":56518/api/v1/mobile/incoming",
+        ":56518/api/v1/mobile/lan",
+        ":56518/api/v1/mobile/pairings",
+        ":56518/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":56518/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -250,7 +250,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":54370/api/v1/admin/collections"
+        ":56518/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -268,7 +268,7 @@
         "Jobs"
       ],
       "requests": [
-        ":54370/api/v1/system/jobs"
+        ":56518/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -286,7 +286,7 @@
         "Audit"
       ],
       "requests": [
-        ":54370/api/v1/system/audit"
+        ":56518/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -306,12 +306,31 @@
         "OCR"
       ],
       "requests": [
-        ":54370/api/v1/admin/settings"
+        ":56518/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
       "failed_requests": "(none)",
       "screenshot": "settings-1366x768.png",
+      "exceptions": []
+    },
+    {
+      "step": "  [security] opened, every control has an accessible name",
+      "passed": true,
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Sign-in security",
+        "Two-step sign-in"
+      ],
+      "requests": [
+        ":56518/api/v1/auth/mfa/status"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 547,
+      "failed_requests": "(none)",
+      "screenshot": "security-1366x768.png",
       "exceptions": []
     },
     {
@@ -639,8 +658,8 @@
     {
       "step": "two instances of one document type are told apart",
       "passed": true,
-      "instances": "Passport 2015 (old) passport_like Superseded \u00b7 superseded \u00b7 v:49b26a18Select as current active expired superseded archived || Passport 2021 (current) passport_like Current \u00b7 active \u00b7 v:6df4aba6Select as current active expired superseded archived",
-      "profile": "7e688cb2"
+      "instances": "Passport 2015 (old) passport_like Superseded \u00b7 superseded \u00b7 v:d620c7cdSelect as current active expired superseded archived || Passport 2021 (current) passport_like Current \u00b7 active \u00b7 v:f7cd8c3cSelect as current active expired superseded archived",
+      "profile": "b105cc59"
     },
     {
       "step": "a document-scoped value names the instance it came from",
@@ -678,6 +697,46 @@
     {
       "step": "the device workspace reports measured device states",
       "passed": true
+    },
+    {
+      "step": "the sign-in security workspace opens and reports the second factor off",
+      "passed": true,
+      "note": "this workspace is reachable by every role: the factor belongs to the person, not to the workspace"
+    },
+    {
+      "step": "enrolment starts and the setup key is shown once",
+      "passed": true,
+      "note": "the status endpoint answers while the enrolment is pending; it used to raise HTTP 500 there (F-MFA-002)"
+    },
+    {
+      "step": "the panel offers a key an authenticator app can take",
+      "passed": true,
+      "key_length": 32,
+      "note": "the key itself is deliberately not recorded here"
+    },
+    {
+      "step": "a generated code activates the factor and recovery codes are issued once",
+      "passed": true,
+      "recovery_codes_shown": 10
+    },
+    {
+      "step": "the correct password alone reaches the second step and no workspace",
+      "passed": true,
+      "note": "before this existed the same sign-in returned the operator to the login form for ever (F-MFA-001)"
+    },
+    {
+      "step": "a wrong code is refused and nothing opens",
+      "passed": true,
+      "message": "That code is not valid"
+    },
+    {
+      "step": "the authenticator code completes the sign-in",
+      "passed": true
+    },
+    {
+      "step": "an administrator can turn the factor off again, and the panel says so",
+      "passed": true,
+      "note": "this is the audited reset endpoint, not a local toggle; SCANER still has no policy that can REQUIRE a second factor, which stays an open release gate"
     },
     {
       "step": "an out-of-range setting is refused with the range shown",
@@ -721,6 +780,9 @@
     "forms-1366x768.png",
     "jobs-1366x768.png",
     "journey-devices.png",
+    "journey-mfa-active.png",
+    "journey-mfa-challenge.png",
+    "journey-mfa-enrolment.png",
     "negative-service-down.png",
     "ocr-1366x768.png",
     "ocr-evidence-highlight.png",
@@ -732,6 +794,7 @@
     "profile-instances.png",
     "profiles-1366x768.png",
     "scan-1366x768.png",
+    "security-1366x768.png",
     "settings-1366x768.png",
     "sharing-1366x768.png",
     "shell-1366x768.png",
@@ -755,9 +818,9 @@
         "Recent activity"
       ],
       "requests": [
-        ":54370/api/v1/mobile/incoming",
-        ":54370/api/v1/system/audit",
-        ":54370/api/v1/system/jobs"
+        ":56518/api/v1/mobile/incoming",
+        ":56518/api/v1/system/audit",
+        ":56518/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 829,
@@ -775,8 +838,8 @@
         "Pages (0)"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/scan/presets"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/scan/presets"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -792,7 +855,7 @@
         "Extract / Copy Text"
       ],
       "requests": [
-        ":54370/api/v1/documents"
+        ":56518/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 386,
@@ -810,7 +873,7 @@
         "Operation"
       ],
       "requests": [
-        ":54370/api/v1/documents"
+        ":56518/api/v1/documents"
       ],
       "nameless_controls": 0,
       "text_chars": 721,
@@ -826,8 +889,8 @@
         "Documents"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/documents?search="
+        ":56518/api/v1/documents",
+        ":56518/api/v1/documents?search="
       ],
       "nameless_controls": 0,
       "text_chars": 747,
@@ -843,8 +906,8 @@
         "Profiles"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 192,
@@ -862,10 +925,10 @@
         "Cases"
       ],
       "requests": [
-        ":54370/api/v1/cases",
-        ":54370/api/v1/cases/templates",
-        ":54370/api/v1/documents",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/cases",
+        ":56518/api/v1/cases/templates",
+        ":56518/api/v1/documents",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 472,
@@ -881,9 +944,9 @@
         "Fill form"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/forms/templates",
-        ":54370/api/v1/profiles"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/forms/templates",
+        ":56518/api/v1/profiles"
       ],
       "nameless_controls": 0,
       "text_chars": 241,
@@ -901,8 +964,8 @@
         "New template"
       ],
       "requests": [
-        ":54370/api/v1/profiles",
-        ":54370/api/v1/templates"
+        ":56518/api/v1/profiles",
+        ":56518/api/v1/templates"
       ],
       "nameless_controls": 0,
       "text_chars": 296,
@@ -920,8 +983,8 @@
         "Workflow"
       ],
       "requests": [
-        ":54370/api/v1/documents",
-        ":54370/api/v1/templates/recipes"
+        ":56518/api/v1/documents",
+        ":56518/api/v1/templates/recipes"
       ],
       "nameless_controls": 0,
       "text_chars": 322,
@@ -939,11 +1002,11 @@
         "Mobile capture"
       ],
       "requests": [
-        ":54370/api/v1/mobile/incoming",
-        ":54370/api/v1/mobile/lan",
-        ":54370/api/v1/mobile/pairings",
-        ":54370/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
-        ":54370/api/v1/scanner/devices"
+        ":56518/api/v1/mobile/incoming",
+        ":56518/api/v1/mobile/lan",
+        ":56518/api/v1/mobile/pairings",
+        ":56518/api/v1/scanner/capabilities?device_id=synthetic%3Adevelopment",
+        ":56518/api/v1/scanner/devices"
       ],
       "nameless_controls": 0,
       "text_chars": 2598,
@@ -961,7 +1024,7 @@
         "Sharing & Collection"
       ],
       "requests": [
-        ":54370/api/v1/admin/collections"
+        ":56518/api/v1/admin/collections"
       ],
       "nameless_controls": 0,
       "text_chars": 307,
@@ -977,7 +1040,7 @@
         "Jobs"
       ],
       "requests": [
-        ":54370/api/v1/system/jobs"
+        ":56518/api/v1/system/jobs"
       ],
       "nameless_controls": 0,
       "text_chars": 195,
@@ -993,7 +1056,7 @@
         "Audit"
       ],
       "requests": [
-        ":54370/api/v1/system/audit"
+        ":56518/api/v1/system/audit"
       ],
       "nameless_controls": 0,
       "text_chars": 953,
@@ -1011,14 +1074,31 @@
         "OCR"
       ],
       "requests": [
-        ":54370/api/v1/admin/settings"
+        ":56518/api/v1/admin/settings"
       ],
       "nameless_controls": 0,
       "text_chars": 677,
       "failed_requests": "(none)",
       "screenshot": "settings-1366x768.png",
       "exceptions": []
+    },
+    "security": {
+      "buttons": 6,
+      "inputs": 0,
+      "selects": 0,
+      "headings": [
+        "Sign-in security",
+        "Two-step sign-in"
+      ],
+      "requests": [
+        ":56518/api/v1/auth/mfa/status"
+      ],
+      "nameless_controls": 0,
+      "text_chars": 547,
+      "failed_requests": "(none)",
+      "screenshot": "security-1366x768.png",
+      "exceptions": []
     }
   },
-  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-DpdxfRzd.css                      24.14 kB \u00e2\u201d\u201a gzip:  5.59 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-xns8wC9G.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.30 kB\ndist/assets/OcrStudio-DqsXZTbL.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-G-dg_9vO.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-VZIzrul-.js                      250.51 kB \u00e2\u201d\u201a gzip: 78.19 kB\ndist/assets/pdf-Df<owner>SyOM.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.91s"
+  "build": "dist/assets/pdf.worker.min-B7-rSTV-.mjs          1,339.63 kB\ndist/assets/index-DpdxfRzd.css                      24.14 kB \u00e2\u201d\u201a gzip:  5.59 kB\ndist/assets/__vite-browser-external-BI<owner>7g3E.js      0.03 kB \u00e2\u201d\u201a gzip:  0.05 kB\ndist/assets/pdf.worker.min-DA6Y1PvD.js               0.07 kB \u00e2\u201d\u201a gzip:  0.09 kB\ndist/assets/SecurityWorkspace-Bql4Fa8d.js            3.42 kB \u00e2\u201d\u201a gzip:  1.18 kB\ndist/assets/dist-B9fWrEk-.js                         6.12 kB \u00e2\u201d\u201a gzip:  2.29 kB\ndist/assets/PdfTools-BoJdzT21.js                     8.54 kB \u00e2\u201d\u201a gzip:  3.29 kB\ndist/assets/OcrStudio-Dyi9hqha.js                   15.77 kB \u00e2\u201d\u201a gzip:  4.57 kB\ndist/assets/ScanStudio-DMpSazWA.js                  20.21 kB \u00e2\u201d\u201a gzip:  6.01 kB\ndist/assets/index-CWag-efr.js                      254.42 kB \u00e2\u201d\u201a gzip: 79.65 kB\ndist/assets/pdf-LjxDGTAd.js                        321.13 kB \u00e2\u201d\u201a gzip: 94.71 kB\n\u00e2\u0153\u201c built in 2.33s"
 }

@@ -101,6 +101,14 @@ def me(db: DbSession = Depends(get_db), session=Depends(current_session)):
                      "display_name": user.display_name},
             "workspace": {"id": workspace.id, "name": workspace.name},
             "role": member.role if member else None, "locked": session.locked,
+            # REC-08 Phase M: the session gate in require_permission() refuses
+            # every workspace call until the second factor is satisfied, but
+            # nothing told the interface so. A signed-in operator with MFA
+            # enrolled therefore saw a complete application in which every
+            # action failed with auth.mfa_required and no field existed to
+            # enter a code (F-MFA-001). Reporting the pending factor here is
+            # what lets the interface ask for it.
+            "mfa_required": not getattr(session, "mfa_satisfied", True),
             "csrf_token": session.csrf_token}
 
 

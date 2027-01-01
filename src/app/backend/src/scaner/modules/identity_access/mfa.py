@@ -126,11 +126,27 @@ def generate_recovery_codes() -> tuple[list[str], str]:
     return codes, json.dumps(stored)
 
 
-def _consume_recovery(record: UserMfa, code: str) -> bool:
+def _recovery_state(record: UserMfa) -> dict:
+    """The stored recovery material, as a mapping, whatever is on disk.
+
+    The column's default is the string ``"[]"`` (models.py, migration
+    b2c3d4e5f6a7), so a record that exists but has never been confirmed
+    holds a JSON *list* where the rest of this module expects a mapping.
+    ``status()`` called ``.get`` on it and raised AttributeError, which the
+    API returned as HTTP 500 for any account part-way through enrolment
+    (F-MFA-002). REC-03's tests never asked for the status while an
+    enrolment was pending, so nothing caught it; the Phase M enrolment panel
+    asks for exactly that, immediately after starting one.
+    """
     try:
         stored = json.loads(record.recovery_hashes_json or "{}")
     except json.JSONDecodeError:
-        return False
+        return {}
+    return stored if isinstance(stored, dict) else {}
+
+
+def _consume_recovery(record: UserMfa, code: str) -> bool:
+    stored = _recovery_state(record)
     salt = stored.get("salt", "")
     if not salt:
         return False
@@ -294,11 +310,8 @@ def status(db, user_id: str) -> dict:
     record = get_record(db, user_id)
     if record is None:
         return {"enabled": False, "state": "not_enrolled", "method": None}
-    try:
-        stored = json.loads(record.recovery_hashes_json or "{}")
-        remaining = len(stored.get("hashes", [])) - len(stored.get("used", []))
-    except json.JSONDecodeError:
-        remaining = 0
+    stored = _recovery_state(record)
+    remaining = len(stored.get("hashes", [])) - len(stored.get("used", []))
     return {"enabled": record.status == "active", "state": record.status,
             "method": record.method,
             "recovery_codes_remaining": max(0, remaining),

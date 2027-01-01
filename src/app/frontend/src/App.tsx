@@ -17,10 +17,15 @@ import { STRINGS, type Lang, type Strings } from "./i18n";
 const ScanStudio = lazy(() => import("./ScanStudio"));
 const OcrStudio = lazy(() => import("./OcrStudio"));
 const PdfTools = lazy(() => import("./PdfTools"));
+const SecurityWorkspace = lazy(() => import("./SecurityWorkspace"));
 
 interface Me {
-  user: { username: string; display_name: string };
+  user: { id: string; username: string; display_name: string };
   workspace: { name: string }; role: string; locked: boolean;
+  /* REC-08 Phase M: the server gates every workspace call on the second
+     factor; until this arrived the interface had no way to know, so it
+     rendered a whole application whose every action failed (F-MFA-001). */
+  mfa_required?: boolean;
   csrf_token: string;
 }
 interface SystemInfo {
@@ -31,7 +36,7 @@ interface SystemInfo {
 export type View =
   | "dashboard" | "documents" | "scan" | "ocr" | "profiles" | "pdf"
   | "forms" | "cases" | "jobs" | "audit" | "settings" | "templates"
-  | "batch" | "sharing" | "devices";
+  | "batch" | "sharing" | "devices" | "security";
 
 type Theme = "light" | "dark" | "system";
 
@@ -99,6 +104,9 @@ const NAV: NavGroup[] = [
   { heading: "navAdmin", items: [
     { view: "sharing", icon: "\u21EA", label: "sharingCollection" },
     { view: "jobs", icon: "\u25D4", label: "jobs" },
+    /* Not adminOnly: the second factor belongs to the person signed in,
+       not to the workspace, so every role must be able to reach it. */
+    { view: "security", icon: "\u26BF", label: "signInSecurity" },
     { view: "audit", icon: "\u2630", label: "audit", adminOnly: true },
     { view: "settings", icon: "\u2699", label: "settings", adminOnly: true }] },
 ];
@@ -117,6 +125,9 @@ export default function App() {
   const [form, setForm] = useState({ username: "", display_name: "",
     password: "", workspace_name: "Professional Workspace" });
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  /* Its own field, not the password box: a one-time code is not a password
+     and must not share its state, its autofill name or its history. */
+  const [mfaCode, setMfaCode] = useState("");
 
   const refresh = useCallback(async () => {
     const s = await api<{ needs_setup: boolean }>("/api/v1/auth/setup-status");
@@ -125,7 +136,14 @@ export default function App() {
       try {
         const m = await api<Me>("/api/v1/auth/me");
         setCsrf(m.csrf_token); setMe(m);
-        if (!m.locked) setInfo(await api<SystemInfo>("/api/v1/system/info"));
+        /* A session that has not satisfied the second factor is authorised
+           for nothing but completing it, so /system/info answers 401. Asking
+           anyway threw into the catch below and signed the operator back out
+           -- which is how F-MFA-001 presented: a correct password returned
+           you to the login form for ever. */
+        if (!m.locked && !m.mfa_required) {
+          setInfo(await api<SystemInfo>("/api/v1/system/info"));
+        }
       } catch { setMe(null); }
     }
   }, []);
@@ -137,7 +155,7 @@ export default function App() {
      the server keeps and the interface ignores is not a preference. An
      explicit choice made in this browser still wins over it. */
   useEffect(() => {
-    if (!me || me.locked) return;
+    if (!me || me.locked || me.mfa_required) return;
     let cancelled = false;
     api<{ settings: { language?: string } }>("/api/v1/admin/settings")
       .then((r) => {
@@ -214,6 +232,37 @@ export default function App() {
           </form>
         </div>
       </main>
+    );
+  }
+
+  /* The second step. The password has been accepted; the session exists and
+     is authorised for exactly this. Shown before the lock screen because a
+     session that has not completed MFA has no workspace to lock. */
+  if (me.mfa_required) {
+    return (
+      <main className="center"><div className="card">
+        <h1>{t.appName}</h1><h2>{t.mfaChallengeTitle}</h2>
+        <p className="tagline">{t.mfaChallengeNote}</p>
+        {error && <p className="error" role="alert">{error}</p>}
+        <form onSubmit={async (e) => {
+          e.preventDefault(); setError("");
+          try {
+            await api("/api/v1/auth/mfa/verify", { method: "POST",
+              body: JSON.stringify({ code: mfaCode.trim() }) });
+            setMfaCode("");
+            await refresh();
+          } catch (err) { setError(String((err as Error).message)); }
+        }}>
+          <label>{t.authenticatorCode}
+            <input required autoFocus inputMode="numeric" data-mfa="challenge"
+              autoComplete="one-time-code" value={mfaCode}
+              onChange={(e) => setMfaCode(e.target.value)} /></label>
+          <button className="primary" type="submit">{t.confirmCode}</button>
+        </form>
+        <button className="btn-sm" onClick={async () => {
+          await api("/api/v1/auth/logout", { method: "POST" });
+          setMe(null); setInfo(null); }}>{t.logout}</button>
+      </div></main>
     );
   }
 
@@ -315,6 +364,8 @@ export default function App() {
           {view === "batch" && <BatchWorkspace t={t} />}
           {view === "sharing" && <SharingWorkspace t={t} />}
           {view === "devices" && <DevicesWorkspace t={t} />}
+          {view === "security" && <SecurityWorkspace t={t} role={me.role}
+                                                     userId={me.user.id} />}
         </Suspense>
       </main>
     </div>

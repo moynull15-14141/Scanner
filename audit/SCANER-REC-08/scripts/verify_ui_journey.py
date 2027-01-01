@@ -28,6 +28,8 @@ profile and data are never touched, and no real document is ever in frame.
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import io
 import json
 import os
@@ -59,7 +61,7 @@ VIEWS = [
     ("cases", "cases"), ("forms", "fillForm"), ("templates", "templates"),
     ("batch", "batchWorkflows"), ("devices", "devices"),
     ("sharing", "sharingCollection"), ("jobs", "jobs"), ("audit", "audit"),
-    ("settings", "settings"),
+    ("settings", "settings"), ("security", "signInSecurity"),
 ]
 
 VIEWPORTS = {"1366x768": (1366, 768), "1920x1080": (1920, 1080),
@@ -242,6 +244,21 @@ def build_two_instance_subject(app) -> dict:
                                        "REC-08 instance journey"})
     return {"profile_id": profile_id, "current": new_link,
             "superseded": old_link}
+
+
+def totp(secret_b32: str, when: float | None = None, step: int = 30) -> str:
+    """A six-digit RFC 6238 code, computed here rather than by the product.
+
+    The journey must not ask SCANER for the code it will then give back to
+    SCANER: that would verify nothing. This is the standard, implemented
+    from the standard, over the secret the enrolment panel displayed.
+    """
+    counter = int((time.time() if when is None else when) // step)
+    key = base64.b32decode(secret_b32 + "=" * (-len(secret_b32) % 8))
+    digest = hmac.new(key, counter.to_bytes(8, "big"), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    value = int.from_bytes(digest[offset:offset + 4], "big") & 0x7FFFFFFF
+    return str(value % 1_000_000).zfill(6)
 
 
 def shoot(ui, browser, session, name: str) -> str:
@@ -1229,6 +1246,145 @@ def journey(ui: Ui, browser, session, journal: Journal, port: int,
     journal.step("the device workspace reports measured device states",
                  devices_ready)
     browser.screenshot(session, str(SHOTS / "journey-devices.png"))
+
+    # ------------------------------------------------------------------
+    # The second factor, through the interface (Phase M, F-MFA-001).
+    #
+    # MFA has existed on the server since REC-03 and had no interface at
+    # all. This is the enrolment and the challenge an operator performs,
+    # driven through the controls, with the codes computed here from the
+    # standard. The factor is turned off again at the end so the account
+    # this journey leaves behind is the one it found.
+    # ------------------------------------------------------------------
+    mfa_journey(ui, browser, session, journal)
+
+
+def mfa_journey(ui: Ui, browser, session, journal: Journal) -> None:
+    ui.click_nav("security")
+    off = ui.wait_for(
+        "document.querySelector('main [data-mfa-state=not_enrolled]')", 12)
+    journal.step("the sign-in security workspace opens and reports the "
+                 "second factor off", off,
+                 note="this workspace is reachable by every role: the factor "
+                      "belongs to the person, not to the workspace")
+
+    started = ui.click_text("Set up two-step sign-in")
+    pending = ui.wait_for("document.querySelector('main input[data-mfa=secret]')"
+                          " && document.querySelector("
+                          "'main [data-mfa-state=pending]')", 12)
+    journal.step("enrolment starts and the setup key is shown once",
+                 bool(started and pending),
+                 note="the status endpoint answers while the enrolment is "
+                      "pending; it used to raise HTTP 500 there (F-MFA-002)")
+    secret = ui.js("document.querySelector("
+                   "'main input[data-mfa=secret]').value") or ""
+    uri = ui.js("document.querySelector("
+                "'main input[data-mfa=uri]').value") or ""
+    # The panel is photographed with the key masked in the DOM. The key is a
+    # live authentication secret, and section 23 forbids credentials in
+    # evidence; this is a throwaway account in a workspace that is deleted
+    # at the end of the run, and it still does not belong in a PNG. The
+    # masking is written straight onto the nodes without dispatching an
+    # event, so React's state -- and therefore the enrolment -- is untouched.
+    ui.js("""
+      (() => {
+        for (const el of document.querySelectorAll('main input[data-mfa]')) {
+          if (el.dataset.mfa === 'code') continue;
+          el.value = '(masked for evidence)';
+        }
+        return true;
+      })()""")
+    shoot(ui, browser, session, "journey-mfa-enrolment")
+    journal.step("the panel offers a key an authenticator app can take",
+                 bool(secret) and uri.startswith("otpauth://totp/"),
+                 key_length=len(secret),
+                 note="the key itself is deliberately not recorded here")
+
+    ui.fill("main input[data-mfa=code]", totp(secret))
+    ui.click_text("Confirm code")
+    active = ui.wait_for("document.querySelector('main [data-mfa-state=active]')",
+                         12)
+    codes = int(ui.js("document.querySelectorAll("
+                      "'main [data-mfa=recovery] li').length") or 0)
+    journal.step("a generated code activates the factor and recovery codes "
+                 "are issued once", bool(active) and codes > 0,
+                 recovery_codes_shown=codes)
+    # Recovery codes are credentials as well, and are masked for the same
+    # reason and in the same way. Their count is the evidence; their values
+    # are not.
+    ui.js("""
+      (() => {
+        for (const li of document.querySelectorAll(
+              'main [data-mfa=recovery] li')) {
+          li.textContent = '(masked for evidence)';
+        }
+        return true;
+      })()""")
+    shoot(ui, browser, session, "journey-mfa-active")
+
+    # Sign out, then back in: the password alone must not get past the door.
+    ui.js("""
+      (() => {
+        const b = document.querySelectorAll('header .actions button');
+        b[b.length - 1].click();
+        return true;
+      })()""")
+    ui.wait_for("document.querySelector('form input[autocomplete=username]')",
+                15)
+    ui.js("""
+      (() => {
+        const set = (el, v) => {
+          Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype, 'value').set.call(el, v);
+          el.dispatchEvent(new Event('input', {bubbles: true}));
+        };
+        const inputs = document.querySelectorAll('form input');
+        set(inputs[0], 'operator');
+        set(inputs[inputs.length - 1], 'synthetic-journey-password');
+        document.querySelector('form button[type=submit]').click();
+        return true;
+      })()""")
+    challenged = ui.wait_for(
+        "document.querySelector('input[data-mfa=challenge]')", 20)
+    no_shell = not ui.js("!!document.querySelector('aside')")
+    journal.step("the correct password alone reaches the second step and "
+                 "no workspace", bool(challenged) and no_shell,
+                 note="before this existed the same sign-in returned the "
+                      "operator to the login form for ever (F-MFA-001)")
+    shoot(ui, browser, session, "journey-mfa-challenge")
+
+    ui.fill("input[data-mfa=challenge]", "000000")
+    ui.js("document.querySelector("
+          "'form button[type=submit]') && document.querySelector("
+          "'form button[type=submit]').click()")
+    refused = ui.wait_for("document.querySelector('[role=alert]')", 12)
+    still_out = not ui.js("!!document.querySelector('aside')")
+    journal.step("a wrong code is refused and nothing opens",
+                 bool(refused) and still_out,
+                 message=(ui.js("document.querySelector("
+                                "'[role=alert]').innerText") or "")[:120])
+
+    # The code just spent on /confirm cannot be replayed, so take the next
+    # step's code, which the drift window accepts.
+    ui.fill("input[data-mfa=challenge]", totp(secret, time.time() + 30))
+    ui.js("document.querySelector('form button[type=submit]').click()")
+    opened = ui.wait_for("document.querySelector('aside')", 20)
+    journal.step("the authenticator code completes the sign-in", opened)
+
+    if not opened:
+        return
+
+    # Leave the account as it was found.
+    ui.click_nav("security")
+    ui.wait_for("document.querySelector('main [data-mfa-state=active]')", 12)
+    ui.click_text("Turn off two-step sign-in")
+    cleared = ui.wait_for(
+        "document.querySelector('main [data-mfa-state=not_enrolled]')", 12)
+    journal.step("an administrator can turn the factor off again, and the "
+                 "panel says so", cleared,
+                 note="this is the audited reset endpoint, not a local "
+                      "toggle; SCANER still has no policy that can REQUIRE "
+                      "a second factor, which stays an open release gate")
 
 
 def negatives(ui: Ui, browser, session, journal: Journal, app,
