@@ -1,0 +1,29 @@
+REC-05 regression and compatibility checks
+Recorded 2027-01-01T07:23:33Z on the commit that closes this batch.
+
+1. Full backend suite (src/app/backend, pytest -q)
+   334 passed, 2 warnings in 176.91s
+   REC-04 accepted baseline: 289 passed. No test deleted, skipped or weakened;
+   three inherited tests were rewritten, recorded as F-TEST-006.
+
+2. REC-05 browser contract tests
+   src/app/backend/tests/test_rec05_browser_contract.py -- 44 passed
+   Includes an expired-credential test added for section 6: the token is
+   aged in the database, then refused identically to an unknown one.
+
+3. Extension field-matching tests
+   node --test src/app/extension/tests/match.test.mjs -- 27 passed, 0 failed
+
+4. Frontend (src/app/frontend)
+   npm run typecheck -- tsc --noEmit, clean
+   npm run build -- built in 2.21s; index-DzMzWt0f.js 226.39 kB (gzip 70.02 kB)
+
+5. Extension package and manifest
+   audit/SCANER-REC-05/scripts/package_extension.py -- PACKAGE VALID
+   8 files; permissions activeTab, scripting, nativeMessaging, storage, tabs;
+   host_permissions []; CSP script-src 'self', connect-src 'none'.
+
+6. Real browser runtime
+   Edge 159.0.4402.78  -- 60 of 60 observations PASS
+   Chrome 159.0.8154.113 -- 60 of 60 observations PASS
+   See evidence/msedge/journey.json and evidence/chrome/journey.json.

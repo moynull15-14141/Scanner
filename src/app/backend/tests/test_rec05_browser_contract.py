@@ -452,6 +452,43 @@ def test_a_revoked_token_stops_working_immediately(client, profile):
         "a revoked browser token still listed people"
 
 
+def test_an_expired_token_is_refused_and_says_no_more_than_that(client,
+                                                                profile):
+    """Section 6 asks for expired credentials, and a browser cannot wait an hour.
+
+    The token is aged in the database rather than minted expired, because the
+    issue path clamps the TTL to a minute at least -- which is itself correct
+    and should not be loosened to make a test convenient.
+
+    The second assertion matters as much as the first: an expired credential
+    and an unknown one must be refused the same way. A message that
+    distinguishes them tells an attacker which of their guesses was once a
+    real token.
+    """
+    import hashlib
+    from datetime import UTC, datetime, timedelta
+
+    from scaner.db.models import IntegrationToken
+    from scaner.db.session import SessionLocal
+
+    raw = mint(client, ALL_SCOPES)
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    with SessionLocal() as db:
+        record = db.query(IntegrationToken).filter_by(token_hash=digest).one()
+        record.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        db.commit()
+
+    expired = client.get("/api/v1/integration/profiles", headers=bearer(raw))
+    assert expired.status_code in (401, 403), \
+        "an expired browser token still listed people"
+
+    unknown = client.get("/api/v1/integration/profiles",
+                         headers=bearer("not-a-token-at-all"))
+    assert unknown.status_code == expired.status_code
+    assert unknown.json().get("detail") == expired.json().get("detail"), \
+        "the refusal distinguishes an expired token from an unknown one"
+
+
 # ----------------------------------------------------- the browser session
 
 def test_connecting_the_browser_does_not_return_the_token(client, profile):
