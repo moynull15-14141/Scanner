@@ -311,6 +311,24 @@ class SyntheticAdapter:
 # Windows Image Acquisition adapter
 # ---------------------------------------------------------------------------
 
+def require_storable_transfer_format(fmt: str) -> None:
+    """Raise unless the vault can store what the device is about to send.
+
+    The vault accepts JPEG, PNG, PDF and ZIP. WIA's fourth format, BMP, it
+    does not, and a device that publishes only BMP is a real configuration:
+    REC-07 measured one and recorded the consequence. This is the check that
+    has to happen before Transfer, not after it.
+    """
+    if (fmt or "").upper() == wia.FORMAT_BMP.upper():
+        raise ApiError(
+            422, "scanner.format_not_storable",
+            "This scanner offers only BMP, which SCANER's document store "
+            "does not accept.",
+            "Nothing has been scanned: the job was refused before any page "
+            "was fed, so no page has been lost. Set the scanner's driver to "
+            "produce JPEG, PNG or TIFF, or use a device that does.")
+
+
 def _com_error_to_api(exc) -> ApiError:
     """Translate a COM failure into a stable application error.
 
@@ -733,6 +751,23 @@ class WiaAdapter:
         fmt = self._choose_format(item)
         result.applied["transfer_format_requested"] = \
             wia.FORMAT_NAMES.get(fmt, fmt)
+
+        # Refuse before the paper moves (REC-08 section 16).
+        #
+        # A device that publishes only BMP used to scan the whole stack and
+        # then fail at storage with document.unsupported_type -- after the
+        # pages had physically fed through, which on an ADF cannot be undone
+        # by retrying. The operator lost the scan and the paper had moved.
+        #
+        # The brief allows either a safe conversion that preserves the
+        # original acquisition bytes, or a refusal before acquisition. This
+        # refuses. Converting would mean either discarding the original
+        # bytes, which breaks the immutable-original rule the whole vault is
+        # built on, or storing the BMP as well -- and accepting BMP into the
+        # vault is a parser and storage decision for the documents module,
+        # with its own image-bomb and decoder surface to validate. Neither
+        # belongs in a scanner adapter.
+        require_storable_transfer_format(fmt)
 
         for index in range(1, settings.pages + 1):
             if cancelled is not None and cancelled():

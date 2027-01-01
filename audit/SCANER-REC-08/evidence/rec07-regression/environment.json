@@ -1,0 +1,52 @@
+{
+  "windows": {
+    "version": "Windows-10-10.0.19045-SP0",
+    "release": "10",
+    "build": "10.0.19045",
+    "caption": "Microsoft Windows 10 Pro"
+  },
+  "python": "3.12.13",
+  "elevated": "False",
+  "wia_service": "Running",
+  "wia_service_start_type": "Automatic",
+  "wia_com": {
+    "wia_devicemanager": true,
+    "wia_commondialog": true,
+    "device_count": 0,
+    "error": ""
+  },
+  "imaging_devices": "(none)",
+  "twain_dsm": "present",
+  "network": {
+    "addresses": [
+      {
+        "address": "192.168.x.x",
+        "loopback": false,
+        "reachable_from_other_devices": true
+      },
+      {
+        "address": "172.29.x.x",
+        "loopback": false,
+        "reachable_from_other_devices": true
+      },
+      {
+        "address": "172.30.x.x",
+        "loopback": false,
+        "reachable_from_other_devices": true
+      }
+    ],
+    "category": "Public\nPrivate",
+    "firewall_enabled": "True,True,True"
+  },
+  "mobile_test_availability": {
+    "physical_phone": false,
+    "reason": "No handset is available to this session. The mobile journey uses a Python HTTPS client with real certificate verification, on loopback, and says so in its own journal.",
+    "inbound_lan_rule": "Not added. The session is not elevated and REC-07 section 6.2 forbids automatic firewall modification without separate approval."
+  },
+  "scanner_test_availability": {
+    "physical_scanner": false,
+    "second_scanner": false,
+    "reason": "No device of WIA class Image is attached and the Windows Image Acquisition service is stopped."
+  },
+  "note": "Read-only inspection. Nothing was started, installed or changed. Machine and account names are redacted because this file is published."
+}

@@ -1,0 +1,282 @@
+{
+  "requirements": [
+    {
+      "requirement": "Early request-size enforcement; no unbounded buffering",
+      "section": "6.5",
+      "selection": "oversized_page_is_refused_before_it_is_buffered or oversized_chunked_page_is_cut_during_the_read",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.08s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Missing or invalid Content-Length",
+      "section": "6.5",
+      "selection": "nonsense_content_length or an_empty_page_is_refused",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.01s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Unsupported formats refused",
+      "section": "6.5",
+      "selection": "unsupported_and_malformed_payloads_are_refused or valid_pdf_is_still_refused_because_it_is_not_an_image",
+      "state": "COVERED",
+      "passed": 6,
+      "failed": 0,
+      "errors": 0,
+      "summary": "6 passed, 101 deselected, 2 warnings in 3.26s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "MIME / file-signature mismatch judged by signature",
+      "section": "6.5",
+      "selection": "png_named_jpg_is_judged_by_its_bytes or identify_bytes_reads_the_bytes_not_the_name or stored_extension_matches_the_actual_bytes",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.94s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Malformed images refused",
+      "section": "6.5",
+      "selection": "unsupported_and_malformed_payloads_are_refused",
+      "state": "COVERED",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "summary": "5 passed, 102 deselected, 2 warnings in 3.25s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Duplicate transfer attempts",
+      "section": "6.5",
+      "selection": "resending_the_same_page_is_idempotent",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 2.98s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Concurrent uploads",
+      "section": "6.5",
+      "selection": "concurrent_uploads_keep_their_positions",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 3.09s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Expired tokens",
+      "section": "6.5",
+      "selection": "an_expired_pairing_is_refused or an_expired_capture_window_stops_transfers",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.02s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Revoked tokens",
+      "section": "6.5",
+      "selection": "a_revoked_pairing_cannot_transfer or revoking_cannot_be_undone_by_approving_again or turning_capture_off_revokes_approved_devices",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.51s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Unauthorized devices",
+      "section": "6.5",
+      "selection": "an_unknown_credential_is_refused or no_credential_at_all_is_refused or an_upload_without_a_credential_is_refused or a_code_from_another_pairing_is_refused",
+      "state": "COVERED",
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "summary": "4 passed, 103 deselected, 2 warnings in 3.51s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Unconfirmed devices",
+      "section": "6.5",
+      "selection": "an_unapproved_pairing_cannot_transfer or the_request_secret_cannot_transfer_anything",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.43s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Rate and request limits",
+      "section": "6.2",
+      "selection": "the_rate_limit_bites",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 3.75s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "The mobile client never approves its own pairing",
+      "section": "6.3",
+      "selection": "the_phone_cannot_approve_itself or approval_requires_a_device_to_have_asked or the_capture_page_does_not_approve_its_own_pairing",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.07s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Pairing credentials excluded from URLs and history",
+      "section": "6.3",
+      "selection": "the_pairing_code_never_appears_in_a_url or the_secret_rides_in_the_fragment_not_the_path or the_capture_page_keeps_the_secret_out_of_the_url",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.06s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "The backend is not exposed to enable capture",
+      "section": "6.1",
+      "selection": "the_capture_service_carries_nothing_but_capture or a_desktop_session_buys_nothing_on_the_capture_port or the_old_upload_routes_do_not_exist_on_the_main_backend",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 3 warnings in 3.33s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Page ordering preserved across transfer and retries",
+      "section": "6.4",
+      "selection": "pages_can_be_reordered_and_the_order_sticks or several_pages_each_arrive_as_their_own_document or a_partial_order_is_refused",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.80s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Every selected file is uploaded, not just the first",
+      "section": "6.4",
+      "selection": "the_page_sends_every_selected_file",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 2.56s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Immutable originals preserved byte for byte",
+      "section": "9",
+      "selection": "the_original_bytes_are_preserved_exactly",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 3.01s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Document provenance recorded",
+      "section": "9",
+      "selection": "a_stored_page_keeps_its_device_provenance or a_completed_transfer_reaches_the_queue_with_its_provenance",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 4.08s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "A capture is unverified until human review",
+      "section": "9",
+      "selection": "accepting_enters_the_pipeline_but_verifies_nothing or accepting_a_transfer_still_does_not_verify_it or a_mobile_capture_lands_in_review_and_not_in_reuse",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 3.67s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "A discovered scanner can be selected, never substituted",
+      "section": "5.2",
+      "selection": "a_discovered_device_can_actually_be_selected or an_unknown_device_is_refused_not_substituted",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.06s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Unsupported scanner settings visibly rejected",
+      "section": "5.3",
+      "selection": "unsupported_settings_are_visibly_rejected or requested_and_applied_settings_are_both_recorded",
+      "state": "COVERED",
+      "passed": 9,
+      "failed": 0,
+      "errors": 0,
+      "summary": "9 passed, 98 deselected, 2 warnings in 3.28s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "COM and driver faults never become unhandled failures",
+      "section": "5.2",
+      "selection": "com_errors_become_named_application_errors or discovery_never_raises_even_when_an_adapter_fails or real_wia_enumeration_is_reachable_and_never_raises",
+      "state": "COVERED",
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "summary": "3 passed, 104 deselected, 2 warnings in 2.89s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "Partial results kept and labelled",
+      "section": "5.4",
+      "selection": "cancellation_keeps_the_pages_already_acquired",
+      "state": "COVERED",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "summary": "1 passed, 106 deselected, 2 warnings in 2.74s",
+      "exit_code": 0
+    },
+    {
+      "requirement": "The synthetic scanner is distinguishable from hardware",
+      "section": "5.1",
+      "selection": "synthetic_device_is_never_mistaken_for_hardware or synthetic_pages_say_they_are_synthetic",
+      "state": "COVERED",
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "summary": "2 passed, 105 deselected, 2 warnings in 3.31s",
+      "exit_code": 0
+    }
+  ],
+  "covered": 25,
+  "total": 25,
+  "note": "Each row runs the real suite filtered to the tests that cover that requirement. UNCOVERED means the selection matched nothing -- a requirement with no test behind it, or a test that has been renamed. It is not a pass."
+}

@@ -1,0 +1,100 @@
+{
+  "steps": [
+    {
+      "step": "SCANER is up with an encrypted workspace",
+      "passed": true,
+      "workspace": "C:\\Users\\hi\\AppData\\Local\\Temp\\scaner-rec04-rec08-mobile-page-adi0g04_\\workspace"
+    },
+    {
+      "step": "secure capture is switched on, over HTTPS",
+      "passed": true,
+      "base_url": "https://127.0.0.1:55225",
+      "loopback_only": true,
+      "key_protection": "acl_owner_only"
+    },
+    {
+      "step": "the certificate the listener served has a pinned key",
+      "passed": true,
+      "pin_algorithm": "sha256 of the certificate's SubjectPublicKeyInfo, base64",
+      "general_certificate_errors_ignored": false,
+      "certificate_store_modified": false
+    },
+    {
+      "step": "the desktop opened a pairing session",
+      "passed": true,
+      "pairing_status": "awaiting_device",
+      "secret_in_report": false,
+      "note": "the secret travels in the URL fragment, which a browser never sends to a server"
+    },
+    {
+      "step": "the page ran its script and cleared the secret from the address bar",
+      "passed": true,
+      "address_bar_has_fragment": false,
+      "state": "Ready to ask the desktop for permission.",
+      "states_seen": "Ready to ask the desktop for permission."
+    },
+    {
+      "step": "pressing the page's own button asks the desktop",
+      "passed": true,
+      "state": "Waiting for approval on the desktop."
+    },
+    {
+      "step": "the desktop sees a device waiting for a decision",
+      "passed": true,
+      "pairings": [
+        "pending_approval"
+      ]
+    },
+    {
+      "step": "the page's own polling notices the approval and opens the capture section",
+      "passed": true,
+      "state": "Approved. You can capture pages now.",
+      "note": "nothing is capturable until a person approves on the desktop"
+    },
+    {
+      "step": "both captured pages are listed, and only then is Send offered",
+      "passed": true,
+      "pages_listed": 2,
+      "send_button": "Send 2 pages to desktop",
+      "note": "an earlier build kept only the first file of a multi-file selection"
+    },
+    {
+      "step": "the operator can reorder and rotate before sending",
+      "passed": true,
+      "first_page_before": "Page 1",
+      "transform_after": "rotate(90deg)"
+    },
+    {
+      "step": "Send transfers the pages and the page says so",
+      "passed": true,
+      "state": "Sent. Review it on the desktop.",
+      "progress": "Sent to the desktop review queue. Nothing is verified until someone reviews it."
+    },
+    {
+      "step": "the desktop review queue has the pages, unverified",
+      "passed": true,
+      "batches_added": 1,
+      "pages": 2,
+      "note": "section 7: captured pages land in a review queue. Nothing here is a verified value"
+    },
+    {
+      "step": "the page clears what it has sent",
+      "passed": true,
+      "pages_still_listed": 0
+    }
+  ],
+  "screenshots": [],
+  "purpose": "REC-08 section 16: the shipped mobile capture page's JavaScript executed by a desktop browser",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "claim_limits": {
+    "physical_phone": "none took part; REC-07's partial mobile findings are not resolved by this run",
+    "transport": "loopback HTTP; the TLS listener is verified separately by REC-07's journey with a certificate-validating client",
+    "tls_bypass_used": false,
+    "certificate_store_modified": false
+  },
+  "scope": {
+    "real_documents": false,
+    "network_exposure": "loopback",
+    "system_changes": "none"
+  }
+}
